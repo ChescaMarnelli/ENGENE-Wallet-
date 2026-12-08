@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ENGENE Wallet</title>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#fff5f8;color:#513b46}
@@ -36,7 +37,10 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .transaction:last-child,.goal:last-child,.budget-item:last-child{border-bottom:none}
 .transaction{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .transaction small,.goal small,.budget-item small{display:block;color:#a18a95;margin-top:5px}
-.delete-btn{padding:8px 11px;background:#f8e5ed;color:#a94c72;font-size:12px}
+.transaction-info{display:flex;align-items:flex-start;gap:11px;min-width:0}
+.category-icon{width:43px;height:43px;flex-shrink:0;border-radius:13px;background:#fce7f0;display:flex;align-items:center;justify-content:center;font-size:21px}
+.transaction-details{min-width:0;overflow-wrap:anywhere}
+.delete-btn{padding:8px 11px;background:#f8e5ed;color:#a94c72;font-size:12px;flex-shrink:0}
 .empty,.status{color:#987c89;font-size:13px;padding:10px 0;line-height:1.5}
 .status{white-space:pre-wrap}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
@@ -57,9 +61,28 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .goal-meta{display:flex;justify-content:space-between;gap:10px;font-size:13px}
 .warning-text{color:#c27c36;font-size:12px;margin-top:7px}
 .over-text{color:#d66b91;font-size:12px;margin-top:7px}
+
+/* PREMIUM */
+.premium-card{background:linear-gradient(145deg,#fce3ed,#f8c8dc);border:1px solid #f2bfd2}
+.premium-label{display:inline-block;background:white;color:#b45e83;padding:6px 11px;border-radius:20px;font-size:11px;font-weight:bold;margin-bottom:12px}
+.premium-card h2{font-size:23px;color:#78435b}
+.premium-description{font-size:13px;line-height:1.6;color:#80596b;margin-bottom:16px}
+.premium-features{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
+.premium-feature{background:#ffffffb8;border-radius:12px;padding:13px;font-size:12px;color:#80596b;line-height:1.5}
+.premium-feature span{display:block;font-size:23px;margin-bottom:7px}
+.premium-button{width:100%;background:#a9577c;margin-top:10px}
+.premium-note{text-align:center;font-size:11px;color:#80596b;margin-top:12px}
+
 footer{text-align:center;padding:20px;color:#a18a95;font-size:12px}
+@media(max-width:420px){
+main{padding:14px}
+.card{padding:16px}
+.premium-features{gap:8px}
+.premium-feature{padding:10px}
+}
 </style>
 </head>
+
 <body>
 <header>
 <h1>ENGENE Wallet ♡</h1>
@@ -80,6 +103,7 @@ footer{text-align:center;padding:20px;color:#a18a95;font-size:12px}
 </section>
 
 <section id="walletSection" class="hidden">
+
 <div class="topbar">
 <div><strong>My Wallet ♡</strong><p class="empty" id="userEmail"></p></div>
 <button id="logoutButton" class="secondary">Log Out</button>
@@ -102,14 +126,23 @@ footer{text-align:center;padding:20px;color:#a18a95;font-size:12px}
 <button id="expenseTab" class="active" type="button">Expense</button>
 <button id="incomeTab" type="button">Income</button>
 </div>
+
 <form id="transactionForm">
 <input id="title" placeholder="Transaction name" maxlength="60" required>
 <input id="amount" type="number" min="0.01" step="0.01" placeholder="Amount (₱)" required>
+
 <select id="category">
-<option>Food</option><option>Transportation</option><option>School</option>
-<option>Shopping</option><option>Allowance</option><option>Business</option>
-<option>Savings</option><option>Other</option>
+<option value="Food">🍔 Food</option>
+<option value="Transportation">🚗 Transportation</option>
+<option value="School">📚 School</option>
+<option value="Health">💊 Health</option>
+<option value="Shopping">🛍️ Shopping</option>
+<option value="Allowance">💵 Allowance</option>
+<option value="Business">💼 Business</option>
+<option value="Savings">🐷 Savings</option>
+<option value="Other">📦 Others</option>
 </select>
+
 <input id="date" type="date" required>
 <button class="primary" id="addButton" type="submit">+ Add Transaction</button>
 </form>
@@ -132,17 +165,25 @@ footer{text-align:center;padding:20px;color:#a18a95;font-size:12px}
 <section class="card">
 <h2>Budget Tracker ♡</h2>
 <p class="empty">Set monthly spending limits for your categories</p>
+
 <form id="budgetForm">
 <select id="budgetCategory" required>
 <option value="">Choose a category</option>
-<option>Food</option><option>Transportation</option>
-<option>School</option><option>Shopping</option>
-<option>Allowance</option><option>Business</option>
-<option>Savings</option><option>Other</option>
+<option value="Food">🍔 Food</option>
+<option value="Transportation">🚗 Transportation</option>
+<option value="School">📚 School</option>
+<option value="Health">💊 Health</option>
+<option value="Shopping">🛍️ Shopping</option>
+<option value="Allowance">💵 Allowance</option>
+<option value="Business">💼 Business</option>
+<option value="Savings">🐷 Savings</option>
+<option value="Other">📦 Others</option>
 </select>
+
 <input id="budgetLimit" type="number" min="0.01" step="0.01" placeholder="Monthly budget limit (₱)" required>
 <button class="primary" id="budgetButton" type="submit">+ Set Monthly Budget</button>
 </form>
+
 <p id="budgetStatus" class="status" role="status"></p>
 <p class="empty" id="budgetMonth"></p>
 <div id="budgetsList"><p class="empty">No budgets yet. Create your first budget!</p></div>
@@ -151,27 +192,88 @@ footer{text-align:center;padding:20px;color:#a18a95;font-size:12px}
 <section class="card">
 <h2>My Savings Goals ♡</h2>
 <p class="empty">Set a goal and track your savings progress</p>
+
 <form id="goalForm">
 <input id="goalName" placeholder="What are you saving for?" maxlength="60" required>
 <input id="goalTarget" type="number" min="0.01" step="0.01" placeholder="Target amount (₱)" required>
 <button class="primary" id="goalButton" type="submit">+ Create Savings Goal</button>
 </form>
+
 <p id="goalStatus" class="status" role="status"></p>
 <div id="goalsList"><p class="empty">No savings goals yet.</p></div>
+</section>
+
+<!-- PREMIUM PREVIEW -->
+<section class="card premium-card">
+<span class="premium-label">✦ ENGENE EXCLUSIVE</span>
+<h2>ENGENE Wallet Premium ♡</h2>
+<p class="premium-description">
+Make your money-tracking experience even more special with upcoming exclusive features.
+</p>
+
+<div class="premium-features">
+<div class="premium-feature">
+<span>📊</span>
+<strong>Advanced Analytics</strong>
+<p>Explore detailed spending insights.</p>
+</div>
+
+<div class="premium-feature">
+<span>🎀</span>
+<strong>Custom Themes</strong>
+<p>Personalize your wallet's appearance.</p>
+</div>
+
+<div class="premium-feature">
+<span>📑</span>
+<strong>Monthly Reports</strong>
+<p>Review your monthly money activity.</p>
+</div>
+
+<div class="premium-feature">
+<span>💗</span>
+<strong>Extra Budget Tools</strong>
+<p>Discover more ways to organize your budget.</p>
+</div>
+
+<div class="premium-feature">
+<span>🎯</span>
+<strong>Unlimited Goals</strong>
+<p>More ways to track your savings plans.</p>
+</div>
+
+<div class="premium-feature">
+<span>✨</span>
+<strong>Premium Dashboard</strong>
+<p>A special dashboard experience.</p>
+</div>
+</div>
+
+<button class="premium-button" type="button" disabled>Coming Soon ♡</button>
+<p class="premium-note">Premium features are a preview and are not yet activated.</p>
 </section>
 
 <section class="card">
 <h2>Transaction History</h2>
 <div id="history"><p class="empty">Loading transactions...</p></div>
 </section>
+
 </section>
 </main>
+
 <footer>ENGENE Wallet ♡ Made for ENGENEs</footer>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
-import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-import {getFirestore,collection,addDoc,deleteDoc,doc,onSnapshot,query,serverTimestamp,updateDoc} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+import {
+getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,
+signOut,onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+getFirestore,collection,addDoc,deleteDoc,doc,onSnapshot,
+query,serverTimestamp,updateDoc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig={
 apiKey:"AIzaSyDCsxd0aG9dqDMqmBFSi377Hh8HgHw7Jlg",
@@ -196,8 +298,33 @@ let goals=[];
 let budgets=[];
 let isRegistering=false;
 
+const categoryIcons={
+Food:"🍔",
+Transportation:"🚗",
+School:"📚",
+Education:"📚",
+Health:"💊",
+Shopping:"🛍️",
+Allowance:"💵",
+Business:"💼",
+Savings:"🐷",
+Other:"📦",
+Others:"📦"
+};
+
+function categoryIcon(category){
+return categoryIcons[category]||"📦";
+}
+
+function categoryLabel(category){
+return category==="Other"?"Others":category;
+}
+
 function money(value){
-return "₱"+value.toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+return "₱"+value.toLocaleString("en-PH",{
+minimumFractionDigits:2,
+maximumFractionDigits:2
+});
 }
 
 function today(){
@@ -227,25 +354,43 @@ $("date").value=today();
 
 $("switchAuth").addEventListener("click",()=>{
 isRegistering=!isRegistering;
-$("authTitle").textContent=isRegistering?"Create Your Account ♡":"Welcome to ENGENE Wallet ♡";
-$("authDescription").textContent=isRegistering?"Register to create your personal wallet.":"Log in to access your personal wallet.";
+$("authTitle").textContent=isRegistering
+?"Create Your Account ♡"
+:"Welcome to ENGENE Wallet ♡";
+
+$("authDescription").textContent=isRegistering
+?"Register to create your personal wallet."
+:"Log in to access your personal wallet.";
+
 $("authButton").textContent=isRegistering?"Create Account":"Log In";
-$("switchAuth").textContent=isRegistering?"Already have an account? Log in":"Create an account";
+
+$("switchAuth").textContent=isRegistering
+?"Already have an account? Log in"
+:"Create an account";
+
 $("password").autocomplete=isRegistering?"new-password":"current-password";
 $("authStatus").textContent="";
 });
 
 $("authForm").addEventListener("submit",async event=>{
 event.preventDefault();
+
 const email=$("email").value.trim();
 const password=$("password").value;
+
 $("authButton").disabled=true;
 $("authStatus").textContent="Please wait...";
+
 try{
-if(isRegistering)await createUserWithEmailAndPassword(auth,email,password);
-else await signInWithEmailAndPassword(auth,email,password);
+if(isRegistering){
+await createUserWithEmailAndPassword(auth,email,password);
+}else{
+await signInWithEmailAndPassword(auth,email,password);
+}
+
 $("authForm").reset();
 $("authStatus").textContent="";
+
 }catch(error){
 $("authStatus").textContent=friendlyError(error.code);
 }finally{
@@ -255,7 +400,12 @@ $("authButton").disabled=false;
 
 onAuthStateChanged(auth,user=>{
 currentUser=user;
-if(unsubscribeTransactions){unsubscribeTransactions();unsubscribeTransactions=null;}
+
+if(unsubscribeTransactions){
+unsubscribeTransactions();
+unsubscribeTransactions=null;
+}
+
 if(user){
 $("authSection").classList.add("hidden");
 $("walletSection").classList.remove("hidden");
@@ -264,9 +414,11 @@ loadTransactions();
 }else{
 $("walletSection").classList.add("hidden");
 $("authSection").classList.remove("hidden");
+
 transactions=[];
 goals=[];
 budgets=[];
+
 render();
 renderGoals();
 renderBudgets();
@@ -275,8 +427,12 @@ renderBudgets();
 
 $("logoutButton").addEventListener("click",async()=>{
 if(!confirm("Are you sure you want to log out?"))return;
-try{await signOut(auth);}
-catch(error){alert("Logout failed: "+error.message);}
+
+try{
+await signOut(auth);
+}catch(error){
+alert("Logout failed: "+error.message);
+}
 });
 
 function setType(type){
@@ -284,199 +440,371 @@ currentType=type;
 $("expenseTab").classList.toggle("active",type==="expense");
 $("incomeTab").classList.toggle("active",type==="income");
 }
+
 $("expenseTab").addEventListener("click",()=>setType("expense"));
 $("incomeTab").addEventListener("click",()=>setType("income"));
 
 function loadTransactions(){
 if(!currentUser)return;
+
 const ref=collection(db,"users",currentUser.uid,"transactions");
+
 $("history").innerHTML='<p class="empty">Loading transactions...</p>';
 
 unsubscribeTransactions=onSnapshot(query(ref),snapshot=>{
-const records=snapshot.docs.map(item=>({id:item.id,...item.data()}));
-transactions=records.filter(item=>!["goal","budget"].includes(item.recordType));
+const records=snapshot.docs.map(item=>({
+id:item.id,
+...item.data()
+}));
+
+transactions=records.filter(item=>
+!["goal","budget"].includes(item.recordType)
+);
+
 goals=records.filter(item=>item.recordType==="goal");
 budgets=records.filter(item=>item.recordType==="budget");
-transactions.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+
+transactions.sort((a,b)=>
+String(b.date||"").localeCompare(String(a.date||""))
+);
+
 render();
 renderGoals();
 renderBudgets();
+
 },error=>{
 $("transactionStatus").textContent="Database error: "+error.message;
 });
 }
 
+// ADD TRANSACTION
 $("transactionForm").addEventListener("submit",async event=>{
 event.preventDefault();
+
 if(!currentUser)return;
+
 const title=$("title").value.trim();
 const amount=Number($("amount").value);
 const category=$("category").value;
 const date=$("date").value;
+
 if(!title||!Number.isFinite(amount)||amount<=0||!date){
 $("transactionStatus").textContent="Please enter valid transaction details.";
 return;
 }
+
 $("addButton").disabled=true;
 $("transactionStatus").textContent="Saving transaction...";
+
 try{
-await addDoc(collection(db,"users",currentUser.uid,"transactions"),{
-title,amount,category,date,type:currentType,createdAt:serverTimestamp()
-});
+await addDoc(
+collection(db,"users",currentUser.uid,"transactions"),
+{
+title,
+amount,
+category,
+date,
+type:currentType,
+createdAt:serverTimestamp()
+}
+);
+
 $("transactionForm").reset();
 $("date").value=today();
 $("transactionStatus").textContent="Transaction saved successfully ♡";
+
 }catch(error){
 $("transactionStatus").textContent="Could not save: "+error.message;
-}finally{$("addButton").disabled=false;}
+}finally{
+$("addButton").disabled=false;
+}
 });
 
+// DELETE TRANSACTION
 $("history").addEventListener("click",async event=>{
 const button=event.target.closest("[data-delete]");
+
 if(!button||!currentUser)return;
+
 if(!confirm("Delete this transaction?"))return;
+
 button.disabled=true;
+
 try{
-await deleteDoc(doc(db,"users",currentUser.uid,"transactions",button.dataset.delete));
-}catch(error){alert("Could not delete: "+error.message);button.disabled=false;}
+await deleteDoc(
+doc(db,"users",currentUser.uid,"transactions",button.dataset.delete)
+);
+}catch(error){
+alert("Could not delete: "+error.message);
+button.disabled=false;
+}
 });
 
 // SAVINGS GOALS
 $("goalForm").addEventListener("submit",async event=>{
 event.preventDefault();
+
 if(!currentUser)return;
+
 const name=$("goalName").value.trim();
 const target=Number($("goalTarget").value);
+
 if(!name||!Number.isFinite(target)||target<=0){
 $("goalStatus").textContent="Enter a valid goal name and target amount.";
 return;
 }
+
 $("goalButton").disabled=true;
 $("goalStatus").textContent="Creating your goal...";
+
 try{
-await addDoc(collection(db,"users",currentUser.uid,"transactions"),{
-recordType:"goal",name,target,saved:0,createdAt:serverTimestamp()
-});
+await addDoc(
+collection(db,"users",currentUser.uid,"transactions"),
+{
+recordType:"goal",
+name,
+target,
+saved:0,
+createdAt:serverTimestamp()
+}
+);
+
 $("goalForm").reset();
 $("goalStatus").textContent="Your savings goal has been created ♡";
-}catch(error){$("goalStatus").textContent="Could not create goal: "+error.message;}
-finally{$("goalButton").disabled=false;}
+
+}catch(error){
+$("goalStatus").textContent="Could not create goal: "+error.message;
+}finally{
+$("goalButton").disabled=false;
+}
 });
 
 $("goalsList").addEventListener("click",async event=>{
 const addButton=event.target.closest("[data-add]");
 const deleteButton=event.target.closest("[data-goal-delete]");
+
 if(!currentUser)return;
+
 if(addButton){
 const goal=goals.find(item=>item.id===addButton.dataset.add);
+
 if(!goal)return;
+
 const remaining=Math.max(0,Number(goal.target)-Number(goal.saved));
-if(remaining<=0){alert("You've already reached this goal! ♡");return;}
-const answer=prompt("How much would you like to add to "+goal.name+"? (₱)");
-if(answer===null)return;
-const amount=Number(answer);
-if(!Number.isFinite(amount)||amount<=0){alert("Please enter a valid amount.");return;}
-try{
-await updateDoc(doc(db,"users",currentUser.uid,"transactions",goal.id),{saved:Number(goal.saved)+amount});
-}catch(error){alert("Could not update goal: "+error.message);}
+
+if(remaining<=0){
+alert("You've already reached this goal! ♡");
+return;
 }
+
+const answer=prompt("How much would you like to add to "+goal.name+"? (₱)");
+
+if(answer===null)return;
+
+const amount=Number(answer);
+
+if(!Number.isFinite(amount)||amount<=0){
+alert("Please enter a valid amount.");
+return;
+}
+
+try{
+await updateDoc(
+doc(db,"users",currentUser.uid,"transactions",goal.id),
+{saved:Number(goal.saved)+amount}
+);
+}catch(error){
+alert("Could not update goal: "+error.message);
+}
+}
+
 if(deleteButton){
 if(!confirm("Delete this savings goal?"))return;
+
 try{
-await deleteDoc(doc(db,"users",currentUser.uid,"transactions",deleteButton.dataset.goalDelete));
-}catch(error){alert("Could not delete goal: "+error.message);}
+await deleteDoc(
+doc(db,"users",currentUser.uid,"transactions",deleteButton.dataset.goalDelete)
+);
+}catch(error){
+alert("Could not delete goal: "+error.message);
+}
 }
 });
 
 function renderGoals(){
 if(!goals.length){
-$("goalsList").innerHTML='<p class="empty">No savings goals yet. Create your first goal above!</p>';
+$("goalsList").innerHTML=
+'<p class="empty">No savings goals yet. Create your first goal above!</p>';
 return;
 }
+
 $("goalsList").innerHTML=goals.map(goal=>{
 const target=Number(goal.target)||0;
 const saved=Number(goal.saved)||0;
 const percent=target>0?Math.min(100,saved/target*100):0;
-return `<div class="goal">
-<strong>${escapeHTML(goal.name)}</strong>
-<div class="goal-meta"><span>${money(saved)} saved</span><span>Goal: ${money(target)}</span></div>
-<div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div>
-<div class="goal-meta"><small>${Math.round(percent)}% completed</small><small>${money(Math.max(0,target-saved))} remaining</small></div>
+
+return `
+<div class="goal">
+<strong>🎯 ${escapeHTML(goal.name)}</strong>
+
+<div class="goal-meta">
+<span>${money(saved)} saved</span>
+<span>Goal: ${money(target)}</span>
+</div>
+
+<div class="progress-track">
+<div class="progress-fill" style="width:${percent}%"></div>
+</div>
+
+<div class="goal-meta">
+<small>${Math.round(percent)}% completed</small>
+<small>${money(Math.max(0,target-saved))} remaining</small>
+</div>
+
 ${percent>=100?'<p class="income"><strong>Goal reached! ♡</strong></p>':''}
+
 <div class="goal-actions">
 <button type="button" data-add="${escapeHTML(goal.id)}">+ Add Savings</button>
 <button type="button" class="secondary" data-goal-delete="${escapeHTML(goal.id)}">Delete Goal</button>
-</div></div>`;
+</div>
+</div>`;
 }).join("");
 }
 
 // BUDGET TRACKER
-$("budgetMonth").textContent="Budgets for "+new Date().toLocaleDateString("en-US",{month:"long",year:"numeric"});
+$("budgetMonth").textContent="Budgets for "+new Date().toLocaleDateString(
+"en-US",
+{month:"long",year:"numeric"}
+);
 
 $("budgetForm").addEventListener("submit",async event=>{
 event.preventDefault();
+
 if(!currentUser)return;
+
 const category=$("budgetCategory").value;
 const limit=Number($("budgetLimit").value);
+
 if(!category||!Number.isFinite(limit)||limit<=0){
 $("budgetStatus").textContent="Choose a category and enter a valid budget.";
 return;
 }
+
 $("budgetButton").disabled=true;
 $("budgetStatus").textContent="Saving budget...";
+
 try{
-const existing=budgets.find(b=>b.category===category&&b.month===currentMonthKey());
+const existing=budgets.find(b=>
+b.category===category&&b.month===currentMonthKey()
+);
+
 if(existing){
-await updateDoc(doc(db,"users",currentUser.uid,"transactions",existing.id),{limit});
+await updateDoc(
+doc(db,"users",currentUser.uid,"transactions",existing.id),
+{limit}
+);
+
 $("budgetStatus").textContent="Your existing budget has been updated ♡";
+
 }else{
-await addDoc(collection(db,"users",currentUser.uid,"transactions"),{
-recordType:"budget",category,limit,month:currentMonthKey(),createdAt:serverTimestamp()
-});
+await addDoc(
+collection(db,"users",currentUser.uid,"transactions"),
+{
+recordType:"budget",
+category,
+limit,
+month:currentMonthKey(),
+createdAt:serverTimestamp()
+}
+);
+
 $("budgetStatus").textContent="Monthly budget created ♡";
 }
+
 $("budgetForm").reset();
+
 }catch(error){
 $("budgetStatus").textContent="Could not save budget: "+error.message;
-}finally{$("budgetButton").disabled=false;}
+}finally{
+$("budgetButton").disabled=false;
+}
 });
 
 $("budgetsList").addEventListener("click",async event=>{
 const button=event.target.closest("[data-budget-delete]");
+
 if(!button||!currentUser)return;
+
 if(!confirm("Delete this monthly budget?"))return;
+
 button.disabled=true;
+
 try{
-await deleteDoc(doc(db,"users",currentUser.uid,"transactions",button.dataset.budgetDelete));
-}catch(error){alert("Could not delete budget: "+error.message);button.disabled=false;}
+await deleteDoc(
+doc(db,"users",currentUser.uid,"transactions",button.dataset.budgetDelete)
+);
+}catch(error){
+alert("Could not delete budget: "+error.message);
+button.disabled=false;
+}
 });
 
 function renderBudgets(){
 const month=currentMonthKey();
+
 const currentBudgets=budgets.filter(b=>b.month===month);
+
 if(!currentBudgets.length){
-$("budgetsList").innerHTML='<p class="empty">No budgets for this month yet. Create one above!</p>';
+$("budgetsList").innerHTML=
+'<p class="empty">No budgets for this month yet. Create one above!</p>';
 return;
 }
+
 $("budgetsList").innerHTML=currentBudgets.map(b=>{
 const spent=transactions.filter(t=>{
 if(t.type!=="expense"||t.category!==b.category||!t.date)return false;
 return t.date.slice(0,7)===month;
 }).reduce((sum,t)=>sum+(Number(t.amount)||0),0);
+
 const limit=Number(b.limit)||0;
 const remaining=limit-spent;
 const percent=limit>0?spent/limit*100:0;
+
 const barClass=percent>=100?"over":percent>=80?"warning":"";
+
 let message="";
-if(percent>=100)message='<p class="over-text">Budget exceeded by '+money(Math.abs(remaining))+'</p>';
-else if(percent>=80)message='<p class="warning-text">Almost at your budget limit!</p>';
-else message='<p class="empty">'+money(remaining)+' remaining</p>';
-return `<div class="budget-item">
-<strong>${escapeHTML(b.category)}</strong>
-<div class="goal-meta"><span>Spent: ${money(spent)}</span><span>Limit: ${money(limit)}</span></div>
-<div class="progress-track"><div class="progress-fill ${barClass}" style="width:${Math.min(100,percent)}%"></div></div>
+
+if(percent>=100){
+message='<p class="over-text">Budget exceeded by '+money(Math.abs(remaining))+'</p>';
+}else if(percent>=80){
+message='<p class="warning-text">Almost at your budget limit!</p>';
+}else{
+message='<p class="empty">'+money(remaining)+' remaining</p>';
+}
+
+return `
+<div class="budget-item">
+<div class="transaction-info">
+<div class="category-icon">${categoryIcon(b.category)}</div>
+<div>
+<strong>${escapeHTML(categoryLabel(b.category))}</strong>
+</div>
+</div>
+
+<div class="goal-meta">
+<span>Spent: ${money(spent)}</span>
+<span>Limit: ${money(limit)}</span>
+</div>
+
+<div class="progress-track">
+<div class="progress-fill ${barClass}" style="width:${Math.min(100,percent)}%"></div>
+</div>
+
 ${message}
-<div class="goal-actions"><button type="button" class="secondary" data-budget-delete="${escapeHTML(b.id)}">Delete Budget</button></div>
+
+<div class="goal-actions">
+<button type="button" class="secondary" data-budget-delete="${escapeHTML(b.id)}">Delete Budget</button>
+</div>
 </div>`;
 }).join("");
 }
@@ -485,53 +813,112 @@ ${message}
 function renderMonthlyChart(){
 const now=new Date();
 const months=[];
+
 for(let i=5;i>=0;i--){
 const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+
 const total=transactions.filter(t=>{
 if(t.type!=="expense"||!t.date)return false;
+
 const td=new Date(t.date+"T12:00:00");
-return td.getFullYear()===d.getFullYear()&&td.getMonth()===d.getMonth();
+
+return td.getFullYear()===d.getFullYear()
+&&td.getMonth()===d.getMonth();
+
 }).reduce((sum,t)=>sum+(Number(t.amount)||0),0);
-months.push({label:d.toLocaleDateString("en-US",{month:"short"}),total});
+
+months.push({
+label:d.toLocaleDateString("en-US",{month:"short"}),
+total
+});
 }
+
 const highest=Math.max(...months.map(m=>m.total),1);
+
 $("monthlyChart").innerHTML=months.map(m=>{
 const height=m.total>0?Math.max(m.total/highest*125,5):3;
-return `<div class="chart-column"><span class="chart-value">${money(m.total)}</span><div class="chart-bar" style="height:${height}px" title="${m.label}: ${money(m.total)}"></div><span class="chart-month">${m.label}</span></div>`;
+
+return `
+<div class="chart-column">
+<span class="chart-value">${money(m.total)}</span>
+<div class="chart-bar" style="height:${height}px" title="${m.label}: ${money(m.total)}"></div>
+<span class="chart-month">${m.label}</span>
+</div>`;
 }).join("");
 }
 
 function escapeHTML(value){
-return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
 }
 
+// MAIN DASHBOARD
 function render(){
-const income=transactions.filter(t=>t.type==="income").reduce((s,t)=>s+(Number(t.amount)||0),0);
-const expenses=transactions.filter(t=>t.type==="expense").reduce((s,t)=>s+(Number(t.amount)||0),0);
+const income=transactions
+.filter(t=>t.type==="income")
+.reduce((s,t)=>s+(Number(t.amount)||0),0);
+
+const expenses=transactions
+.filter(t=>t.type==="expense")
+.reduce((s,t)=>s+(Number(t.amount)||0),0);
+
 $("balance").textContent=money(income-expenses);
 $("income").textContent=money(income);
 $("expenses").textContent=money(expenses);
+
 const now=new Date();
+
 const monthly=transactions.filter(t=>{
 if(t.type!=="expense"||!t.date)return false;
+
 const d=new Date(t.date+"T12:00:00");
-return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+
+return d.getMonth()===now.getMonth()
+&&d.getFullYear()===now.getFullYear();
+
 }).reduce((s,t)=>s+(Number(t.amount)||0),0);
+
 $("monthlyTotal").textContent=money(monthly);
-$("monthLabel").textContent=now.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+
+$("monthLabel").textContent=now.toLocaleDateString(
+"en-US",
+{month:"long",year:"numeric"}
+);
+
 renderMonthlyChart();
+
 if(!transactions.length){
-$("history").innerHTML='<p class="empty">No transactions yet. Add your first one!</p>';
+$("history").innerHTML=
+'<p class="empty">No transactions yet. Add your first one!</p>';
 return;
 }
+
 $("history").innerHTML=transactions.map(t=>`
 <div class="transaction">
-<div><strong>${escapeHTML(t.title||"Untitled")}</strong>
-<small>${escapeHTML(t.category||"Other")} · ${escapeHTML(t.date||"")}</small>
-<strong class="${t.type==="income"?"income":"expense"}">${t.type==="income"?"+":"-"}${money(Number(t.amount)||0)}</strong>
+
+<div class="transaction-info">
+<div class="category-icon">${categoryIcon(t.category)}</div>
+
+<div class="transaction-details">
+<strong>${escapeHTML(t.title||"Untitled")}</strong>
+
+<small>${escapeHTML(categoryLabel(t.category||"Other"))} · ${escapeHTML(t.date||"")}</small>
+
+<strong class="${t.type==="income"?"income":"expense"}">
+${t.type==="income"?"+":"-"}${money(Number(t.amount)||0)}
+</strong>
 </div>
+</div>
+
 <button class="delete-btn" type="button" data-delete="${escapeHTML(t.id)}">Delete</button>
-</div>`).join("");
+
+</div>
+`).join("");
 }
 </script>
 </body>
