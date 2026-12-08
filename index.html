@@ -22,6 +22,7 @@ h2{font-size:19px;margin-bottom:14px}
 h3{font-size:16px}
 p{line-height:1.5}
 input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #efcbd9;border-radius:10px;background:#fffafd;color:var(--dark);font-size:14px}
+input[type="checkbox"]{width:auto;margin:0;accent-color:var(--pink)}
 .primary{width:100%;margin-top:10px}
 .secondary{background:var(--soft);color:#80596b}
 .hidden{display:none!important}
@@ -73,7 +74,7 @@ input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #efcbd9;borde
 .goal,.budget-item{padding:15px 0;border-bottom:1px solid #f5e5ec}
 .goal:last-child,.budget-item:last-child{border-bottom:0}
 .goal-meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#80596b;margin-top:9px}
-.goal-actions{display:flex;gap:8px;margin-top:10px}
+.goal-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .goal-actions button{font-size:11px;padding:9px 11px}
 .warning-text{color:#c27c36;font-size:12px;margin-top:7px}
 .over-text{color:#d66b91;font-size:12px;margin-top:7px}
@@ -91,6 +92,13 @@ input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #efcbd9;borde
 .settings-row:last-child{border-bottom:0}
 .settings-row small{display:block;color:var(--muted);margin-top:5px}
 .settings-icon{width:38px;height:38px;flex-shrink:0}
+.archive-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.archive-stat{background:#fff5f8;padding:14px;border-radius:13px}
+.archive-stat small{display:block;color:var(--muted);font-size:11px}
+.archive-stat strong{display:block;font-size:17px;margin-top:7px;overflow-wrap:anywhere}
+.archive-category{padding:12px 0;border-bottom:1px solid #f5e5ec}
+.archive-category:last-child{border-bottom:0}
+.check-row{display:flex;align-items:center;gap:9px;font-size:13px;color:#80596b;margin:10px 0}
 footer{text-align:center;color:#a18a95;font-size:11px;padding:20px}
 @media(max-width:600px){
 main{padding:17px 13px 100px}
@@ -172,6 +180,13 @@ main{padding:17px 13px 100px}
 <p class="empty">Your expenses over the last 6 months</p>
 <div id="monthlyChart" class="chart"></div>
 </div>
+
+<!-- FREE ADVANCED ANALYTICS -->
+<div class="card">
+<h2>Advanced Analytics ♡</h2>
+<p class="empty">Your spending breakdown by category. This feature is free.</p>
+<div id="categoryAnalytics"><p class="empty">Add transactions to see your analytics.</p></div>
+</div>
 </section>
 
 <section class="page hidden" id="page-transactions">
@@ -202,8 +217,19 @@ main{padding:17px 13px 100px}
 </form>
 <p id="transactionStatus" class="status"></p>
 </div>
+
+<!-- MONTHLY ARCHIVE -->
 <div class="card">
-<h2>Transaction History</h2>
+<h2>Monthly Financial Archive ♡</h2>
+<p class="empty">Your past months stay saved here. Choose a month to review its records.</p>
+<label for="archiveMonth"><strong>Choose a month</strong></label>
+<select id="archiveMonth"></select>
+<div id="archiveSummary"><p class="empty">Loading monthly archive...</p></div>
+</div>
+
+<div class="card">
+<h2>All Transaction History</h2>
+<p class="empty">Your saved transactions remain here until you delete them.</p>
 <div id="history"><p class="empty">Loading transactions...</p></div>
 </div>
 </section>
@@ -223,13 +249,16 @@ main{padding:17px 13px 100px}
 <option value="Other">Others</option>
 </select>
 <input id="budgetLimit" type="number" min="0.01" step="0.01" placeholder="Monthly budget limit (₱)" required>
+<label class="check-row"><input id="budgetCarryover" type="checkbox"> Carry unused budget into the next month</label>
 <button class="primary" id="budgetButton" type="submit">+ Set Monthly Budget</button>
 </form>
 <p id="budgetStatus" class="status"></p>
 </div>
 <div class="card">
 <h2>Your Budgets</h2>
-<p class="empty" id="budgetMonth"></p>
+<p class="empty">Choose a month to view that month's budgets and remaining money.</p>
+<label for="budgetMonthSelect"><strong>Budget month</strong></label>
+<select id="budgetMonthSelect"></select>
 <div id="budgetsList"><p class="empty">No budgets yet.</p></div>
 </div>
 </section>
@@ -261,12 +290,12 @@ main{padding:17px 13px 100px}
 <div class="card">
 <h2>Discover Premium ♡</h2>
 <div class="premium-grid">
-<div class="premium-feature"><span><img class="member-icon" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQuh0acHreJx_J3Tn7AhHQjOsWI7025VVkE0hA3rAIOuQ&s=10" alt=""></span><strong>Advanced Analytics</strong><p>Explore detailed spending insights.</p></div>
 <div class="premium-feature"><span><img class="member-icon" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2eriU5FVi5hlT0e8lMfnk3_TAFZJ3J4QqKuU_bOanpw&s=10" alt=""></span><strong>Custom Themes</strong><p>Personalize your wallet's appearance.</p></div>
-<div class="premium-feature"><span><img class="member-icon" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSY5irSCDDZRxQa9Nig35EbN0BcxHs7pvwOZiH-KZBtIw&s=10" alt=""></span><strong>Monthly Reports</strong><p>Review your monthly money activity.</p></div>
+<div class="premium-feature"><span><img class="member-icon" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSY5irSCDDZRxQa9Nig35EbN0BcxHs7pvwOZiH-KZBtIw&s=10" alt=""></span><strong>Downloadable Reports</strong><p>Export monthly financial reports.</p></div>
 <div class="premium-feature"><span><img class="member-icon" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSx9p_7Uaz4ukxjjVq_bAuldN3uaQhvIz5500Os4xJo6Q&s=10" alt=""></span><strong>Extra Budget Tools</strong><p>More ways to organize your budget.</p></div>
 <div class="premium-feature"><span><img class="member-icon" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLzRiI5DHMWTS4iW6UyW02pxU4KhAMYNnW4-rFVh_22w&s=10" alt=""></span><strong>More Savings Goals</strong><p>More room for your savings plans.</p></div>
 <div class="premium-feature"><span><img class="member-icon" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTtbcxN-tI4FvZi9UF5koO6WlhiqRM4Hbzkcc1EWkUcEQ&s=10" alt=""></span><strong>Premium Dashboard</strong><p>A special dashboard experience.</p></div>
+<div class="premium-feature"><span><img class="member-icon" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTs4es1PGZjSZtBGVBgtCpwFxj5jXxpLuUwAbixue0lhQ&s=10" alt=""></span><strong>Personalized Insights</strong><p>More tailored money recommendations.</p></div>
 </div>
 <button class="coming-soon" disabled>Coming Soon ♡</button>
 <p class="empty" style="text-align:center">Premium is a preview. Subscription and payment are not yet available.</p>
@@ -327,6 +356,8 @@ let transactions=[];
 let goals=[];
 let budgets=[];
 let isRegistering=false;
+let selectedArchiveMonth="";
+let selectedBudgetMonth="";
 
 const categoryPhotos={
 Food:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQuh0acHreJx_J3Tn7AhHQjOsWI7025VVkE0hA3rAIOuQ&s=10",
@@ -357,6 +388,16 @@ function currentMonthKey(){
 const d=new Date();
 return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
 }
+function previousMonthKey(month){
+const [year,mon]=month.split("-").map(Number);
+const d=new Date(year,mon-2,1);
+return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+}
+function monthLabel(month){
+if(!month)return "";
+const [year,mon]=month.split("-").map(Number);
+return new Date(year,mon-1,1).toLocaleDateString("en-US",{month:"long",year:"numeric"});
+}
 function escapeHTML(value){
 return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
@@ -370,6 +411,29 @@ const errors={
 "auth/too-many-requests":"Too many attempts. Please try again later."
 };
 return errors[code]||"Something went wrong: "+code;
+}
+function sumAmount(list,type){
+return list.filter(t=>t.type===type).reduce((sum,t)=>sum+(Number(t.amount)||0),0);
+}
+function monthTransactions(month){
+return transactions.filter(t=>t.date&&t.date.slice(0,7)===month);
+}
+function monthBudgets(month){
+return budgets.filter(b=>b.month===month);
+}
+function monthKeys(){
+const keys=new Set([currentMonthKey()]);
+transactions.forEach(t=>{if(t.date&&/^\d{4}-\d{2}$/.test(t.date.slice(0,7)))keys.add(t.date.slice(0,7));});
+budgets.forEach(b=>{if(b.month&&/^\d{4}-\d{2}$/.test(b.month))keys.add(b.month);});
+return [...keys].sort((a,b)=>b.localeCompare(a));
+}
+function fillMonthSelect(selectId,selected){
+const select=$(selectId);
+const keys=monthKeys();
+select.innerHTML=keys.map(key=>`<option value="${key}">${escapeHTML(monthLabel(key))}</option>`).join("");
+if(keys.includes(selected))select.value=selected;
+else select.value=currentMonthKey();
+return select.value;
 }
 
 // PAGE NAVIGATION
@@ -442,6 +506,7 @@ budgets=[];
 render();
 renderGoals();
 renderBudgets();
+renderArchive();
 }
 });
 
@@ -474,6 +539,7 @@ transactions.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
 render();
 renderGoals();
 renderBudgets();
+renderArchive();
 },error=>{
 $("transactionStatus").textContent="Database error: "+error.message;
 });
@@ -557,31 +623,19 @@ $("goalsList").addEventListener("click",async event=>{
 const addButton=event.target.closest("[data-add]");
 const deleteButton=event.target.closest("[data-goal-delete]");
 if(!currentUser)return;
-
 if(addButton){
 const goal=goals.find(item=>item.id===addButton.dataset.add);
 if(!goal)return;
 const remaining=Math.max(0,Number(goal.target)-Number(goal.saved));
-if(remaining<=0){
-alert("You've already reached this goal! ♡");
-return;
-}
+if(remaining<=0){alert("You've already reached this goal! ♡");return;}
 const answer=prompt("How much would you like to add to "+goal.name+"? (₱)");
 if(answer===null)return;
 const amount=Number(answer);
-if(!Number.isFinite(amount)||amount<=0){
-alert("Please enter a valid amount.");
-return;
-}
+if(!Number.isFinite(amount)||amount<=0){alert("Please enter a valid amount.");return;}
 try{
-await updateDoc(doc(db,"users",currentUser.uid,"transactions",goal.id),{
-saved:Number(goal.saved)+amount
-});
-}catch(error){
-alert("Could not update goal: "+error.message);
+await updateDoc(doc(db,"users",currentUser.uid,"transactions",goal.id),{saved:Number(goal.saved)+amount});
+}catch(error){alert("Could not update goal: "+error.message);}
 }
-}
-
 if(deleteButton){
 if(!confirm("Delete this savings goal?"))return;
 deleteButton.disabled=true;
@@ -619,12 +673,13 @@ ${percent>=100?'<p class="income"><strong>Goal reached! ♡</strong></p>':''}
 }
 
 // BUDGETS
-$("budgetMonth").textContent="Budgets for "+new Date().toLocaleDateString("en-US",{month:"long",year:"numeric"});
 $("budgetForm").addEventListener("submit",async event=>{
 event.preventDefault();
 if(!currentUser)return;
 const category=$("budgetCategory").value;
 const limit=Number($("budgetLimit").value);
+const month=selectedBudgetMonth||currentMonthKey();
+const carryover=$("budgetCarryover").checked;
 if(!category||!Number.isFinite(limit)||limit<=0){
 $("budgetStatus").textContent="Choose a category and enter a valid budget.";
 return;
@@ -632,13 +687,13 @@ return;
 $("budgetButton").disabled=true;
 $("budgetStatus").textContent="Saving budget...";
 try{
-const existing=budgets.find(b=>b.category===category&&b.month===currentMonthKey());
+const existing=budgets.find(b=>b.category===category&&b.month===month);
 if(existing){
-await updateDoc(doc(db,"users",currentUser.uid,"transactions",existing.id),{limit});
+await updateDoc(doc(db,"users",currentUser.uid,"transactions",existing.id),{limit,carryover});
 $("budgetStatus").textContent="Your existing budget has been updated ♡";
 }else{
 await addDoc(collection(db,"users",currentUser.uid,"transactions"),{
-recordType:"budget",category,limit,month:currentMonthKey(),createdAt:serverTimestamp()
+recordType:"budget",category,limit,month,carryover,createdAt:serverTimestamp()
 });
 $("budgetStatus").textContent="Monthly budget created ♡";
 }
@@ -648,6 +703,15 @@ $("budgetStatus").textContent="Could not save budget: "+error.message;
 }finally{
 $("budgetButton").disabled=false;
 }
+});
+
+$("budgetMonthSelect").addEventListener("change",()=>{
+selectedBudgetMonth=$("budgetMonthSelect").value;
+renderBudgets();
+});
+$("archiveMonth").addEventListener("change",()=>{
+selectedArchiveMonth=$("archiveMonth").value;
+renderArchive();
 });
 
 $("budgetsList").addEventListener("click",async event=>{
@@ -663,36 +727,116 @@ button.disabled=false;
 }
 });
 
+// Calculate carryover from the previous month, if that month's budget allowed it.
+function budgetSpent(category,month){
+return transactions.filter(t=>t.type==="expense"&&t.category===category&&t.date&&t.date.slice(0,7)===month)
+.reduce((sum,t)=>sum+(Number(t.amount)||0),0);
+}
+function budgetCarryIn(category,month,depth=0){
+if(depth>60)return 0;
+const previous=previousMonthKey(month);
+const prior=budgets.find(b=>b.category===category&&b.month===previous);
+if(!prior||!prior.carryover)return 0;
+const priorCarryIn=budgetCarryIn(category,previous,depth+1);
+const priorAvailable=(Number(prior.limit)||0)+priorCarryIn;
+return Math.max(0,priorAvailable-budgetSpent(category,previous));
+}
+function budgetDetails(budget){
+const limit=Number(budget.limit)||0;
+const carryIn=budgetCarryIn(budget.category,budget.month);
+const available=limit+carryIn;
+const spent=budgetSpent(budget.category,budget.month);
+return {limit,carryIn,available,spent,remaining:available-spent,percent:available>0?spent/available*100:0};
+}
+
 function renderBudgets(){
-const month=currentMonthKey();
-const currentBudgets=budgets.filter(b=>b.month===month);
+selectedBudgetMonth=fillMonthSelect("budgetMonthSelect",selectedBudgetMonth||currentMonthKey());
+const currentBudgets=monthBudgets(selectedBudgetMonth);
 if(!currentBudgets.length){
-$("budgetsList").innerHTML='<p class="empty">No budgets for this month yet. Create one above!</p>';
+$("budgetsList").innerHTML='<p class="empty">No budgets for '+escapeHTML(monthLabel(selectedBudgetMonth))+'. You can create one above.</p>';
 return;
 }
 $("budgetsList").innerHTML=currentBudgets.map(b=>{
-const spent=transactions.filter(t=>t.type==="expense"&&t.category===b.category&&t.date&&t.date.slice(0,7)===month)
-.reduce((sum,t)=>sum+(Number(t.amount)||0),0);
-const limit=Number(b.limit)||0;
-const remaining=limit-spent;
-const percent=limit>0?spent/limit*100:0;
-const barClass=percent>=100?"over":percent>=80?"warning":"";
+const details=budgetDetails(b);
+const barClass=details.percent>=100?"over":details.percent>=80?"warning":"";
 let message="";
-if(percent>=100)message='<p class="over-text">Budget exceeded by '+money(Math.abs(remaining))+'</p>';
-else if(percent>=80)message='<p class="warning-text">Almost at your budget limit!</p>';
-else message='<p class="empty">'+money(remaining)+' remaining</p>';
+if(details.remaining<0)message='<p class="over-text">Budget exceeded by '+money(Math.abs(details.remaining))+'</p>';
+else if(details.percent>=80)message='<p class="warning-text">'+money(details.remaining)+' remaining — almost at your limit!</p>';
+else message='<p class="empty">'+money(details.remaining)+' remaining</p>';
 return `
 <div class="budget-item">
 <div class="transaction-info">
 <div class="category-icon">${categoryIcon(b.category)}</div>
 <strong>${escapeHTML(categoryLabel(b.category))}</strong>
 </div>
-<div class="goal-meta"><span>Spent: ${money(spent)}</span><span>Limit: ${money(limit)}</span></div>
-<div class="progress-track"><div class="progress-fill ${barClass}" style="width:${Math.min(100,percent)}%"></div></div>
+<div class="goal-meta"><span>Spent: ${money(details.spent)}</span><span>Budget: ${money(details.limit)}</span></div>
+${details.carryIn>0?'<p class="empty">Carried from previous month: '+money(details.carryIn)+'</p>':''}
+<div class="goal-meta"><span>Available: ${money(details.available)}</span><span>${b.carryover?"Carryover enabled":"No carryover"}</span></div>
+<div class="progress-track"><div class="progress-fill ${barClass}" style="width:${Math.min(100,Math.max(0,details.percent))}%"></div></div>
 ${message}
 <div class="goal-actions"><button type="button" class="secondary" data-budget-delete="${escapeHTML(b.id)}">Delete Budget</button></div>
 </div>`;
 }).join("");
+}
+
+// MONTHLY ARCHIVE
+function renderArchive(){
+selectedArchiveMonth=fillMonthSelect("archiveMonth",selectedArchiveMonth||currentMonthKey());
+const month=selectedArchiveMonth;
+const records=monthTransactions(month);
+const monthIncome=sumAmount(records,"income");
+const monthExpenses=sumAmount(records,"expense");
+const net=monthIncome-monthExpenses;
+const monthBudgetList=monthBudgets(month);
+const budgetTotal=monthBudgetList.reduce((sum,b)=>sum+budgetDetails(b).available,0);
+const budgetSpentTotal=monthBudgetList.reduce((sum,b)=>sum+budgetDetails(b).spent,0);
+const budgetRemaining=budgetTotal-budgetSpentTotal;
+
+let html=`
+<h3 style="margin:15px 0 5px">${escapeHTML(monthLabel(month))} Summary</h3>
+<div class="archive-summary">
+<div class="archive-stat"><small>Income</small><strong class="income">${money(monthIncome)}</strong></div>
+<div class="archive-stat"><small>Expenses</small><strong class="expense">${money(monthExpenses)}</strong></div>
+<div class="archive-stat"><small>Money left from income</small><strong>${money(net)}</strong></div>
+<div class="archive-stat"><small>Number of transactions</small><strong>${records.length}</strong></div>
+</div>
+<div class="archive-summary">
+<div class="archive-stat"><small>Total budget available</small><strong>${money(budgetTotal)}</strong></div>
+<div class="archive-stat"><small>Budget remaining</small><strong class="${budgetRemaining<0?"expense":"income"}">${money(budgetRemaining)}</strong></div>
+</div>
+<p class="empty">Budget remaining is calculated from the budgets saved for this month. Money left from income is income minus recorded expenses.</p>
+<h3 style="margin:18px 0 8px">Saved monthly budgets</h3>`;
+
+if(!monthBudgetList.length){
+html+='<p class="empty">No budgets were saved for this month.</p>';
+}else{
+html+=monthBudgetList.map(b=>{
+const d=budgetDetails(b);
+return `<div class="archive-category">
+<strong>${escapeHTML(categoryLabel(b.category))}</strong>
+<div class="goal-meta"><span>Spent: ${money(d.spent)}</span><span>Available: ${money(d.available)}</span></div>
+<p class="${d.remaining<0?"over-text":"empty"}">${d.remaining<0?"Exceeded by ":"Remaining: "}${money(Math.abs(d.remaining))}</p>
+</div>`;
+}).join("");
+}
+
+html+='<h3 style="margin:18px 0 8px">Transactions from this month</h3>';
+if(!records.length){
+html+='<p class="empty">No transactions were recorded during this month. Your previous months remain saved.</p>';
+}else{
+html+=records.map(t=>`
+<div class="transaction">
+<div class="transaction-info">
+<div class="category-icon">${categoryIcon(t.category)}</div>
+<div class="transaction-details">
+<strong>${escapeHTML(t.title||"Untitled")}</strong>
+<small>${escapeHTML(categoryLabel(t.category||"Other"))} · ${escapeHTML(t.date||"")}</small>
+<strong class="${t.type==="income"?"income":"expense"}">${t.type==="income"?"+":"-"}${money(t.amount)}</strong>
+</div>
+</div>
+</div>`).join("");
+}
+$("archiveSummary").innerHTML=html;
 }
 
 // CHART
@@ -701,11 +845,8 @@ const now=new Date();
 const months=[];
 for(let i=5;i>=0;i--){
 const d=new Date(now.getFullYear(),now.getMonth()-i,1);
-const total=transactions.filter(t=>{
-if(t.type!=="expense"||!t.date)return false;
-const td=new Date(t.date+"T12:00:00");
-return td.getFullYear()===d.getFullYear()&&td.getMonth()===d.getMonth();
-}).reduce((sum,t)=>sum+(Number(t.amount)||0),0);
+const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+const total=budgetSpentForMonth(key);
 months.push({label:d.toLocaleDateString("en-US",{month:"short"}),total});
 }
 const highest=Math.max(...months.map(m=>m.total),1);
@@ -718,6 +859,31 @@ return `
 <span class="chart-month">${m.label}</span>
 </div>`;
 }).join("");
+}
+function budgetSpentForMonth(month){
+return transactions.filter(t=>t.type==="expense"&&t.date&&t.date.slice(0,7)===month)
+.reduce((sum,t)=>sum+(Number(t.amount)||0),0);
+}
+
+// FREE CATEGORY ANALYTICS
+function renderAnalytics(){
+const expenses=transactions.filter(t=>t.type==="expense");
+if(!expenses.length){
+$("categoryAnalytics").innerHTML='<p class="empty">Add expense transactions to see your category breakdown.</p>';
+return;
+}
+const totals={};
+expenses.forEach(t=>{
+const category=categoryLabel(t.category||"Other");
+totals[category]=(totals[category]||0)+(Number(t.amount)||0);
+});
+const sorted=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+const highest=sorted[0][1]||1;
+$("categoryAnalytics").innerHTML=sorted.map(([category,total])=>`
+<div class="archive-category">
+<div class="goal-meta"><strong>${escapeHTML(category)}</strong><strong>${money(total)}</strong></div>
+<div class="progress-track"><div class="progress-fill" style="width:${total/highest*100}%"></div></div>
+</div>`).join("");
 }
 
 // DASHBOARD RENDER
@@ -737,22 +903,19 @@ return `
 }
 
 function render(){
-const income=transactions.filter(t=>t.type==="income").reduce((s,t)=>s+(Number(t.amount)||0),0);
-const expenses=transactions.filter(t=>t.type==="expense").reduce((s,t)=>s+(Number(t.amount)||0),0);
+const income=sumAmount(transactions,"income");
+const expenses=sumAmount(transactions,"expense");
 $("balance").textContent=money(income-expenses);
 $("income").textContent=money(income);
 $("expenses").textContent=money(expenses);
 
 const now=new Date();
-const monthly=transactions.filter(t=>{
-if(t.type!=="expense"||!t.date)return false;
-const d=new Date(t.date+"T12:00:00");
-return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
-}).reduce((s,t)=>s+(Number(t.amount)||0),0);
-
+const month=currentMonthKey();
+const monthly=budgetSpentForMonth(month);
 $("monthlyTotal").textContent=money(monthly);
-$("monthLabel").textContent=now.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+$("monthLabel").textContent=monthLabel(month);
 renderMonthlyChart();
+renderAnalytics();
 
 if(!transactions.length){
 $("history").innerHTML='<p class="empty">No transactions yet. Add your first one!</p>';
@@ -762,6 +925,7 @@ $("history").innerHTML=transactions.map(transactionHTML).join("");
 $("recentHistory").innerHTML=transactions.slice(0,3).map(transactionHTML).join("");
 }
 renderBudgets();
+renderArchive();
 }
 </script>
 </body>
