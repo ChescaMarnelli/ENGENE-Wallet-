@@ -32,10 +32,10 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .tabs{display:flex;gap:8px;margin-bottom:12px}
 .tabs button{flex:1;background:#f8e5ed;color:#80596b}
 .tabs button.active{background:#e99bb9;color:white}
-.transaction,.goal{padding:14px 0;border-bottom:1px solid #f5e5ec}
-.transaction:last-child,.goal:last-child{border-bottom:none}
+.transaction,.goal,.budget-item{padding:14px 0;border-bottom:1px solid #f5e5ec}
+.transaction:last-child,.goal:last-child,.budget-item:last-child{border-bottom:none}
 .transaction{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.transaction small,.goal small{display:block;color:#a18a95;margin-top:5px}
+.transaction small,.goal small,.budget-item small{display:block;color:#a18a95;margin-top:5px}
 .delete-btn{padding:8px 11px;background:#f8e5ed;color:#a94c72;font-size:12px}
 .empty,.status{color:#987c89;font-size:13px;padding:10px 0;line-height:1.5}
 .status{white-space:pre-wrap}
@@ -49,10 +49,14 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .chart-month{font-size:11px;color:#80596b;padding-top:8px}
 .progress-track{height:12px;background:#f8e5ed;border-radius:20px;overflow:hidden;margin:12px 0}
 .progress-fill{height:100%;background:#e99bb9;border-radius:20px}
+.progress-fill.warning{background:#e9ae66}
+.progress-fill.over{background:#d66b91}
 .goal-actions{display:flex;gap:8px;margin-top:10px}
 .goal-actions button{font-size:12px;padding:9px 12px}
 .goal-actions .secondary{background:#f8e5ed;color:#80596b}
 .goal-meta{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.warning-text{color:#c27c36;font-size:12px;margin-top:7px}
+.over-text{color:#d66b91;font-size:12px;margin-top:7px}
 footer{text-align:center;padding:20px;color:#a18a95;font-size:12px}
 </style>
 </head>
@@ -126,6 +130,25 @@ footer{text-align:center;padding:20px;color:#a18a95;font-size:12px}
 </section>
 
 <section class="card">
+<h2>Budget Tracker ♡</h2>
+<p class="empty">Set monthly spending limits for your categories</p>
+<form id="budgetForm">
+<select id="budgetCategory" required>
+<option value="">Choose a category</option>
+<option>Food</option><option>Transportation</option>
+<option>School</option><option>Shopping</option>
+<option>Allowance</option><option>Business</option>
+<option>Savings</option><option>Other</option>
+</select>
+<input id="budgetLimit" type="number" min="0.01" step="0.01" placeholder="Monthly budget limit (₱)" required>
+<button class="primary" id="budgetButton" type="submit">+ Set Monthly Budget</button>
+</form>
+<p id="budgetStatus" class="status" role="status"></p>
+<p class="empty" id="budgetMonth"></p>
+<div id="budgetsList"><p class="empty">No budgets yet. Create your first budget!</p></div>
+</section>
+
+<section class="card">
 <h2>My Savings Goals ♡</h2>
 <p class="empty">Set a goal and track your savings progress</p>
 <form id="goalForm">
@@ -163,13 +186,14 @@ measurementId:"G-V978S0Q7BM"
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
-
 const $=id=>document.getElementById(id);
+
 let currentUser=null;
 let currentType="expense";
 let unsubscribeTransactions=null;
 let transactions=[];
 let goals=[];
+let budgets=[];
 let isRegistering=false;
 
 function money(value){
@@ -182,7 +206,10 @@ const offset=d.getTimezoneOffset()*60000;
 return new Date(d.getTime()-offset).toISOString().slice(0,10);
 }
 
-$("date").value=today();
+function currentMonthKey(){
+const d=new Date();
+return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+}
 
 function friendlyError(code){
 const errors={
@@ -195,6 +222,8 @@ const errors={
 };
 return errors[code]||"Something went wrong: "+code;
 }
+
+$("date").value=today();
 
 $("switchAuth").addEventListener("click",()=>{
 isRegistering=!isRegistering;
@@ -213,7 +242,7 @@ const password=$("password").value;
 $("authButton").disabled=true;
 $("authStatus").textContent="Please wait...";
 try{
-if(isRegistering) await createUserWithEmailAndPassword(auth,email,password);
+if(isRegistering)await createUserWithEmailAndPassword(auth,email,password);
 else await signInWithEmailAndPassword(auth,email,password);
 $("authForm").reset();
 $("authStatus").textContent="";
@@ -237,8 +266,10 @@ $("walletSection").classList.add("hidden");
 $("authSection").classList.remove("hidden");
 transactions=[];
 goals=[];
+budgets=[];
 render();
 renderGoals();
+renderBudgets();
 }
 });
 
@@ -263,11 +294,13 @@ $("history").innerHTML='<p class="empty">Loading transactions...</p>';
 
 unsubscribeTransactions=onSnapshot(query(ref),snapshot=>{
 const records=snapshot.docs.map(item=>({id:item.id,...item.data()}));
-transactions=records.filter(item=>item.recordType!=="goal");
+transactions=records.filter(item=>!["goal","budget"].includes(item.recordType));
 goals=records.filter(item=>item.recordType==="goal");
+budgets=records.filter(item=>item.recordType==="budget");
 transactions.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
 render();
 renderGoals();
+renderBudgets();
 },error=>{
 $("transactionStatus").textContent="Database error: "+error.message;
 });
@@ -295,9 +328,7 @@ $("date").value=today();
 $("transactionStatus").textContent="Transaction saved successfully ♡";
 }catch(error){
 $("transactionStatus").textContent="Could not save: "+error.message;
-}finally{
-$("addButton").disabled=false;
-}
+}finally{$("addButton").disabled=false;}
 });
 
 $("history").addEventListener("click",async event=>{
@@ -307,10 +338,7 @@ if(!confirm("Delete this transaction?"))return;
 button.disabled=true;
 try{
 await deleteDoc(doc(db,"users",currentUser.uid,"transactions",button.dataset.delete));
-}catch(error){
-alert("Could not delete: "+error.message);
-button.disabled=false;
-}
+}catch(error){alert("Could not delete: "+error.message);button.disabled=false;}
 });
 
 // SAVINGS GOALS
@@ -327,26 +355,18 @@ $("goalButton").disabled=true;
 $("goalStatus").textContent="Creating your goal...";
 try{
 await addDoc(collection(db,"users",currentUser.uid,"transactions"),{
-recordType:"goal",
-name,
-target,
-saved:0,
-createdAt:serverTimestamp()
+recordType:"goal",name,target,saved:0,createdAt:serverTimestamp()
 });
 $("goalForm").reset();
 $("goalStatus").textContent="Your savings goal has been created ♡";
-}catch(error){
-$("goalStatus").textContent="Could not create goal: "+error.message;
-}finally{
-$("goalButton").disabled=false;
-}
+}catch(error){$("goalStatus").textContent="Could not create goal: "+error.message;}
+finally{$("goalButton").disabled=false;}
 });
 
 $("goalsList").addEventListener("click",async event=>{
 const addButton=event.target.closest("[data-add]");
 const deleteButton=event.target.closest("[data-goal-delete]");
 if(!currentUser)return;
-
 if(addButton){
 const goal=goals.find(item=>item.id===addButton.dataset.add);
 if(!goal)return;
@@ -357,12 +377,9 @@ if(answer===null)return;
 const amount=Number(answer);
 if(!Number.isFinite(amount)||amount<=0){alert("Please enter a valid amount.");return;}
 try{
-await updateDoc(doc(db,"users",currentUser.uid,"transactions",goal.id),{
-saved:Number(goal.saved)+amount
-});
+await updateDoc(doc(db,"users",currentUser.uid,"transactions",goal.id),{saved:Number(goal.saved)+amount});
 }catch(error){alert("Could not update goal: "+error.message);}
 }
-
 if(deleteButton){
 if(!confirm("Delete this savings goal?"))return;
 try{
@@ -379,30 +396,92 @@ return;
 $("goalsList").innerHTML=goals.map(goal=>{
 const target=Number(goal.target)||0;
 const saved=Number(goal.saved)||0;
-const percent=target>0?Math.min(100,(saved/target)*100):0;
-return `
-<div class="goal">
+const percent=target>0?Math.min(100,saved/target*100):0;
+return `<div class="goal">
 <strong>${escapeHTML(goal.name)}</strong>
-<div class="goal-meta">
-<span>${money(saved)} saved</span>
-<span>Goal: ${money(target)}</span>
-</div>
-<div class="progress-track">
-<div class="progress-fill" style="width:${percent}%"></div>
-</div>
-<div class="goal-meta">
-<small>${Math.round(percent)}% completed</small>
-<small>${money(Math.max(0,target-saved))} remaining</small>
-</div>
+<div class="goal-meta"><span>${money(saved)} saved</span><span>Goal: ${money(target)}</span></div>
+<div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div>
+<div class="goal-meta"><small>${Math.round(percent)}% completed</small><small>${money(Math.max(0,target-saved))} remaining</small></div>
 ${percent>=100?'<p class="income"><strong>Goal reached! ♡</strong></p>':''}
 <div class="goal-actions">
 <button type="button" data-add="${escapeHTML(goal.id)}">+ Add Savings</button>
 <button type="button" class="secondary" data-goal-delete="${escapeHTML(goal.id)}">Delete Goal</button>
-</div>
+</div></div>`;
+}).join("");
+}
+
+// BUDGET TRACKER
+$("budgetMonth").textContent="Budgets for "+new Date().toLocaleDateString("en-US",{month:"long",year:"numeric"});
+
+$("budgetForm").addEventListener("submit",async event=>{
+event.preventDefault();
+if(!currentUser)return;
+const category=$("budgetCategory").value;
+const limit=Number($("budgetLimit").value);
+if(!category||!Number.isFinite(limit)||limit<=0){
+$("budgetStatus").textContent="Choose a category and enter a valid budget.";
+return;
+}
+$("budgetButton").disabled=true;
+$("budgetStatus").textContent="Saving budget...";
+try{
+const existing=budgets.find(b=>b.category===category&&b.month===currentMonthKey());
+if(existing){
+await updateDoc(doc(db,"users",currentUser.uid,"transactions",existing.id),{limit});
+$("budgetStatus").textContent="Your existing budget has been updated ♡";
+}else{
+await addDoc(collection(db,"users",currentUser.uid,"transactions"),{
+recordType:"budget",category,limit,month:currentMonthKey(),createdAt:serverTimestamp()
+});
+$("budgetStatus").textContent="Monthly budget created ♡";
+}
+$("budgetForm").reset();
+}catch(error){
+$("budgetStatus").textContent="Could not save budget: "+error.message;
+}finally{$("budgetButton").disabled=false;}
+});
+
+$("budgetsList").addEventListener("click",async event=>{
+const button=event.target.closest("[data-budget-delete]");
+if(!button||!currentUser)return;
+if(!confirm("Delete this monthly budget?"))return;
+button.disabled=true;
+try{
+await deleteDoc(doc(db,"users",currentUser.uid,"transactions",button.dataset.budgetDelete));
+}catch(error){alert("Could not delete budget: "+error.message);button.disabled=false;}
+});
+
+function renderBudgets(){
+const month=currentMonthKey();
+const currentBudgets=budgets.filter(b=>b.month===month);
+if(!currentBudgets.length){
+$("budgetsList").innerHTML='<p class="empty">No budgets for this month yet. Create one above!</p>';
+return;
+}
+$("budgetsList").innerHTML=currentBudgets.map(b=>{
+const spent=transactions.filter(t=>{
+if(t.type!=="expense"||t.category!==b.category||!t.date)return false;
+return t.date.slice(0,7)===month;
+}).reduce((sum,t)=>sum+(Number(t.amount)||0),0);
+const limit=Number(b.limit)||0;
+const remaining=limit-spent;
+const percent=limit>0?spent/limit*100:0;
+const barClass=percent>=100?"over":percent>=80?"warning":"";
+let message="";
+if(percent>=100)message='<p class="over-text">Budget exceeded by '+money(Math.abs(remaining))+'</p>';
+else if(percent>=80)message='<p class="warning-text">Almost at your budget limit!</p>';
+else message='<p class="empty">'+money(remaining)+' remaining</p>';
+return `<div class="budget-item">
+<strong>${escapeHTML(b.category)}</strong>
+<div class="goal-meta"><span>Spent: ${money(spent)}</span><span>Limit: ${money(limit)}</span></div>
+<div class="progress-track"><div class="progress-fill ${barClass}" style="width:${Math.min(100,percent)}%"></div></div>
+${message}
+<div class="goal-actions"><button type="button" class="secondary" data-budget-delete="${escapeHTML(b.id)}">Delete Budget</button></div>
 </div>`;
 }).join("");
 }
 
+// MONTHLY CHART
 function renderMonthlyChart(){
 const now=new Date();
 const months=[];
@@ -417,19 +496,13 @@ months.push({label:d.toLocaleDateString("en-US",{month:"short"}),total});
 }
 const highest=Math.max(...months.map(m=>m.total),1);
 $("monthlyChart").innerHTML=months.map(m=>{
-const height=m.total>0?Math.max((m.total/highest)*125,5):3;
-return `<div class="chart-column">
-<span class="chart-value">${money(m.total)}</span>
-<div class="chart-bar" style="height:${height}px" title="${m.label}: ${money(m.total)}"></div>
-<span class="chart-month">${m.label}</span>
-</div>`;
+const height=m.total>0?Math.max(m.total/highest*125,5):3;
+return `<div class="chart-column"><span class="chart-value">${money(m.total)}</span><div class="chart-bar" style="height:${height}px" title="${m.label}: ${money(m.total)}"></div><span class="chart-month">${m.label}</span></div>`;
 }).join("");
 }
 
 function escapeHTML(value){
-return String(value).replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
+return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
 function render(){
@@ -438,31 +511,24 @@ const expenses=transactions.filter(t=>t.type==="expense").reduce((s,t)=>s+(Numbe
 $("balance").textContent=money(income-expenses);
 $("income").textContent=money(income);
 $("expenses").textContent=money(expenses);
-
 const now=new Date();
 const monthly=transactions.filter(t=>{
 if(t.type!=="expense"||!t.date)return false;
 const d=new Date(t.date+"T12:00:00");
 return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
 }).reduce((s,t)=>s+(Number(t.amount)||0),0);
-
 $("monthlyTotal").textContent=money(monthly);
 $("monthLabel").textContent=now.toLocaleDateString("en-US",{month:"long",year:"numeric"});
 renderMonthlyChart();
-
 if(!transactions.length){
 $("history").innerHTML='<p class="empty">No transactions yet. Add your first one!</p>';
 return;
 }
-
 $("history").innerHTML=transactions.map(t=>`
 <div class="transaction">
-<div>
-<strong>${escapeHTML(t.title||"Untitled")}</strong>
+<div><strong>${escapeHTML(t.title||"Untitled")}</strong>
 <small>${escapeHTML(t.category||"Other")} · ${escapeHTML(t.date||"")}</small>
-<strong class="${t.type==="income"?"income":"expense"}">
-${t.type==="income"?"+":"-"}${money(Number(t.amount)||0)}
-</strong>
+<strong class="${t.type==="income"?"income":"expense"}">${t.type==="income"?"+":"-"}${money(Number(t.amount)||0)}</strong>
 </div>
 <button class="delete-btn" type="button" data-delete="${escapeHTML(t.id)}">Delete</button>
 </div>`).join("");
