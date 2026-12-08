@@ -8,129 +8,218 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#fff5f8;color:#513b46}
-header{background:#f5c5d7;padding:24px 20px;border-radius:0 0 25px 25px}
-header h1{font-size:25px}
-header p{margin-top:7px;color:#80596b}
-main{max-width:680px;margin:auto;padding:20px}
-.card{background:white;padding:20px;border-radius:18px;margin-bottom:18px;box-shadow:0 3px 12px #efd8e1}
-h2{font-size:19px;margin-bottom:15px}
-input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #efcbd9;border-radius:10px;background:#fffafd;font-size:14px;color:#513b46}
-button{cursor:pointer;border:0;border-radius:10px;padding:13px;font-weight:bold;background:#e99bb9;color:white}
-button:disabled{opacity:.6;cursor:not-allowed}
+:root{--pink:#e99bb9;--light:#fff5f8;--soft:#f8e5ed;--dark:#513b46;--muted:#987c89}
+body{font-family:Arial,sans-serif;background:var(--light);color:var(--dark);min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:11px;padding:12px;background:var(--pink);color:white;font-weight:bold}
+button:disabled{opacity:.55;cursor:not-allowed}
+header{background:#f5c5d7;padding:20px;border-radius:0 0 24px 24px}
+.header-inner{max-width:1000px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header h1{font-size:23px}
+header p{font-size:12px;color:#80596b;margin-top:5px}
+main{max-width:1000px;margin:auto;padding:22px 18px 100px}
+.card{background:white;border-radius:18px;padding:20px;margin-bottom:17px;box-shadow:0 3px 12px #efd8e1}
+h2{font-size:19px;margin-bottom:14px}
+h3{font-size:16px}
+p{line-height:1.5}
+input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #efcbd9;border-radius:10px;background:#fffafd;color:var(--dark);font-size:14px}
 .primary{width:100%;margin-top:10px}
-.secondary{background:#f8e5ed;color:#80596b}
+.secondary{background:var(--soft);color:#80596b}
 .hidden{display:none!important}
-.balance{background:#edabc5}
-.balance p{font-size:14px}
-.balance h2{font-size:32px;margin:12px 0}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
-.stat{background:white;padding:17px;border-radius:16px;box-shadow:0 3px 12px #efd8e1}
-.stat p{font-size:12px;color:#987c89}
-.stat h3{margin-top:9px;font-size:18px}
+.status,.empty{font-size:13px;color:var(--muted);padding:9px 0;line-height:1.5;white-space:pre-wrap}
 .income{color:#39956b}
 .expense{color:#d66b91}
-.tabs{display:flex;gap:8px;margin-bottom:12px}
-.tabs button{flex:1;background:#f8e5ed;color:#80596b}
-.tabs button.active{background:#e99bb9;color:white}
-.transaction,.goal,.budget-item{padding:14px 0;border-bottom:1px solid #f5e5ec}
-.transaction:last-child,.goal:last-child,.budget-item:last-child{border-bottom:none}
-.transaction{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.transaction small,.goal small,.budget-item small{display:block;color:#a18a95;margin-top:5px}
-.transaction-info{display:flex;align-items:flex-start;gap:11px;min-width:0}
-.category-icon{width:43px;height:43px;flex-shrink:0;border-radius:13px;background:#fce7f0;display:flex;align-items:center;justify-content:center;font-size:21px}
+.balance-card{background:linear-gradient(135deg,#edabc5,#f5c5d7);padding:23px}
+.balance-card p{font-size:13px;color:#80596b}
+.balance-card h2{font-size:34px;margin:12px 0;color:#513b46}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:17px}
+.stat{background:white;border-radius:16px;padding:17px;box-shadow:0 3px 12px #efd8e1}
+.stat p{font-size:12px;color:var(--muted)}
+.stat h3{font-size:19px;margin-top:9px}
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+.section-heading button{font-size:12px;padding:9px 12px}
+.page-title{font-size:23px;margin-bottom:5px}
+.page-subtitle{font-size:13px;color:var(--muted);margin-bottom:19px}
+.page{animation:appear .18s ease}
+@keyframes appear{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.nav{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:0 auto 22px;max-width:1000px;padding:0 18px}
+.nav button{background:white;color:#80596b;box-shadow:0 2px 8px #efd8e1;padding:11px 5px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.nav button .nav-icon{font-size:20px}
+.nav button.active{background:var(--pink);color:white}
+.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.quick-card{background:#fffafd;border:1px solid #f5e1e9;border-radius:15px;padding:17px;text-align:left;color:var(--dark);width:100%}
+.quick-card span{display:block;font-size:26px;margin-bottom:9px}
+.quick-card small{display:block;color:var(--muted);margin-top:5px;font-weight:normal}
+.transaction{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid #f5e5ec}
+.transaction:last-child{border-bottom:0}
+.transaction-info{display:flex;align-items:center;gap:11px;min-width:0}
 .transaction-details{min-width:0;overflow-wrap:anywhere}
-.delete-btn{padding:8px 11px;background:#f8e5ed;color:#a94c72;font-size:12px;flex-shrink:0}
-.empty,.status{color:#987c89;font-size:13px;padding:10px 0;line-height:1.5}
-.status{white-space:pre-wrap}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
-.topbar button{padding:10px 14px}
-.month-total{font-size:25px;font-weight:bold;margin-top:10px}
-.chart{display:flex;align-items:flex-end;justify-content:space-around;gap:10px;height:190px;padding:15px 5px 0;border-bottom:1px solid #f1dce5}
-.chart-column{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;min-width:0}
-.chart-value{font-size:10px;color:#987c89;text-align:center;overflow-wrap:anywhere}
-.chart-bar{width:min(32px,75%);min-height:3px;background:#e99bb9;border-radius:7px 7px 0 0}
-.chart-month{font-size:11px;color:#80596b;padding-top:8px}
-.progress-track{height:12px;background:#f8e5ed;border-radius:20px;overflow:hidden;margin:12px 0}
-.progress-fill{height:100%;background:#e99bb9;border-radius:20px}
+.transaction-details small{display:block;color:var(--muted);font-size:12px;margin:5px 0}
+.category-icon{width:44px;height:44px;flex-shrink:0;border-radius:14px;background:#fce7f0;display:flex;align-items:center;justify-content:center;font-size:22px}
+.delete-btn{padding:8px 10px;background:var(--soft);color:#a94c72;font-size:11px;flex-shrink:0}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;background:var(--soft);color:#80596b}
+.tabs button.active{background:var(--pink);color:white}
+.chart{display:flex;align-items:flex-end;justify-content:space-around;gap:8px;height:175px;padding:12px 4px 0;border-bottom:1px solid #f1dce5}
+.chart-column{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;min-width:0}
+.chart-value{font-size:9px;color:var(--muted);text-align:center;overflow-wrap:anywhere}
+.chart-bar{width:min(30px,75%);min-height:3px;background:var(--pink);border-radius:7px 7px 0 0}
+.chart-month{font-size:11px;color:#80596b;padding-top:6px}
+.progress-track{height:11px;background:var(--soft);border-radius:20px;overflow:hidden;margin:11px 0}
+.progress-fill{height:100%;background:var(--pink);border-radius:20px}
 .progress-fill.warning{background:#e9ae66}
 .progress-fill.over{background:#d66b91}
+.goal,.budget-item{padding:15px 0;border-bottom:1px solid #f5e5ec}
+.goal:last-child,.budget-item:last-child{border-bottom:0}
+.goal-meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#80596b;margin-top:9px}
 .goal-actions{display:flex;gap:8px;margin-top:10px}
-.goal-actions button{font-size:12px;padding:9px 12px}
-.goal-actions .secondary{background:#f8e5ed;color:#80596b}
-.goal-meta{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.goal-actions button{font-size:11px;padding:9px 11px}
 .warning-text{color:#c27c36;font-size:12px;margin-top:7px}
 .over-text{color:#d66b91;font-size:12px;margin-top:7px}
-
-/* PREMIUM */
-.premium-card{background:linear-gradient(145deg,#fce3ed,#f8c8dc);border:1px solid #f2bfd2}
-.premium-label{display:inline-block;background:white;color:#b45e83;padding:6px 11px;border-radius:20px;font-size:11px;font-weight:bold;margin-bottom:12px}
-.premium-card h2{font-size:23px;color:#78435b}
-.premium-description{font-size:13px;line-height:1.6;color:#80596b;margin-bottom:16px}
-.premium-features{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
-.premium-feature{background:#ffffffb8;border-radius:12px;padding:13px;font-size:12px;color:#80596b;line-height:1.5}
-.premium-feature span{display:block;font-size:23px;margin-bottom:7px}
-.premium-button{width:100%;background:#a9577c;margin-top:10px}
-.premium-note{text-align:center;font-size:11px;color:#80596b;margin-top:12px}
-
-footer{text-align:center;padding:20px;color:#a18a95;font-size:12px}
-@media(max-width:420px){
-main{padding:14px}
-.card{padding:16px}
-.premium-features{gap:8px}
-.premium-feature{padding:10px}
+.premium-hero{background:linear-gradient(145deg,#fce3ed,#f5c5d7);padding:25px;border-radius:18px;margin-bottom:17px}
+.premium-hero .crown{font-size:36px;margin-bottom:10px}
+.premium-hero h2{font-size:25px;color:#78435b}
+.premium-hero p{font-size:13px;color:#80596b}
+.premium-label{display:inline-block;background:white;color:#b45e83;padding:7px 12px;border-radius:20px;font-size:11px;font-weight:bold;margin-bottom:14px}
+.premium-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.premium-feature{background:#fffafd;border:1px solid #f5e1e9;padding:15px;border-radius:14px}
+.premium-feature span{font-size:25px;display:block;margin-bottom:9px}
+.premium-feature strong{font-size:13px}
+.premium-feature p{font-size:11px;color:var(--muted);margin-top:5px}
+.coming-soon{background:#a9577c;width:100%;margin-top:17px}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid #f5e5ec;gap:10px}
+.settings-row:last-child{border-bottom:0}
+.settings-row small{display:block;color:var(--muted);margin-top:5px}
+footer{text-align:center;color:#a18a95;font-size:11px;padding:20px}
+@media(max-width:600px){
+main{padding:17px 13px 100px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#fffafd;padding:8px 5px max(8px,env(safe-area-inset-bottom));margin:0;box-shadow:0 -3px 15px #efd8e1;gap:3px}
+.nav button{font-size:9px;padding:8px 2px;box-shadow:none;border-radius:9px}
+.nav button .nav-icon{font-size:19px}
+.card{padding:17px}
 }
 </style>
 </head>
 
 <body>
+
 <header>
+<div class="header-inner">
+<div>
 <h1>ENGENE Wallet ♡</h1>
 <p>Your money, your little world</p>
+</div>
+<span>🎀</span>
+</div>
 </header>
 
 <main>
+
 <section id="authSection" class="card">
 <h2 id="authTitle">Welcome to ENGENE Wallet ♡</h2>
 <p class="empty" id="authDescription">Log in to access your personal wallet.</p>
 <form id="authForm">
 <input id="email" type="email" placeholder="Email address" autocomplete="email" required>
-<input id="password" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" minlength="6" required>
+<input id="password" type="password" placeholder="Password (at least 6 characters)" minlength="6" required>
 <button class="primary" id="authButton" type="submit">Log In</button>
 </form>
 <button class="secondary primary" id="switchAuth" type="button">Create an account</button>
-<p id="authStatus" class="status" role="status"></p>
+<p id="authStatus" class="status"></p>
 </section>
 
 <section id="walletSection" class="hidden">
 
-<div class="topbar">
-<div><strong>My Wallet ♡</strong><p class="empty" id="userEmail"></p></div>
-<button id="logoutButton" class="secondary">Log Out</button>
-</div>
+<nav class="nav" id="mainNav">
+<button class="active" data-page="home"><span class="nav-icon">🏠</span>Home</button>
+<button data-page="transactions"><span class="nav-icon">💸</span>Transactions</button>
+<button data-page="budget"><span class="nav-icon">📊</span>Budget</button>
+<button data-page="savings"><span class="nav-icon">🐷</span>Savings</button>
+<button data-page="premium"><span class="nav-icon">👑</span>Premium</button>
+<button data-page="settings"><span class="nav-icon">⚙️</span>Settings</button>
+</nav>
 
-<section class="card balance">
+<!-- HOME -->
+<section class="page" id="page-home">
+<h2 class="page-title">Welcome home ♡</h2>
+<p class="page-subtitle">Here's a little look at your money.</p>
+
+<div class="card balance-card">
 <p>Available Balance</p>
 <h2 id="balance">₱0.00</h2>
 <p>Income minus expenses</p>
+</div>
+
+<div class="stats">
+<div class="stat">
+<p>Total Income</p>
+<h3 class="income" id="income">₱0.00</h3>
+</div>
+<div class="stat">
+<p>Total Expenses</p>
+<h3 class="expense" id="expenses">₱0.00</h3>
+</div>
+</div>
+
+<div class="card">
+<div class="section-heading">
+<h2>This Month's Spending</h2>
+</div>
+<p class="empty" id="monthLabel"></p>
+<h2 class="month-total expense" id="monthlyTotal">₱0.00</h2>
+<p class="empty">Total expenses this month</p>
+</div>
+
+<div class="card">
+<h2>Your Wallet</h2>
+<div class="quick-grid">
+<button class="quick-card" data-go="transactions">
+<span>💸</span><strong>Transactions</strong>
+<small>Add income or expenses</small>
+</button>
+<button class="quick-card" data-go="budget">
+<span>📊</span><strong>Budget Tracker</strong>
+<small>Manage your limits</small>
+</button>
+<button class="quick-card" data-go="savings">
+<span>🐷</span><strong>Savings Goals</strong>
+<small>Track your goals</small>
+</button>
+<button class="quick-card" data-go="premium">
+<span>👑</span><strong>Premium</strong>
+<small>Explore exclusive features</small>
+</button>
+</div>
+</div>
+
+<div class="card">
+<div class="section-heading">
+<h2>Recent Transactions</h2>
+<button class="secondary" data-go="transactions">See all</button>
+</div>
+<div id="recentHistory"><p class="empty">No transactions yet.</p></div>
+</div>
+
+<div class="card">
+<h2>Monthly Spending Chart</h2>
+<p class="empty">Your expenses over the last 6 months</p>
+<div id="monthlyChart" class="chart"></div>
+</div>
 </section>
 
-<section class="stats">
-<div class="stat"><p>Total Income</p><h3 class="income" id="income">₱0.00</h3></div>
-<div class="stat"><p>Total Expenses</p><h3 class="expense" id="expenses">₱0.00</h3></div>
-</section>
+<!-- TRANSACTIONS -->
+<section class="page hidden" id="page-transactions">
+<h2 class="page-title">Transactions 💸</h2>
+<p class="page-subtitle">Keep track of your income and expenses.</p>
 
-<section class="card">
+<div class="card">
 <h2>Add Transaction</h2>
 <div class="tabs">
 <button id="expenseTab" class="active" type="button">Expense</button>
 <button id="incomeTab" type="button">Income</button>
 </div>
-
 <form id="transactionForm">
 <input id="title" placeholder="Transaction name" maxlength="60" required>
 <input id="amount" type="number" min="0.01" step="0.01" placeholder="Amount (₱)" required>
-
 <select id="category">
 <option value="Food">🍔 Food</option>
 <option value="Transportation">🚗 Transportation</option>
@@ -142,30 +231,25 @@ main{padding:14px}
 <option value="Savings">🐷 Savings</option>
 <option value="Other">📦 Others</option>
 </select>
-
 <input id="date" type="date" required>
 <button class="primary" id="addButton" type="submit">+ Add Transaction</button>
 </form>
-<p id="transactionStatus" class="status" role="status"></p>
+<p id="transactionStatus" class="status"></p>
+</div>
+
+<div class="card">
+<h2>Transaction History</h2>
+<div id="history"><p class="empty">Loading transactions...</p></div>
+</div>
 </section>
 
-<section class="card">
-<h2>This Month's Spending</h2>
-<p class="empty" id="monthLabel"></p>
-<div class="month-total expense" id="monthlyTotal">₱0.00</div>
-<p class="empty">Total expenses this month</p>
-</section>
+<!-- BUDGET -->
+<section class="page hidden" id="page-budget">
+<h2 class="page-title">Budget Tracker 📊</h2>
+<p class="page-subtitle">Plan your spending, one category at a time.</p>
 
-<section class="card">
-<h2>Monthly Spending Chart</h2>
-<p class="empty">Your expenses over the last 6 months</p>
-<div id="monthlyChart" class="chart"></div>
-</section>
-
-<section class="card">
-<h2>Budget Tracker ♡</h2>
-<p class="empty">Set monthly spending limits for your categories</p>
-
+<div class="card">
+<h2>Create a Monthly Budget</h2>
 <form id="budgetForm">
 <select id="budgetCategory" required>
 <option value="">Choose a category</option>
@@ -179,83 +263,124 @@ main{padding:14px}
 <option value="Savings">🐷 Savings</option>
 <option value="Other">📦 Others</option>
 </select>
-
 <input id="budgetLimit" type="number" min="0.01" step="0.01" placeholder="Monthly budget limit (₱)" required>
 <button class="primary" id="budgetButton" type="submit">+ Set Monthly Budget</button>
 </form>
+<p id="budgetStatus" class="status"></p>
+</div>
 
-<p id="budgetStatus" class="status" role="status"></p>
+<div class="card">
+<h2>Your Budgets</h2>
 <p class="empty" id="budgetMonth"></p>
-<div id="budgetsList"><p class="empty">No budgets yet. Create your first budget!</p></div>
+<div id="budgetsList"><p class="empty">No budgets yet.</p></div>
+</div>
 </section>
 
-<section class="card">
-<h2>My Savings Goals ♡</h2>
-<p class="empty">Set a goal and track your savings progress</p>
+<!-- SAVINGS -->
+<section class="page hidden" id="page-savings">
+<h2 class="page-title">Savings Goals 🐷</h2>
+<p class="page-subtitle">Little by little, you can reach your goals.</p>
 
+<div class="card">
+<h2>Create a Savings Goal</h2>
 <form id="goalForm">
 <input id="goalName" placeholder="What are you saving for?" maxlength="60" required>
 <input id="goalTarget" type="number" min="0.01" step="0.01" placeholder="Target amount (₱)" required>
 <button class="primary" id="goalButton" type="submit">+ Create Savings Goal</button>
 </form>
+<p id="goalStatus" class="status"></p>
+</div>
 
-<p id="goalStatus" class="status" role="status"></p>
+<div class="card">
+<h2>My Goals</h2>
 <div id="goalsList"><p class="empty">No savings goals yet.</p></div>
+</div>
 </section>
 
-<!-- PREMIUM PREVIEW -->
-<section class="card premium-card">
+<!-- PREMIUM -->
+<section class="page hidden" id="page-premium">
+<div class="premium-hero">
+<div class="crown">👑</div>
 <span class="premium-label">✦ ENGENE EXCLUSIVE</span>
-<h2>ENGENE Wallet Premium ♡</h2>
-<p class="premium-description">
-Make your money-tracking experience even more special with upcoming exclusive features.
-</p>
+<h2>ENGENE Wallet Premium</h2>
+<p>Your wallet, with an extra touch of personalization. Explore the features planned for Premium.</p>
+</div>
 
-<div class="premium-features">
+<div class="card">
+<h2>Discover Premium ♡</h2>
+<div class="premium-grid">
 <div class="premium-feature">
 <span>📊</span>
 <strong>Advanced Analytics</strong>
 <p>Explore detailed spending insights.</p>
 </div>
-
 <div class="premium-feature">
 <span>🎀</span>
 <strong>Custom Themes</strong>
 <p>Personalize your wallet's appearance.</p>
 </div>
-
 <div class="premium-feature">
 <span>📑</span>
 <strong>Monthly Reports</strong>
 <p>Review your monthly money activity.</p>
 </div>
-
 <div class="premium-feature">
 <span>💗</span>
 <strong>Extra Budget Tools</strong>
-<p>Discover more ways to organize your budget.</p>
+<p>More ways to organize your budget.</p>
 </div>
-
 <div class="premium-feature">
 <span>🎯</span>
-<strong>Unlimited Goals</strong>
-<p>More ways to track your savings plans.</p>
+<strong>More Savings Goals</strong>
+<p>More room for your savings plans.</p>
 </div>
-
 <div class="premium-feature">
 <span>✨</span>
 <strong>Premium Dashboard</strong>
 <p>A special dashboard experience.</p>
 </div>
 </div>
-
-<button class="premium-button" type="button" disabled>Coming Soon ♡</button>
-<p class="premium-note">Premium features are a preview and are not yet activated.</p>
+<button class="coming-soon" disabled>Coming Soon ♡</button>
+<p class="empty" style="text-align:center">Premium is a preview. Subscription and payment are not yet available.</p>
+</div>
 </section>
 
-<section class="card">
-<h2>Transaction History</h2>
-<div id="history"><p class="empty">Loading transactions...</p></div>
+<!-- SETTINGS -->
+<section class="page hidden" id="page-settings">
+<h2 class="page-title">Settings ⚙️</h2>
+<p class="page-subtitle">Manage your wallet account.</p>
+
+<div class="card">
+<h2>My Account</h2>
+<div class="settings-row">
+<div>
+<strong>Email Address</strong>
+<small id="settingsEmail"></small>
+</div>
+<span>✉️</span>
+</div>
+<div class="settings-row">
+<div>
+<strong>App Name</strong>
+<small>ENGENE Wallet</small>
+</div>
+<span>💗</span>
+</div>
+<div class="settings-row">
+<div>
+<strong>Appearance</strong>
+<small>Light pink theme</small>
+</div>
+<span>🎀</span>
+</div>
+<button id="logoutButton" class="secondary primary">Log Out</button>
+</div>
+
+<div class="card">
+<h2>About</h2>
+<p class="empty">ENGENE Wallet ♡</p>
+<p class="empty">Your money, your little world. Made for ENGENEs.</p>
+</div>
 </section>
 
 </section>
@@ -269,7 +394,6 @@ import {
 getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,
 signOut,onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-
 import {
 getFirestore,collection,addDoc,deleteDoc,doc,onSnapshot,
 query,serverTimestamp,updateDoc
@@ -321,7 +445,7 @@ return category==="Other"?"Others":category;
 }
 
 function money(value){
-return "₱"+value.toLocaleString("en-PH",{
+return "₱"+Number(value||0).toLocaleString("en-PH",{
 minimumFractionDigits:2,
 maximumFractionDigits:2
 });
@@ -338,6 +462,12 @@ const d=new Date();
 return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
 }
 
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
 function friendlyError(code){
 const errors={
 "auth/email-already-in-use":"This email already has an account. Please log in.",
@@ -350,10 +480,35 @@ const errors={
 return errors[code]||"Something went wrong: "+code;
 }
 
+// PAGE NAVIGATION
+function showPage(page){
+document.querySelectorAll(".page").forEach(section=>{
+section.classList.toggle("hidden",section.id!=="page-"+page);
+});
+
+document.querySelectorAll("#mainNav button").forEach(button=>{
+button.classList.toggle("active",button.dataset.page===page);
+});
+
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+$("mainNav").addEventListener("click",event=>{
+const button=event.target.closest("[data-page]");
+if(button)showPage(button.dataset.page);
+});
+
+document.addEventListener("click",event=>{
+const button=event.target.closest("[data-go]");
+if(button)showPage(button.dataset.go);
+});
+
 $("date").value=today();
 
+// AUTH
 $("switchAuth").addEventListener("click",()=>{
 isRegistering=!isRegistering;
+
 $("authTitle").textContent=isRegistering
 ?"Create Your Account ♡"
 :"Welcome to ENGENE Wallet ♡";
@@ -387,10 +542,8 @@ await createUserWithEmailAndPassword(auth,email,password);
 }else{
 await signInWithEmailAndPassword(auth,email,password);
 }
-
 $("authForm").reset();
 $("authStatus").textContent="";
-
 }catch(error){
 $("authStatus").textContent=friendlyError(error.code);
 }finally{
@@ -410,15 +563,15 @@ if(user){
 $("authSection").classList.add("hidden");
 $("walletSection").classList.remove("hidden");
 $("userEmail").textContent=user.email||"";
+$("settingsEmail").textContent=user.email||"";
+showPage("home");
 loadTransactions();
 }else{
 $("walletSection").classList.add("hidden");
 $("authSection").classList.remove("hidden");
-
 transactions=[];
 goals=[];
 budgets=[];
-
 render();
 renderGoals();
 renderBudgets();
@@ -427,7 +580,6 @@ renderBudgets();
 
 $("logoutButton").addEventListener("click",async()=>{
 if(!confirm("Are you sure you want to log out?"))return;
-
 try{
 await signOut(auth);
 }catch(error){
@@ -435,6 +587,7 @@ alert("Logout failed: "+error.message);
 }
 });
 
+// TRANSACTION TYPE
 function setType(type){
 currentType=type;
 $("expenseTab").classList.toggle("active",type==="expense");
@@ -444,6 +597,7 @@ $("incomeTab").classList.toggle("active",type==="income");
 $("expenseTab").addEventListener("click",()=>setType("expense"));
 $("incomeTab").addEventListener("click",()=>setType("income"));
 
+// FIRESTORE LISTENER
 function loadTransactions(){
 if(!currentUser)return;
 
@@ -453,8 +607,7 @@ $("history").innerHTML='<p class="empty">Loading transactions...</p>';
 
 unsubscribeTransactions=onSnapshot(query(ref),snapshot=>{
 const records=snapshot.docs.map(item=>({
-id:item.id,
-...item.data()
+id:item.id,...item.data()
 }));
 
 transactions=records.filter(item=>
@@ -480,7 +633,6 @@ $("transactionStatus").textContent="Database error: "+error.message;
 // ADD TRANSACTION
 $("transactionForm").addEventListener("submit",async event=>{
 event.preventDefault();
-
 if(!currentUser)return;
 
 const title=$("title").value.trim();
@@ -497,17 +649,9 @@ $("addButton").disabled=true;
 $("transactionStatus").textContent="Saving transaction...";
 
 try{
-await addDoc(
-collection(db,"users",currentUser.uid,"transactions"),
-{
-title,
-amount,
-category,
-date,
-type:currentType,
-createdAt:serverTimestamp()
-}
-);
+await addDoc(collection(db,"users",currentUser.uid,"transactions"),{
+title,amount,category,date,type:currentType,createdAt:serverTimestamp()
+});
 
 $("transactionForm").reset();
 $("date").value=today();
@@ -523,17 +667,28 @@ $("addButton").disabled=false;
 // DELETE TRANSACTION
 $("history").addEventListener("click",async event=>{
 const button=event.target.closest("[data-delete]");
-
 if(!button||!currentUser)return;
-
 if(!confirm("Delete this transaction?"))return;
 
 button.disabled=true;
 
 try{
-await deleteDoc(
-doc(db,"users",currentUser.uid,"transactions",button.dataset.delete)
-);
+await deleteDoc(doc(db,currentUser.uid?"users":"users",currentUser.uid,"transactions",button.dataset.delete));
+}catch(error){
+alert("Could not delete: "+error.message);
+button.disabled=false;
+}
+});
+
+$("recentHistory").addEventListener("click",async event=>{
+const button=event.target.closest("[data-delete]");
+if(!button||!currentUser)return;
+if(!confirm("Delete this transaction?"))return;
+
+button.disabled=true;
+
+try{
+await deleteDoc(doc(db,"users",currentUser.uid,"transactions",button.dataset.delete));
 }catch(error){
 alert("Could not delete: "+error.message);
 button.disabled=false;
@@ -543,7 +698,6 @@ button.disabled=false;
 // SAVINGS GOALS
 $("goalForm").addEventListener("submit",async event=>{
 event.preventDefault();
-
 if(!currentUser)return;
 
 const name=$("goalName").value.trim();
@@ -558,16 +712,9 @@ $("goalButton").disabled=true;
 $("goalStatus").textContent="Creating your goal...";
 
 try{
-await addDoc(
-collection(db,"users",currentUser.uid,"transactions"),
-{
-recordType:"goal",
-name,
-target,
-saved:0,
-createdAt:serverTimestamp()
-}
-);
+await addDoc(collection(db,"users",currentUser.uid,"transactions"),{
+recordType:"goal",name,target,saved:0,createdAt:serverTimestamp()
+});
 
 $("goalForm").reset();
 $("goalStatus").textContent="Your savings goal has been created ♡";
@@ -582,37 +729,31 @@ $("goalButton").disabled=false;
 $("goalsList").addEventListener("click",async event=>{
 const addButton=event.target.closest("[data-add]");
 const deleteButton=event.target.closest("[data-goal-delete]");
-
 if(!currentUser)return;
 
 if(addButton){
 const goal=goals.find(item=>item.id===addButton.dataset.add);
-
 if(!goal)return;
 
 const remaining=Math.max(0,Number(goal.target)-Number(goal.saved));
-
 if(remaining<=0){
 alert("You've already reached this goal! ♡");
 return;
 }
 
 const answer=prompt("How much would you like to add to "+goal.name+"? (₱)");
-
 if(answer===null)return;
 
 const amount=Number(answer);
-
 if(!Number.isFinite(amount)||amount<=0){
 alert("Please enter a valid amount.");
 return;
 }
 
 try{
-await updateDoc(
-doc(db,"users",currentUser.uid,"transactions",goal.id),
-{saved:Number(goal.saved)+amount}
-);
+await updateDoc(doc(db,"users",currentUser.uid,"transactions",goal.id),{
+saved:Number(goal.saved)+amount
+});
 }catch(error){
 alert("Could not update goal: "+error.message);
 }
@@ -620,11 +761,8 @@ alert("Could not update goal: "+error.message);
 
 if(deleteButton){
 if(!confirm("Delete this savings goal?"))return;
-
 try{
-await deleteDoc(
-doc(db,"users",currentUser.uid,"transactions",deleteButton.dataset.goalDelete)
-);
+await deleteDoc(doc(db,"users",currentUser.uid,"transactions",deleteButton.dataset.goalDelete));
 }catch(error){
 alert("Could not delete goal: "+error.message);
 }
@@ -633,8 +771,7 @@ alert("Could not delete goal: "+error.message);
 
 function renderGoals(){
 if(!goals.length){
-$("goalsList").innerHTML=
-'<p class="empty">No savings goals yet. Create your first goal above!</p>';
+$("goalsList").innerHTML='<p class="empty">No savings goals yet. Create your first goal above!</p>';
 return;
 }
 
@@ -646,23 +783,10 @@ const percent=target>0?Math.min(100,saved/target*100):0;
 return `
 <div class="goal">
 <strong>🎯 ${escapeHTML(goal.name)}</strong>
-
-<div class="goal-meta">
-<span>${money(saved)} saved</span>
-<span>Goal: ${money(target)}</span>
-</div>
-
-<div class="progress-track">
-<div class="progress-fill" style="width:${percent}%"></div>
-</div>
-
-<div class="goal-meta">
-<small>${Math.round(percent)}% completed</small>
-<small>${money(Math.max(0,target-saved))} remaining</small>
-</div>
-
+<div class="goal-meta"><span>${money(saved)} saved</span><span>Goal: ${money(target)}</span></div>
+<div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div>
+<div class="goal-meta"><span>${Math.round(percent)}% completed</span><span>${money(Math.max(0,target-saved))} remaining</span></div>
 ${percent>=100?'<p class="income"><strong>Goal reached! ♡</strong></p>':''}
-
 <div class="goal-actions">
 <button type="button" data-add="${escapeHTML(goal.id)}">+ Add Savings</button>
 <button type="button" class="secondary" data-goal-delete="${escapeHTML(goal.id)}">Delete Goal</button>
@@ -671,15 +795,11 @@ ${percent>=100?'<p class="income"><strong>Goal reached! ♡</strong></p>':''}
 }).join("");
 }
 
-// BUDGET TRACKER
-$("budgetMonth").textContent="Budgets for "+new Date().toLocaleDateString(
-"en-US",
-{month:"long",year:"numeric"}
-);
+// BUDGETS
+$("budgetMonth").textContent="Budgets for "+new Date().toLocaleDateString("en-US",{month:"long",year:"numeric"});
 
 $("budgetForm").addEventListener("submit",async event=>{
 event.preventDefault();
-
 if(!currentUser)return;
 
 const category=$("budgetCategory").value;
@@ -699,25 +819,12 @@ b.category===category&&b.month===currentMonthKey()
 );
 
 if(existing){
-await updateDoc(
-doc(db,"users",currentUser.uid,"transactions",existing.id),
-{limit}
-);
-
+await updateDoc(doc(db,"users",currentUser.uid,"transactions",existing.id),{limit});
 $("budgetStatus").textContent="Your existing budget has been updated ♡";
-
 }else{
-await addDoc(
-collection(db,"users",currentUser.uid,"transactions"),
-{
-recordType:"budget",
-category,
-limit,
-month:currentMonthKey(),
-createdAt:serverTimestamp()
-}
-);
-
+await addDoc(collection(db,"users",currentUser.uid,"transactions"),{
+recordType:"budget",category,limit,month:currentMonthKey(),createdAt:serverTimestamp()
+});
 $("budgetStatus").textContent="Monthly budget created ♡";
 }
 
@@ -732,17 +839,13 @@ $("budgetButton").disabled=false;
 
 $("budgetsList").addEventListener("click",async event=>{
 const button=event.target.closest("[data-budget-delete]");
-
 if(!button||!currentUser)return;
-
 if(!confirm("Delete this monthly budget?"))return;
 
 button.disabled=true;
 
 try{
-await deleteDoc(
-doc(db,"users",currentUser.uid,"transactions",button.dataset.budgetDelete)
-);
+await deleteDoc(doc(db,"users",currentUser.uid,"transactions",button.dataset.budgetDelete));
 }catch(error){
 alert("Could not delete budget: "+error.message);
 button.disabled=false;
@@ -751,29 +854,24 @@ button.disabled=false;
 
 function renderBudgets(){
 const month=currentMonthKey();
-
 const currentBudgets=budgets.filter(b=>b.month===month);
 
 if(!currentBudgets.length){
-$("budgetsList").innerHTML=
-'<p class="empty">No budgets for this month yet. Create one above!</p>';
+$("budgetsList").innerHTML='<p class="empty">No budgets for this month yet. Create one above!</p>';
 return;
 }
 
 $("budgetsList").innerHTML=currentBudgets.map(b=>{
-const spent=transactions.filter(t=>{
-if(t.type!=="expense"||t.category!==b.category||!t.date)return false;
-return t.date.slice(0,7)===month;
-}).reduce((sum,t)=>sum+(Number(t.amount)||0),0);
+const spent=transactions.filter(t=>
+t.type==="expense"&&t.category===b.category&&t.date&&t.date.slice(0,7)===month
+).reduce((sum,t)=>sum+(Number(t.amount)||0),0);
 
 const limit=Number(b.limit)||0;
 const remaining=limit-spent;
 const percent=limit>0?spent/limit*100:0;
-
 const barClass=percent>=100?"over":percent>=80?"warning":"";
 
 let message="";
-
 if(percent>=100){
 message='<p class="over-text">Budget exceeded by '+money(Math.abs(remaining))+'</p>';
 }else if(percent>=80){
@@ -786,22 +884,11 @@ return `
 <div class="budget-item">
 <div class="transaction-info">
 <div class="category-icon">${categoryIcon(b.category)}</div>
-<div>
 <strong>${escapeHTML(categoryLabel(b.category))}</strong>
 </div>
-</div>
-
-<div class="goal-meta">
-<span>Spent: ${money(spent)}</span>
-<span>Limit: ${money(limit)}</span>
-</div>
-
-<div class="progress-track">
-<div class="progress-fill ${barClass}" style="width:${Math.min(100,percent)}%"></div>
-</div>
-
+<div class="goal-meta"><span>Spent: ${money(spent)}</span><span>Limit: ${money(limit)}</span></div>
+<div class="progress-track"><div class="progress-fill ${barClass}" style="width:${Math.min(100,percent)}%"></div></div>
 ${message}
-
 <div class="goal-actions">
 <button type="button" class="secondary" data-budget-delete="${escapeHTML(b.id)}">Delete Budget</button>
 </div>
@@ -809,7 +896,7 @@ ${message}
 }).join("");
 }
 
-// MONTHLY CHART
+// CHART
 function renderMonthlyChart(){
 const now=new Date();
 const months=[];
@@ -819,12 +906,8 @@ const d=new Date(now.getFullYear(),now.getMonth()-i,1);
 
 const total=transactions.filter(t=>{
 if(t.type!=="expense"||!t.date)return false;
-
 const td=new Date(t.date+"T12:00:00");
-
-return td.getFullYear()===d.getFullYear()
-&&td.getMonth()===d.getMonth();
-
+return td.getFullYear()===d.getFullYear()&&td.getMonth()===d.getMonth();
 }).reduce((sum,t)=>sum+(Number(t.amount)||0),0);
 
 months.push({
@@ -836,8 +919,7 @@ total
 const highest=Math.max(...months.map(m=>m.total),1);
 
 $("monthlyChart").innerHTML=months.map(m=>{
-const height=m.total>0?Math.max(m.total/highest*125,5):3;
-
+const height=m.total>0?Math.max(m.total/highest*115,5):3;
 return `
 <div class="chart-column">
 <span class="chart-value">${money(m.total)}</span>
@@ -847,24 +929,27 @@ return `
 }).join("");
 }
 
-function escapeHTML(value){
-return String(value).replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[c]));
+// DASHBOARD RENDER
+function transactionHTML(t){
+return `
+<div class="transaction">
+<div class="transaction-info">
+<div class="category-icon">${categoryIcon(t.category)}</div>
+<div class="transaction-details">
+<strong>${escapeHTML(t.title||"Untitled")}</strong>
+<small>${escapeHTML(categoryLabel(t.category||"Other"))} · ${escapeHTML(t.date||"")}</small>
+<strong class="${t.type==="income"?"income":"expense"}">${t.type==="income"?"+":"-"}${money(t.amount)}</strong>
+</div>
+</div>
+<button class="delete-btn" type="button" data-delete="${escapeHTML(t.id)}">Delete</button>
+</div>`;
 }
 
-// MAIN DASHBOARD
 function render(){
-const income=transactions
-.filter(t=>t.type==="income")
+const income=transactions.filter(t=>t.type==="income")
 .reduce((s,t)=>s+(Number(t.amount)||0),0);
 
-const expenses=transactions
-.filter(t=>t.type==="expense")
+const expenses=transactions.filter(t=>t.type==="expense")
 .reduce((s,t)=>s+(Number(t.amount)||0),0);
 
 $("balance").textContent=money(income-expenses);
@@ -875,50 +960,24 @@ const now=new Date();
 
 const monthly=transactions.filter(t=>{
 if(t.type!=="expense"||!t.date)return false;
-
 const d=new Date(t.date+"T12:00:00");
-
-return d.getMonth()===now.getMonth()
-&&d.getFullYear()===now.getFullYear();
-
+return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
 }).reduce((s,t)=>s+(Number(t.amount)||0),0);
 
 $("monthlyTotal").textContent=money(monthly);
-
-$("monthLabel").textContent=now.toLocaleDateString(
-"en-US",
-{month:"long",year:"numeric"}
-);
+$("monthLabel").textContent=now.toLocaleDateString("en-US",{month:"long",year:"numeric"});
 
 renderMonthlyChart();
 
 if(!transactions.length){
-$("history").innerHTML=
-'<p class="empty">No transactions yet. Add your first one!</p>';
-return;
+$("history").innerHTML='<p class="empty">No transactions yet. Add your first one!</p>';
+$("recentHistory").innerHTML='<p class="empty">No transactions yet. Add your first one!</p>';
+}else{
+$("history").innerHTML=transactions.map(transactionHTML).join("");
+$("recentHistory").innerHTML=transactions.slice(0,3).map(transactionHTML).join("");
 }
 
-$("history").innerHTML=transactions.map(t=>`
-<div class="transaction">
-
-<div class="transaction-info">
-<div class="category-icon">${categoryIcon(t.category)}</div>
-
-<div class="transaction-details">
-<strong>${escapeHTML(t.title||"Untitled")}</strong>
-
-<small>${escapeHTML(categoryLabel(t.category||"Other"))} · ${escapeHTML(t.date||"")}</small>
-
-<strong class="${t.type==="income"?"income":"expense"}">
-${t.type==="income"?"+":"-"}${money(Number(t.amount)||0)}
-</strong>
-</div>
-</div>
-
-<button class="delete-btn" type="button" data-delete="${escapeHTML(t.id)}">Delete</button>
-
-</div>
-`).join("");
+renderBudgets();
 }
 </script>
 </body>
