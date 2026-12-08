@@ -1,13 +1,234 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ENGENE Wallet</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #fff5f8;
+  color: #49333d;
+}
+
+header {
+  background: #f7c8d9;
+  padding: 25px 20px;
+  border-radius: 0 0 25px 25px;
+}
+
+header h1 {
+  margin: 0;
+}
+
+header p {
+  margin-bottom: 0;
+}
+
+main {
+  padding: 20px;
+  max-width: 600px;
+  margin: auto;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 12px #edcfda;
+}
+
+.balance {
+  background: #f4b6ce;
+}
+
+.amount {
+  font-size: 30px;
+  font-weight: bold;
+}
+
+input, select, button {
+  width: 100%;
+  padding: 13px;
+  margin: 7px 0;
+  border: 1px solid #edc5d4;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+button {
+  background: #e995b7;
+  color: white;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.expense {
+  padding: 12px 0;
+  border-bottom: 1px solid #f4dce5;
+}
+
+.small {
+  color: #987b88;
+  font-size: 13px;
+}
+</style>
 </head>
+
 <body>
-<h1>ENGENE Wallet</h1>
-<p>Your personal expense tracker</p>
+
+<header>
+  <h1>ENGENE Wallet ♡</h1>
+  <p>Your money, your little world</p>
+</header>
+
+<main>
+
+  <section class="card balance">
+    <p>Total Expenses</p>
+    <div class="amount" id="total">₱0.00</div>
+    <p class="small">Your recorded spending</p>
+  </section>
+
+  <section class="card">
+    <h3>Add an Expense</h3>
+
+    <input id="title" placeholder="Expense name">
+
+    <input
+      id="amount"
+      type="number"
+      min="0.01"
+      step="0.01"
+      placeholder="Amount (₱)"
+    >
+
+    <select id="category">
+      <option>Food</option>
+      <option>Transportation</option>
+      <option>School</option>
+      <option>Shopping</option>
+      <option>Other</option>
+    </select>
+
+    <button onclick="addExpense()">Add Expense</button>
+  </section>
+
+  <section class="card">
+    <h3>Recent Expenses</h3>
+    <div id="expenses">
+      <p class="small">No expenses recorded yet.</p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+
+let expenses = JSON.parse(
+  localStorage.getItem("engeneExpenses") || "[]"
+);
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[char]));
+}
+
+function render() {
+
+  let total = expenses.reduce(
+    (sum, expense) => sum + expense.amount,
+    0
+  );
+
+  document.getElementById("total").textContent =
+    "₱" + total.toFixed(2);
+
+  let list = document.getElementById("expenses");
+
+  if (expenses.length === 0) {
+    list.innerHTML =
+      '<p class="small">No expenses recorded yet.</p>';
+    return;
+  }
+
+  list.innerHTML = expenses.map((expense, index) => `
+    <div class="expense">
+      <strong>${escapeHTML(expense.title)}</strong>
+      <p class="small">${escapeHTML(expense.category)}</p>
+      <strong>₱${expense.amount.toFixed(2)}</strong>
+      <button onclick="deleteExpense(${index})">Delete</button>
+    </div>
+  `).join("");
+}
+
+function addExpense() {
+
+  const title = document.getElementById("title").value.trim();
+
+  const amount = Number(
+    document.getElementById("amount").value
+  );
+
+  const category =
+    document.getElementById("category").value;
+
+  if (
+    !title ||
+    !Number.isFinite(amount) ||
+    amount <= 0
+  ) {
+    alert("Please enter a valid expense.");
+    return;
+  }
+
+  expenses.push({
+    title: title,
+    amount: amount,
+    category: category
+  });
+
+  localStorage.setItem(
+    "engeneExpenses",
+    JSON.stringify(expenses)
+  );
+
+  document.getElementById("title").value = "";
+  document.getElementById("amount").value = "";
+
+  render();
+}
+
+function deleteExpense(index) {
+
+  expenses.splice(index, 1);
+
+  localStorage.setItem(
+    "engeneExpenses",
+    JSON.stringify(expenses)
+  );
+
+  render();
+}
+
+render();
+
+</script>
+
 </body>
 </html>
