@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,33 +9,29 @@
 <style>
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  margin: 0;
   font-family: Arial, sans-serif;
   background: #fff5f8;
-  color: #49333d;
+  color: #513b46;
 }
 
 header {
-  background: #f7c8d9;
-  padding: 25px 20px;
+  background: #f5c5d7;
+  padding: 24px 20px;
   border-radius: 0 0 25px 25px;
 }
 
-header h1 {
-  margin: 0;
-}
-
-header p {
-  margin-bottom: 0;
-}
+header h1 { font-size: 25px; }
+header p { margin-top: 7px; color: #80596b; }
 
 main {
-  padding: 20px;
-  max-width: 600px;
+  max-width: 650px;
   margin: auto;
+  padding: 20px;
 }
 
 .card {
@@ -44,43 +39,151 @@ main {
   padding: 20px;
   border-radius: 18px;
   margin-bottom: 18px;
-  box-shadow: 0 3px 12px #edcfda;
+  box-shadow: 0 3px 12px #efd8e1;
 }
 
-.balance {
-  background: #f4b6ce;
-}
+h2 { font-size: 19px; margin-bottom: 15px; }
 
-.amount {
-  font-size: 30px;
-  font-weight: bold;
-}
-
-input, select, button {
+input, select {
   width: 100%;
   padding: 13px;
   margin: 7px 0;
-  border: 1px solid #edc5d4;
+  border: 1px solid #efcbd9;
   border-radius: 10px;
-  font-size: 15px;
+  background: #fffafd;
+  font-size: 14px;
+  color: #513b46;
 }
 
 button {
-  background: #e995b7;
-  color: white;
-  border: none;
-  font-weight: bold;
   cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  padding: 13px;
+  font-weight: bold;
+  background: #e99bb9;
+  color: white;
 }
 
-.expense {
-  padding: 12px 0;
-  border-bottom: 1px solid #f4dce5;
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
 }
 
-.small {
-  color: #987b88;
+.primary {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.secondary {
+  background: #f8e5ed;
+  color: #80596b;
+}
+
+.hidden { display: none !important; }
+
+.balance {
+  background: #edabc5;
+}
+
+.balance p { font-size: 14px; }
+
+.balance h2 {
+  font-size: 32px;
+  margin: 12px 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.stat {
+  background: white;
+  padding: 17px;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px #efd8e1;
+}
+
+.stat p { font-size: 12px; color: #987c89; }
+.stat h3 { margin-top: 9px; font-size: 18px; }
+
+.income { color: #39956b; }
+.expense { color: #d66b91; }
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tabs button {
+  flex: 1;
+  background: #f8e5ed;
+  color: #80596b;
+}
+
+.tabs button.active {
+  background: #e99bb9;
+  color: white;
+}
+
+.transaction {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid #f5e5ec;
+}
+
+.transaction:last-child { border-bottom: none; }
+
+.transaction small {
+  display: block;
+  color: #a18a95;
+  margin-top: 5px;
+}
+
+.delete-btn {
+  padding: 8px 11px;
+  background: #f8e5ed;
+  color: #a94c72;
+  font-size: 12px;
+}
+
+.empty, .status {
+  color: #987c89;
   font-size: 13px;
+  padding: 10px 0;
+  line-height: 1.5;
+}
+
+.status { white-space: pre-wrap; }
+
+.month-total {
+  font-size: 25px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.topbar button { padding: 10px 14px; }
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #a18a95;
+  font-size: 12px;
 }
 </style>
 </head>
@@ -94,139 +197,565 @@ button {
 
 <main>
 
-  <section class="card balance">
-    <p>Total Expenses</p>
-    <div class="amount" id="total">₱0.00</div>
-    <p class="small">Your recorded spending</p>
-  </section>
+<!-- LOGIN AND REGISTRATION -->
 
-  <section class="card">
-    <h3>Add an Expense</h3>
+<section id="authSection" class="card">
+  <h2 id="authTitle">Welcome to ENGENE Wallet ♡</h2>
+  <p class="empty" id="authDescription">
+    Log in to access your personal wallet.
+  </p>
 
-    <input id="title" placeholder="Expense name">
-
+  <form id="authForm">
     <input
-      id="amount"
-      type="number"
-      min="0.01"
-      step="0.01"
-      placeholder="Amount (₱)"
+      id="email"
+      type="email"
+      placeholder="Email address"
+      autocomplete="email"
+      required
     >
 
-    <select id="category">
-      <option>Food</option>
-      <option>Transportation</option>
-      <option>School</option>
-      <option>Shopping</option>
-      <option>Other</option>
-    </select>
+    <input
+      id="password"
+      type="password"
+      placeholder="Password (at least 6 characters)"
+      autocomplete="current-password"
+      minlength="6"
+      required
+    >
 
-    <button onclick="addExpense()">Add Expense</button>
+    <button class="primary" id="authButton" type="submit">
+      Log In
+    </button>
+  </form>
+
+  <button class="secondary primary" id="switchAuth" type="button">
+    Create an account
+  </button>
+
+  <p id="authStatus" class="status" role="status"></p>
+</section>
+
+<!-- MAIN WALLET -->
+
+<section id="walletSection" class="hidden">
+
+  <div class="topbar">
+    <div>
+      <strong>My Wallet ♡</strong>
+      <p class="empty" id="userEmail"></p>
+    </div>
+
+    <button id="logoutButton" class="secondary">
+      Log Out
+    </button>
+  </div>
+
+  <section class="card balance">
+    <p>Available Balance</p>
+    <h2 id="balance">₱0.00</h2>
+    <p>Income minus expenses</p>
   </section>
 
-  <section class="card">
-    <h3>Recent Expenses</h3>
-    <div id="expenses">
-      <p class="small">No expenses recorded yet.</p>
+  <section class="stats">
+    <div class="stat">
+      <p>Total Income</p>
+      <h3 class="income" id="income">₱0.00</h3>
+    </div>
+
+    <div class="stat">
+      <p>Total Expenses</p>
+      <h3 class="expense" id="expenses">₱0.00</h3>
     </div>
   </section>
 
+  <section class="card">
+    <h2>Add Transaction</h2>
+
+    <div class="tabs">
+      <button id="expenseTab" class="active" type="button">
+        Expense
+      </button>
+
+      <button id="incomeTab" type="button">
+        Income
+      </button>
+    </div>
+
+    <form id="transactionForm">
+      <input
+        id="title"
+        placeholder="Transaction name"
+        maxlength="60"
+        required
+      >
+
+      <input
+        id="amount"
+        type="number"
+        min="0.01"
+        step="0.01"
+        placeholder="Amount (₱)"
+        required
+      >
+
+      <select id="category">
+        <option>Food</option>
+        <option>Transportation</option>
+        <option>School</option>
+        <option>Shopping</option>
+        <option>Allowance</option>
+        <option>Business</option>
+        <option>Savings</option>
+        <option>Other</option>
+      </select>
+
+      <input id="date" type="date" required>
+
+      <button class="primary" id="addButton" type="submit">
+        + Add Transaction
+      </button>
+    </form>
+
+    <p id="transactionStatus" class="status" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>This Month's Spending</h2>
+    <p class="empty" id="monthLabel"></p>
+    <div class="month-total expense" id="monthlyTotal">
+      ₱0.00
+    </div>
+    <p class="empty">Total expenses this month</p>
+  </section>
+
+  <section class="card">
+    <h2>Transaction History</h2>
+    <div id="history">
+      <p class="empty">Loading transactions...</p>
+    </div>
+  </section>
+
+</section>
+
 </main>
 
-<script>
+<footer>ENGENE Wallet ♡ Made for ENGENEs</footer>
 
-let expenses = JSON.parse(
-  localStorage.getItem("engeneExpenses") || "[]"
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  query,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+// FIREBASE CONFIGURATION
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDCsxd0aG9dqDMqmBFSi377Hh8HgHw7Jlg",
+  authDomain: "engene-wallet.firebaseapp.com",
+  projectId: "engene-wallet",
+  storageBucket: "engene-wallet.firebasestorage.app",
+  messagingSenderId: "891659263423",
+  appId: "1:891659263423:web:a656f703253653ea17950a",
+  measurementId: "G-V978S0Q7BM"
+};
+
+// INITIALIZE FIREBASE
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// APP STATE
+
+let currentUser = null;
+let currentType = "expense";
+let unsubscribeTransactions = null;
+let transactions = [];
+let isRegistering = false;
+
+const $ = id => document.getElementById(id);
+
+function money(value) {
+  return "₱" + value.toLocaleString("en-PH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function today() {
+  const d = new Date();
+  const offset = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - offset)
+    .toISOString().slice(0, 10);
+}
+
+$("date").value = today();
+
+// AUTHENTICATION
+
+$("switchAuth").addEventListener("click", () => {
+  isRegistering = !isRegistering;
+
+  $("authTitle").textContent = isRegistering
+    ? "Create Your Account ♡"
+    : "Welcome to ENGENE Wallet ♡";
+
+  $("authDescription").textContent = isRegistering
+    ? "Register to create your personal wallet."
+    : "Log in to access your personal wallet.";
+
+  $("authButton").textContent = isRegistering
+    ? "Create Account"
+    : "Log In";
+
+  $("switchAuth").textContent = isRegistering
+    ? "Already have an account? Log in"
+    : "Create an account";
+
+  $("password").autocomplete = isRegistering
+    ? "new-password"
+    : "current-password";
+
+  $("authStatus").textContent = "";
+});
+
+$("authForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  $("authButton").disabled = true;
+  $("authStatus").textContent = "Please wait...";
+
+  try {
+    if (isRegistering) {
+      await createUserWithEmailAndPassword(
+        auth, email, password
+      );
+    } else {
+      await signInWithEmailAndPassword(
+        auth, email, password
+      );
+    }
+
+    $("authForm").reset();
+    $("authStatus").textContent = "";
+
+  } catch (error) {
+    $("authStatus").textContent =
+      friendlyError(error.code);
+
+  } finally {
+    $("authButton").disabled = false;
+  }
+});
+
+function friendlyError(code) {
+  const errors = {
+    "auth/email-already-in-use":
+      "This email already has an account. Please log in.",
+    "auth/invalid-email":
+      "Please enter a valid email address.",
+    "auth/weak-password":
+      "Your password must contain at least 6 characters.",
+    "auth/invalid-credential":
+      "Incorrect email or password.",
+    "auth/network-request-failed":
+      "Network error. Please check your connection.",
+    "auth/too-many-requests":
+      "Too many attempts. Please try again later."
+  };
+
+  return errors[code] || "Something went wrong: " + code;
+}
+
+// LOGIN STATE
+
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+
+  if (unsubscribeTransactions) {
+    unsubscribeTransactions();
+    unsubscribeTransactions = null;
+  }
+
+  if (user) {
+    $("authSection").classList.add("hidden");
+    $("walletSection").classList.remove("hidden");
+
+    $("userEmail").textContent = user.email || "";
+
+    loadTransactions();
+
+  } else {
+    $("walletSection").classList.add("hidden");
+    $("authSection").classList.remove("hidden");
+
+    transactions = [];
+    render();
+  }
+});
+
+// LOGOUT
+
+$("logoutButton").addEventListener("click", async () => {
+  if (!confirm("Are you sure you want to log out?")) return;
+
+  try {
+    await signOut(auth);
+  } catch (error) {
+    alert("Logout failed: " + error.message);
+  }
+});
+
+// TRANSACTION TYPE
+
+function setType(type) {
+  currentType = type;
+
+  $("expenseTab").classList.toggle(
+    "active", type === "expense"
+  );
+
+  $("incomeTab").classList.toggle(
+    "active", type === "income"
+  );
+}
+
+$("expenseTab").addEventListener("click", () => {
+  setType("expense");
+});
+
+$("incomeTab").addEventListener("click", () => {
+  setType("income");
+});
+
+// LOAD CLOUD TRANSACTIONS
+
+function loadTransactions() {
+  if (!currentUser) return;
+
+  const transactionsRef = collection(
+    db, "users", currentUser.uid, "transactions"
+  );
+
+  const q = query(transactionsRef);
+
+  $("history").innerHTML =
+    '<p class="empty">Loading transactions...</p>';
+
+  unsubscribeTransactions = onSnapshot(
+    q,
+
+    snapshot => {
+      transactions = snapshot.docs.map(item => ({
+        id: item.id,
+        ...item.data()
+      }));
+
+      transactions.sort((a, b) =>
+        String(b.date || "").localeCompare(
+          String(a.date || "")
+        )
+      );
+
+      render();
+    },
+
+    error => {
+      $("transactionStatus").textContent =
+        "Database error: " + error.message;
+    }
+  );
+}
+
+// ADD TRANSACTION
+
+$("transactionForm").addEventListener(
+  "submit", async event => {
+
+    event.preventDefault();
+
+    if (!currentUser) return;
+
+    const title = $("title").value.trim();
+    const amount = Number($("amount").value);
+    const category = $("category").value;
+    const date = $("date").value;
+
+    if (
+      !title ||
+      !Number.isFinite(amount) ||
+      amount <= 0 ||
+      !date
+    ) {
+      $("transactionStatus").textContent =
+        "Please enter valid transaction details.";
+      return;
+    }
+
+    $("addButton").disabled = true;
+    $("transactionStatus").textContent =
+      "Saving transaction...";
+
+    try {
+      await addDoc(
+        collection(
+          db, "users", currentUser.uid, "transactions"
+        ),
+        {
+          title,
+          amount,
+          category,
+          date,
+          type: currentType,
+          createdAt: serverTimestamp()
+        }
+      );
+
+      $("transactionForm").reset();
+      $("date").value = today();
+
+      $("transactionStatus").textContent =
+        "Transaction saved successfully ♡";
+
+    } catch (error) {
+      $("transactionStatus").textContent =
+        "Could not save: " + error.message;
+
+    } finally {
+      $("addButton").disabled = false;
+    }
+  }
 );
 
+// DELETE TRANSACTION
+
+$("history").addEventListener("click", async event => {
+  const button = event.target.closest("[data-delete]");
+
+  if (!button || !currentUser) return;
+
+  const id = button.dataset.delete;
+
+  if (!confirm("Delete this transaction?")) return;
+
+  button.disabled = true;
+
+  try {
+    await deleteDoc(
+      doc(
+        db,
+        "users",
+        currentUser.uid,
+        "transactions",
+        id
+      )
+    );
+
+  } catch (error) {
+    alert("Could not delete: " + error.message);
+    button.disabled = false;
+  }
+});
+
+// RENDER DASHBOARD
+
+function render() {
+  let income = 0;
+  let expenses = 0;
+
+  transactions.forEach(t => {
+    const amount = Number(t.amount) || 0;
+
+    if (t.type === "income") {
+      income += amount;
+    } else {
+      expenses += amount;
+    }
+  });
+
+  $("balance").textContent = money(income - expenses);
+  $("income").textContent = money(income);
+  $("expenses").textContent = money(expenses);
+
+  const now = new Date();
+  const month = now.getMonth();
+  const year = now.getFullYear();
+
+  const monthly = transactions
+    .filter(t => {
+      const d = new Date(t.date + "T12:00:00");
+
+      return d.getMonth() === month &&
+        d.getFullYear() === year &&
+        t.type === "expense";
+    })
+    .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+
+  $("monthlyTotal").textContent = money(monthly);
+
+  $("monthLabel").textContent =
+    now.toLocaleDateString("en-US", {
+      month: "long",
+      year: "numeric"
+    });
+
+  if (!transactions.length) {
+    $("history").innerHTML =
+      '<p class="empty">No transactions yet. Add your first one!</p>';
+    return;
+  }
+
+  $("history").innerHTML = transactions.map(t => `
+    <div class="transaction">
+      <div>
+        <strong>${escapeHTML(t.title)}</strong>
+        <small>
+          ${escapeHTML(t.category)} · ${escapeHTML(t.date)}
+        </small>
+        <strong class="${t.type === "income" ? "income" : "expense"}">
+          ${t.type === "income" ? "+" : "-"}${money(Number(t.amount) || 0)}
+        </strong>
+      </div>
+
+      <button class="delete-btn"
+        type="button"
+        data-delete="${escapeHTML(t.id)}">
+        Delete
+      </button>
+    </div>
+  `).join("");
+}
+
 function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
+  return String(value).replace(/[&<>"']/g, c => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-  }[char]));
+  }[c]));
 }
-
-function render() {
-
-  let total = expenses.reduce(
-    (sum, expense) => sum + expense.amount,
-    0
-  );
-
-  document.getElementById("total").textContent =
-    "₱" + total.toFixed(2);
-
-  let list = document.getElementById("expenses");
-
-  if (expenses.length === 0) {
-    list.innerHTML =
-      '<p class="small">No expenses recorded yet.</p>';
-    return;
-  }
-
-  list.innerHTML = expenses.map((expense, index) => `
-    <div class="expense">
-      <strong>${escapeHTML(expense.title)}</strong>
-      <p class="small">${escapeHTML(expense.category)}</p>
-      <strong>₱${expense.amount.toFixed(2)}</strong>
-      <button onclick="deleteExpense(${index})">Delete</button>
-    </div>
-  `).join("");
-}
-
-function addExpense() {
-
-  const title = document.getElementById("title").value.trim();
-
-  const amount = Number(
-    document.getElementById("amount").value
-  );
-
-  const category =
-    document.getElementById("category").value;
-
-  if (
-    !title ||
-    !Number.isFinite(amount) ||
-    amount <= 0
-  ) {
-    alert("Please enter a valid expense.");
-    return;
-  }
-
-  expenses.push({
-    title: title,
-    amount: amount,
-    category: category
-  });
-
-  localStorage.setItem(
-    "engeneExpenses",
-    JSON.stringify(expenses)
-  );
-
-  document.getElementById("title").value = "";
-  document.getElementById("amount").value = "";
-
-  render();
-}
-
-function deleteExpense(index) {
-
-  expenses.splice(index, 1);
-
-  localStorage.setItem(
-    "engeneExpenses",
-    JSON.stringify(expenses)
-  );
-
-  render();
-}
-
-render();
 
 </script>
 
