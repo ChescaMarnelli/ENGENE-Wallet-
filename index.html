@@ -315,8 +315,17 @@ function monthBudgets(m){return budgets.filter(b=>b.month===m)}
 function monthKeys(){const s=new Set([currentMonthKey()]);[...transactions,...budgets].forEach(x=>{const m=x.date?.slice(0,7)||x.month;if(m&&/^\d{4}-\d{2}$/.test(m))s.add(m)});return [...s].sort((a,b)=>b.localeCompare(a))}
 function fillMonthSelect(id,chosen){const el=$(id),keys=monthKeys();el.innerHTML=keys.map(k=>`<option value="${k}">${esc(monthLabel(k))}</option>`).join("");el.value=keys.includes(chosen)?chosen:currentMonthKey();return el.value}
 function catPhoto(c){return categoryPrefs[c]||categoryPhotos[c]||categoryPhotos.Other}
-function categoryPicker(){ $("categoryPicker").innerHTML=categories.map(c=>`<button type="button" class="category-choice ${selectedCategory===c?"selected":""}" data-category="${c}"><img src="${catPhoto(c)}" alt="${esc(c)}"><span>${c==="Other"?"Others":c}</span></button>`).join("")}
-$("categoryPicker").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;selectedCategory=b.dataset.category;categoryPicker()});
+function categoryPicker() {
+  $("categoryPicker").innerHTML = categories.map(c => `
+    <button type="button"
+      class="category-choice ${selectedCategory === c ? "selected" : ""}"
+      data-category="${c}">
+      <img src="${categoryPhotos[c] || categoryPhotos.Other}"
+        alt="${esc(c)}">
+      <span>${c === "Other" ? "Others" : c}</span>
+    </button>
+  `).join("");
+}
 function showPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x.id!=="page-"+p));document.querySelectorAll("#mainNav button").forEach(x=>x.classList.toggle("active",x.dataset.page===p));if(p==="calendar")renderCalendar();window.scrollTo({top:0,behavior:"smooth"})}
 $("mainNav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)showPage(b.dataset.go)});
