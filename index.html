@@ -1846,6 +1846,1045 @@ if ("serviceWorker" in navigator) {
 
 // END OF ENGENE WALLET MAJOR UPDATE
 
+// ==========================================
+// ENGENE WALLET — OVERALL MONTHLY BUDGET
+// ==========================================
+
+const monthlySDK = await import(
+  "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js"
+);
+
+let overallBudgets = {};
+let overallMonth = currentMonthKey();
+let overallUnsubscribe = null;
+let overallReady = false;
+
+const overallCard = document.createElement("div");
+
+overallCard.className = "card";
+
+overallCard.innerHTML = `
+  <h2>Monthly Budget ♡</h2>
+
+  <div class="calendar-head">
+    <button class="secondary" id="overallPrev">‹</button>
+    <strong id="overallMonthTitle"></strong>
+    <button class="secondary" id="overallNext">›</button>
+  </div>
+
+  <input type="month" id="overallMonthPicker">
+
+  <div style="
+    background:var(--soft);
+    padding:22px;
+    border-radius:18px;
+    text-align:center;
+    margin:12px 0;
+  ">
+    <p style="font-size:13px">Remaining Budget</p>
+
+    <h2 id="overallRemaining" style="
+      font-size:30px;
+      margin:12px 0;
+    ">₱0.00</h2>
+
+    <div class="progress-track"
+      style="background:white">
+      <div class="progress-fill"
+        id="overallProgress"></div>
+    </div>
+
+    <small id="overallPercentage"></small>
+  </div>
+
+  <div class="archive-summary">
+    <div class="archive-stat">
+      <small>Monthly Budget</small>
+      <strong id="overallTotal">₱0.00</strong>
+    </div>
+
+    <div class="archive-stat">
+      <small>Total Spent</small>
+      <strong class="expense"
+        id="overallSpent">₱0.00</strong>
+    </div>
+
+    <div class="archive-stat">
+      <small>Carried Over</small>
+      <strong id="overallCarry">₱0.00</strong>
+    </div>
+
+    <div class="archive-stat">
+      <small>Unallocated Budget</small>
+      <strong id="overallUnallocated">₱0.00</strong>
+    </div>
+  </div>
+
+  <p id="overallWarning"></p>
+
+  <form id="overallBudgetForm">
+    <label>Set your monthly budget</label>
+
+    <input type="number"
+      id="overallBudgetAmount"
+      min="0.01"
+      max="100000000"
+      step="0.01"
+      placeholder="Monthly budget (₱)"
+      required>
+
+    <button type="submit" class="primary">
+      Save / Edit Monthly Budget
+    </button>
+  </form>
+
+  <button class="secondary primary"
+    id="overallReset">
+    Reset Monthly Budget
+  </button>
+
+  <p class="status" id="overallStatus"></p>
+`;
+
+$("page-budget").insertBefore(
+  overallCard,
+  $("page-budget").querySelector(".card")
+);
+
+// ==========================================
+// CATEGORY ALLOCATIONS
+// ==========================================
+
+$("budgetForm").closest(".card").classList.add("hidden");
+$("budgetsList").closest(".card").classList.add("hidden");
+
+const allocationCard = document.createElement("div");
+
+allocationCard.className = "card";
+
+allocationCard.innerHTML = `
+  <h2>Category Allocations ♡</h2>
+
+  <p class="empty">
+    Divide your monthly budget into optional
+    spending categories.
+  </p>
+
+  <form id="overallAllocationForm">
+    <select id="overallAllocationCategory"></select>
+
+    <input type="number"
+      id="overallAllocationAmount"
+      min="0.01"
+      step="0.01"
+      placeholder="Category allocation (₱)"
+      required>
+
+    <button class="primary" type="submit">
+      Save Category Allocation
+    </button>
+  </form>
+
+  <p class="status" id="allocationStatus"></p>
+
+  <div id="overallAllocationList"></div>
+`;
+
+overallCard.after(allocationCard);
+
+// ==========================================
+// MONTH-END OPTIONS
+// ==========================================
+
+const monthEndCard = document.createElement("div");
+
+monthEndCard.className = "card";
+
+monthEndCard.innerHTML = `
+  <h2>End of Month ♡</h2>
+
+  <p class="empty">
+    Choose what to do with your unused budget
+    after the month ends.
+  </p>
+
+  <div class="archive-stat">
+    <small>Unused Budget</small>
+    <strong id="monthEndRemaining">₱0.00</strong>
+  </div>
+
+  <select id="monthEndChoice">
+    <option value="reset">Start Fresh</option>
+    <option value="carry">Carry Over to Next Month</option>
+    <option value="save">Transfer to Savings</option>
+  </select>
+
+  <div id="monthEndSavingsBox" class="hidden">
+    <label>Choose a savings goal</label>
+    <select id="monthEndGoal"></select>
+
+    <label>Actual amount available to save</label>
+
+    <input type="number"
+      id="monthEndSavingsAmount"
+      min="0.01"
+      step="0.01"
+      placeholder="Amount (₱)">
+
+    <p class="empty">
+      Only allocate money you actually have.
+      Unused budget is not additional income.
+    </p>
+  </div>
+
+  <button class="primary" id="applyMonthEnd">
+    Confirm Month-End Choice
+  </button>
+
+  <p class="status" id="monthEndStatus"></p>
+`;
+
+allocationCard.after(monthEndCard);
+
+$("monthEndChoice").onchange = () => {
+  $("monthEndSavingsBox").classList.toggle(
+    "hidden",
+    $("monthEndChoice").value !== "save"
+  );
+};
+
+// ==========================================
+// BUDGET HISTORY
+// ==========================================
+
+const overallHistoryCard = document.createElement("div");
+
+overallHistoryCard.className = "card";
+
+overallHistoryCard.innerHTML = `
+  <h2>Budget History ♡</h2>
+
+  <p class="empty">
+    Review your previous and upcoming monthly budgets.
+  </p>
+
+  <div id="overallHistoryList"></div>
+`;
+
+monthEndCard.after(overallHistoryCard);
+
+// ==========================================
+// FIREBASE BUDGET HELPERS
+// ==========================================
+
+function overallRef(month, uid = currentUser.uid) {
+  return doc(
+    db,
+    "users",
+    uid,
+    "monthlyBudgets",
+    month
+  );
+}
+
+function overallRound(value) {
+  return Math.round(Number(value || 0) * 100) / 100;
+}
+
+function overallNextMonth(month) {
+  const [year, number] = month.split("-").map(Number);
+
+  const date = new Date(year, number, 1);
+
+  return date.getFullYear() + "-" +
+    String(date.getMonth() + 1).padStart(2, "0");
+}
+
+function overallData(month) {
+  return overallBudgets[month] || {
+    month,
+    base: 0,
+    carry: 0,
+    allocations: {},
+    closed: false
+  };
+}
+
+function overallMetrics(month) {
+  const budget = overallData(month);
+
+  const base = Number(budget.base || 0);
+  const carry = Number(budget.carry || 0);
+
+  const total = overallRound(base + carry);
+  const spent = overallRound(expenseForMonth(month));
+
+  const allocated = overallRound(
+    Object.values(budget.allocations || {})
+      .reduce((sum, value) => sum + Number(value), 0)
+  );
+
+  return {
+    base,
+    carry,
+    total,
+    spent,
+    allocated,
+    remaining: overallRound(total - spent),
+    unallocated: overallRound(total - allocated),
+    percentage: total > 0 ? spent / total * 100 : 0
+  };
+}
+
+function overallCanWrite() {
+  return Boolean(currentUser && overallReady);
+}
+
+// ==========================================
+// SAVE OR EDIT MONTHLY BUDGET
+// ==========================================
+
+$("overallBudgetForm").onsubmit = async e => {
+  e.preventDefault();
+
+  if (!overallCanWrite()) return;
+
+  const amount = overallRound(
+    $("overallBudgetAmount").value
+  );
+
+  if (!Number.isFinite(amount) || amount <= 0) return;
+
+  const month = overallMonth;
+  const ref = overallRef(month);
+
+  $("overallStatus").textContent = "Saving budget...";
+
+  try {
+    await monthlySDK.runTransaction(db, async tx => {
+      const snap = await tx.get(ref);
+
+      const existing = snap.exists()
+        ? snap.data()
+        : {};
+
+      if (existing.closed) {
+        throw new Error("This month has already been finalized.");
+      }
+
+      const allocated = Object.values(
+        existing.allocations || {}
+      ).reduce((sum, value) => sum + Number(value), 0);
+
+      if (amount + Number(existing.carry || 0) < allocated) {
+        throw new Error(
+          "Reduce your category allocations first."
+        );
+      }
+
+      tx.set(ref, {
+        month,
+        base: amount,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    });
+
+    $("overallStatus").textContent =
+      "Monthly budget saved ♡";
+
+    $("overallBudgetAmount").value = "";
+
+  } catch (err) {
+    $("overallStatus").textContent = err.message;
+  }
+};
+
+// ==========================================
+// RESET MONTHLY BUDGET
+// ==========================================
+
+$("overallReset").onclick = async () => {
+  if (!overallCanWrite()) return;
+
+  if (!confirm(
+    "Reset this month's budget and category allocations? " +
+    "Your transactions and carried-over allowance will remain."
+  )) return;
+
+  const ref = overallRef(overallMonth);
+
+  try {
+    await monthlySDK.runTransaction(db, async tx => {
+      const snap = await tx.get(ref);
+
+      if (!snap.exists()) return;
+
+      if (snap.data().closed) {
+        throw new Error(
+          "A finalized month cannot be reset."
+        );
+      }
+
+      tx.update(ref, {
+        base: 0,
+        allocations: {},
+        updatedAt: serverTimestamp()
+      });
+    });
+
+    $("overallBudgetAmount").value = "";
+
+    $("overallStatus").textContent =
+      "Monthly budget reset.";
+
+  } catch (err) {
+    $("overallStatus").textContent = err.message;
+  }
+};
+
+// ==========================================
+// SAVE CATEGORY ALLOCATION
+// ==========================================
+
+$("overallAllocationForm").onsubmit = async e => {
+  e.preventDefault();
+
+  if (!overallCanWrite()) return;
+
+  const category = $("overallAllocationCategory").value;
+
+  const amount = overallRound(
+    $("overallAllocationAmount").value
+  );
+
+  if (!category ||
+      !Number.isFinite(amount) ||
+      amount <= 0) return;
+
+  const ref = overallRef(overallMonth);
+
+  try {
+    await monthlySDK.runTransaction(db, async tx => {
+      const snap = await tx.get(ref);
+
+      if (!snap.exists()) {
+        throw new Error(
+          "Set your overall monthly budget first."
+        );
+      }
+
+      const budget = snap.data();
+
+      if (budget.closed) {
+        throw new Error("This month is finalized.");
+      }
+
+      const allocations = Object.fromEntries([
+        ...Object.entries(budget.allocations || {}),
+        [category, amount]
+      ]);
+
+      const totalAllocated = overallRound(
+        Object.values(allocations)
+          .reduce((sum, value) => sum + Number(value), 0)
+      );
+
+      const available = overallRound(
+        Number(budget.base || 0) +
+        Number(budget.carry || 0)
+      );
+
+      if (totalAllocated > available) {
+        throw new Error(
+          "Your allocations exceed your monthly budget."
+        );
+      }
+
+      tx.update(ref, { allocations });
+    });
+
+    $("overallAllocationAmount").value = "";
+
+    $("allocationStatus").textContent =
+      "Category allocation saved ♡";
+
+  } catch (err) {
+    $("allocationStatus").textContent = err.message;
+  }
+};
+
+$("overallAllocationList").onclick = async e => {
+  const edit = e.target.closest("[data-allocation-edit]");
+  const remove = e.target.closest("[data-allocation-remove]");
+
+  if (edit) {
+    const category = edit.dataset.allocationEdit;
+
+    $("overallAllocationCategory").value = category;
+
+    $("overallAllocationAmount").value =
+      overallData(overallMonth).allocations[category];
+
+    $("overallAllocationAmount").focus();
+    return;
+  }
+
+  if (!remove || !overallCanWrite()) return;
+
+  if (!confirm("Remove this category allocation?")) return;
+
+  const ref = overallRef(overallMonth);
+
+  try {
+    await monthlySDK.runTransaction(db, async tx => {
+      const snap = await tx.get(ref);
+
+      if (!snap.exists()) return;
+
+      const budget = snap.data();
+
+      if (budget.closed) {
+        throw new Error("This month is finalized.");
+      }
+
+      const allocations = {
+        ...(budget.allocations || {})
+      };
+
+      delete allocations[remove.dataset.allocationRemove];
+
+      tx.update(ref, { allocations });
+    });
+
+  } catch (err) {
+    $("allocationStatus").textContent = err.message;
+  }
+};
+
+// ==========================================
+// MONTH-END RESET, ROLLOVER OR SAVINGS
+// ==========================================
+
+$("applyMonthEnd").onclick = async () => {
+  if (!overallCanWrite()) return;
+
+  const month = overallMonth;
+  const nextMonth = overallNextMonth(month);
+  const choice = $("monthEndChoice").value;
+
+  if (month >= currentMonthKey()) {
+    $("monthEndStatus").textContent =
+      "You can finalize this budget after the month ends.";
+    return;
+  }
+
+  const remaining = Math.max(
+    0, overallMetrics(month).remaining
+  );
+
+  const savingsAmount = overallRound(
+    $("monthEndSavingsAmount").value
+  );
+
+  const goalId = $("monthEndGoal").value;
+
+  if (choice === "save") {
+    if (!goalId ||
+        !Number.isFinite(savingsAmount) ||
+        savingsAmount <= 0 ||
+        savingsAmount > remaining) {
+
+      $("monthEndStatus").textContent =
+        "Choose a goal and a valid amount to save.";
+      return;
+    }
+  }
+
+  if (!confirm(
+    "Finalize this month's budget? " +
+    "This choice cannot be applied twice."
+  )) return;
+
+  const uid = currentUser.uid;
+
+  const sourceRef = overallRef(month, uid);
+  const nextRef = overallRef(nextMonth, uid);
+
+  const goalRef = choice === "save"
+    ? doc(db, "users", uid, "transactions", goalId)
+    : null;
+
+  $("applyMonthEnd").disabled = true;
+
+  try {
+    await monthlySDK.runTransaction(db, async tx => {
+      const sourceSnap = await tx.get(sourceRef);
+
+      const nextSnap = choice === "carry"
+        ? await tx.get(nextRef)
+        : null;
+
+      const goalSnap = goalRef
+        ? await tx.get(goalRef)
+        : null;
+
+      if (!sourceSnap.exists()) {
+        throw new Error("No monthly budget found.");
+      }
+
+      const source = sourceSnap.data();
+
+      if (source.closed) {
+        throw new Error(
+          "This month has already been finalized."
+        );
+      }
+
+      const available = overallRound(
+        Number(source.base || 0) +
+        Number(source.carry || 0)
+      );
+
+      const unused = Math.max(
+        0,
+        overallRound(available - expenseForMonth(month))
+      );
+
+      if (choice === "carry") {
+        const next = nextSnap.exists()
+          ? nextSnap.data()
+          : {};
+
+        if (next.closed) {
+          throw new Error(
+            "The next month's budget is already finalized."
+          );
+        }
+
+        tx.set(nextRef, {
+          month: nextMonth,
+          carry: overallRound(
+            Number(next.carry || 0) + unused
+          ),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      }
+
+      if (choice === "save") {
+        if (!goalSnap.exists() ||
+            goalSnap.data().recordType !== "goal") {
+          throw new Error("Savings goal not found.");
+        }
+
+        const recordedBalance = overallRound(
+          sumAmount(transactions, "income") -
+          sumAmount(transactions, "expense")
+        );
+
+        const existingSavings = overallRound(
+          [...goals, ...challenges].reduce(
+            (sum, goal) => sum + Number(goal.saved || 0),
+            0
+          )
+        );
+
+        const availableFunds = Math.max(
+          0, recordedBalance - existingSavings
+        );
+
+        if (savingsAmount > unused ||
+            savingsAmount > availableFunds) {
+
+          throw new Error(
+            "Not enough recorded unallocated funds."
+          );
+        }
+
+        tx.update(goalRef, {
+          saved: overallRound(
+            Number(goalSnap.data().saved || 0) +
+            savingsAmount
+          )
+        });
+      }
+
+      tx.update(sourceRef, {
+        closed: true,
+        closingChoice: choice,
+        closingUnused: unused,
+        closingSpent: expenseForMonth(month),
+        closingSavings: choice === "save"
+          ? savingsAmount : 0,
+        closedAt: serverTimestamp()
+      });
+    });
+
+    $("monthEndStatus").textContent =
+      "Month successfully finalized ♡";
+
+  } catch (err) {
+    $("monthEndStatus").textContent = err.message;
+
+  } finally {
+    renderOverallBudget();
+  }
+};
+
+// ==========================================
+// MONTH NAVIGATION
+// ==========================================
+
+function selectOverallMonth(month) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return;
+
+  overallMonth = month;
+
+  $("overallBudgetAmount").value = "";
+  $("overallAllocationAmount").value = "";
+  $("overallStatus").textContent = "";
+  $("allocationStatus").textContent = "";
+  $("monthEndStatus").textContent = "";
+  $("monthEndSavingsAmount").value = "";
+
+  renderOverallBudget();
+}
+
+$("overallPrev").onclick = () => {
+  selectOverallMonth(previousMonthKey(overallMonth));
+};
+
+$("overallNext").onclick = () => {
+  selectOverallMonth(overallNextMonth(overallMonth));
+};
+
+$("overallMonthPicker").onchange = () => {
+  selectOverallMonth($("overallMonthPicker").value);
+};
+
+$("overallHistoryList").onclick = e => {
+  const button = e.target.closest("[data-overall-month]");
+
+  if (!button) return;
+
+  selectOverallMonth(button.dataset.overallMonth);
+
+  overallCard.scrollIntoView({
+    behavior: "smooth"
+  });
+};
+
+// ==========================================
+// DISPLAY MONTHLY BUDGET
+// ==========================================
+
+function renderOverallBudget() {
+  const budget = overallData(overallMonth);
+  const data = overallMetrics(overallMonth);
+
+  $("overallMonthTitle").textContent =
+    monthLabel(overallMonth);
+
+  $("overallMonthPicker").value = overallMonth;
+
+  $("overallTotal").textContent = money(data.total);
+  $("overallSpent").textContent = money(data.spent);
+  $("overallCarry").textContent = money(data.carry);
+
+  $("overallUnallocated").textContent =
+    money(data.unallocated);
+
+  $("overallRemaining").textContent =
+    money(data.remaining);
+
+  $("overallPercentage").textContent =
+    data.total > 0
+      ? data.percentage.toFixed(1) + "% of budget used"
+      : "No monthly budget set";
+
+  const progress = $("overallProgress");
+
+  progress.style.width =
+    Math.min(100, Math.max(0, data.percentage)) + "%";
+
+  progress.className = "progress-fill " +
+    (data.percentage >= 100 ? "over" :
+     data.percentage >= 80 ? "warning" : "");
+
+  const warning = $("overallWarning");
+
+  if (data.total > 0 && data.percentage >= 100) {
+    warning.className = "over-text";
+
+    warning.textContent = data.remaining < 0
+      ? "Over budget by " + money(Math.abs(data.remaining))
+      : "Monthly budget limit reached.";
+
+  } else if (data.total > 0 && data.percentage >= 80) {
+    warning.className = "warning-text";
+
+    warning.textContent =
+      "You're approaching your monthly budget limit.";
+
+  } else {
+    warning.textContent = "";
+  }
+
+  $("overallBudgetAmount").placeholder =
+    data.base > 0
+      ? "Current base: " + money(data.base)
+      : "Monthly budget (₱)";
+
+  const oldCategory = $("overallAllocationCategory").value;
+
+  const availableCategories = [...new Set([
+    ...categories,
+    ...Object.keys(budget.allocations || {})
+  ])];
+
+  $("overallAllocationCategory").innerHTML =
+    availableCategories.map(c =>
+      `<option value="${esc(c)}">${esc(c)}</option>`
+    ).join("");
+
+  if (availableCategories.includes(oldCategory)) {
+    $("overallAllocationCategory").value = oldCategory;
+  }
+
+  const allocations = Object.entries(
+    budget.allocations || {}
+  );
+
+  $("overallAllocationList").innerHTML =
+    allocations.length
+      ? allocations.map(([category, amount]) => {
+
+          const spent = monthTransactions(overallMonth)
+            .filter(t =>
+              t.type === "expense" &&
+              t.category === category
+            )
+            .reduce(
+              (sum, t) => sum + Number(t.amount || 0),
+              0
+            );
+
+          const percentage = amount > 0
+            ? spent / amount * 100
+            : 0;
+
+          return `
+            <div class="budget-item">
+              <div class="transaction-info">
+                <img class="category-photo"
+                  src="${esc(catPhoto(category))}"
+                  alt="">
+
+                <strong>${esc(category)}</strong>
+              </div>
+
+              <div class="goal-meta">
+                <span>Spent: ${money(spent)}</span>
+                <span>Limit: ${money(amount)}</span>
+              </div>
+
+              <div class="progress-track">
+                <div class="progress-fill
+                  ${percentage >= 100 ? "over" :
+                    percentage >= 80 ? "warning" : ""}"
+                  style="width:${Math.min(100, percentage)}%">
+                </div>
+              </div>
+
+              <p class="${spent > amount
+                ? "over-text" : "empty"}">
+                ${spent > amount
+                  ? "Over budget by "
+                  : "Remaining: "}
+                ${money(Math.abs(amount - spent))}
+              </p>
+
+              ${percentage >= 80 && percentage < 100
+                ? '<p class="warning-text">Approaching category limit.</p>'
+                : ""}
+
+              ${budget.closed ? "" : `
+                <div class="goal-actions">
+                  <button
+                    data-allocation-edit="${esc(category)}">
+                    Edit
+                  </button>
+
+                  <button class="secondary"
+                    data-allocation-remove="${esc(category)}">
+                    Remove
+                  </button>
+                </div>
+              `}
+            </div>
+          `;
+        }).join("")
+      : '<p class="empty">No category allocations yet.</p>';
+
+  // Preserve the selected savings goal.
+
+  const oldGoal = $("monthEndGoal").value;
+
+  $("monthEndGoal").innerHTML = goals.length
+    ? goals.map(g =>
+        `<option value="${esc(g.id)}">
+          ${esc(g.name)}
+        </option>`
+      ).join("")
+    : '<option value="">Create a savings goal first</option>';
+
+  if (goals.some(g => g.id === oldGoal)) {
+    $("monthEndGoal").value = oldGoal;
+  }
+
+  $("monthEndRemaining").textContent = money(
+    budget.closed
+      ? budget.closingUnused
+      : Math.max(0, data.remaining)
+  );
+
+  $("applyMonthEnd").disabled =
+    !overallReady ||
+    budget.closed === true ||
+    overallMonth >= currentMonthKey() ||
+    !overallBudgets[overallMonth];
+
+  $("applyMonthEnd").textContent = budget.closed
+    ? "Month Finalized ♡"
+    : "Confirm Month-End Choice";
+
+  $("overallBudgetForm").querySelector("button").disabled =
+    !overallReady || budget.closed === true;
+
+  $("overallAllocationForm").querySelector("button").disabled =
+    !overallReady || budget.closed === true;
+
+  $("overallReset").disabled =
+    !overallReady || budget.closed === true;
+
+  if (budget.closed) {
+    const labels = {
+      reset: "Started fresh",
+      carry: "Carried unused budget forward",
+      save: "Allocated money to savings"
+    };
+
+    $("monthEndStatus").textContent =
+      labels[budget.closingChoice] || "Month finalized";
+
+    if (data.spent !== Number(budget.closingSpent)) {
+      $("monthEndStatus").textContent +=
+        ". Transactions changed after closing. " +
+        "The finalized allocation has not changed.";
+    }
+
+  } else if (overallMonth >= currentMonthKey()) {
+    $("monthEndStatus").textContent =
+      "Available after this month ends.";
+  }
+
+  // Budget history.
+
+  const months = Object.keys(overallBudgets)
+    .sort((a, b) => b.localeCompare(a));
+
+  $("overallHistoryList").innerHTML = months.length
+    ? months.map(month => {
+        const info = overallMetrics(month);
+        const record = overallData(month);
+
+        return `
+          <div class="budget-item">
+            <strong>${esc(monthLabel(month))}</strong>
+
+            <div class="goal-meta">
+              <span>Budget: ${money(info.total)}</span>
+              <span>Spent: ${money(info.spent)}</span>
+            </div>
+
+            <p class="empty">
+              Remaining: ${money(info.remaining)}
+              ${record.closed ? " · Finalized" : ""}
+            </p>
+
+            <button class="secondary"
+              data-overall-month="${esc(month)}">
+              View Budget
+            </button>
+          </div>
+        `;
+      }).join("")
+    : '<p class="empty">No monthly budget history yet.</p>';
+}
+
+// ==========================================
+// CONNECT BUDGETS TO FIREBASE ACCOUNT
+// ==========================================
+
+onAuthStateChanged(auth, user => {
+  if (overallUnsubscribe) {
+    overallUnsubscribe();
+    overallUnsubscribe = null;
+  }
+
+  overallBudgets = {};
+  overallReady = false;
+  overallMonth = currentMonthKey();
+
+  renderOverallBudget();
+
+  if (!user) return;
+
+  const uid = user.uid;
+
+  overallUnsubscribe = onSnapshot(
+    collection(db, "users", uid, "monthlyBudgets"),
+
+    snapshot => {
+      if (auth.currentUser?.uid !== uid) return;
+
+      overallBudgets = {};
+
+      snapshot.forEach(item => {
+        overallBudgets[item.id] = item.data();
+      });
+
+      overallReady = true;
+
+      renderOverallBudget();
+    },
+
+    error => {
+      overallReady = false;
+
+      renderOverallBudget();
+
+      $("overallStatus").textContent =
+        "Could not load monthly budgets: " +
+        error.message;
+    }
+  );
+});
+
+// ==========================================
+// UPDATE WHEN TRANSACTIONS CHANGE
+// ==========================================
+
+const renderBeforeOverallBudget = render;
+
+render = function() {
+  renderBeforeOverallBudget();
+  renderOverallBudget();
+};
+
+renderOverallBudget();
+
+// END OF OVERALL MONTHLY BUDGET UPDATE
+
 </script>
 </body>
 </html>
