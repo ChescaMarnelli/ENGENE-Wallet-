@@ -126,11 +126,10 @@ footer{text-align:center;color:#a18a95;font-size:11px;padding:20px}
 
   <form id="transactionForm">
     <input
-      id="transactionTitle"
-      type="text"
-      placeholder="Transaction name"
-      required
-      maxlength="80"
+  id="transactionTitle"
+  type="text"
+  placeholder="Transaction name"
+  maxlength="80"
     >
 
     <input
@@ -354,7 +353,42 @@ $("logoutButton").addEventListener("click",async()=>{if(confirm("Are you sure yo
 function setType(t){currentType=t;$("expenseTab").classList.toggle("active",t==="expense");$("incomeTab").classList.toggle("active",t==="income")}
 $("expenseTab").addEventListener("click",()=>setType("expense"));$("incomeTab").addEventListener("click",()=>setType("income"));
 
-$("transactionForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;const title=$("transactionTitle").value.trim(),amount=Number($("transactionAmount").value),date=$("date").value;if(!title||!Number.isFinite(amount)||amount<=0||!date)return;try{await addDoc(collection(db,"users",currentUser.uid,"transactions"),{recordType:"transaction",title,amount,date,type:currentType,category:selectedCategory,createdAt:serverTimestamp()});$("transactionForm").reset();$("date").value=today();selectedCategory="Food";categoryPicker();$("transactionStatus").textContent="Transaction saved ♡"}catch(err){$("transactionStatus").textContent="Could not save: "+err.message}});
+$("transactionForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  if (!currentUser) return;
+
+  const title = $("transactionTitle").value.trim() || selectedCategory;
+  const amount = Number($("transactionAmount").value);
+  const date = $("date").value;
+
+  if (!Number.isFinite(amount) || amount <= 0 || !date) return;
+
+  try {
+    await addDoc(
+      collection(db, "users", currentUser.uid, "transactions"),
+      {
+        recordType: "transaction",
+        title,
+        amount,
+        date,
+        type: currentType,
+        category: selectedCategory,
+        createdAt: serverTimestamp()
+      }
+    );
+
+    $("transactionForm").reset();
+    $("date").value = today();
+    selectedCategory = "Food";
+    categoryPicker();
+
+    $("transactionStatus").textContent = "Transaction saved ♡";
+
+  } catch (err) {
+    $("transactionStatus").textContent = "Could not save: " + err.message;
+  }
+});
 async function removeRecord(id,message){if(!currentUser||!confirm(message))return;try{await deleteDoc(doc(db,"users",currentUser.uid,"transactions",id))}catch(err){alert("Could not delete: "+err.message)}}
 $("history").addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(b)removeRecord(b.dataset.delete,"Delete this transaction?")});
 function loadTransactions(){if(!currentUser)return;const q=query(collection(db,"users",currentUser.uid,"transactions"));unsubscribeTransactions=onSnapshot(q,snap=>{transactions=[];goals=[];budgets=[];challenges=[];reports=[];categoryPrefs={};snap.forEach(d=>{const x={id:d.id,...d.data()};if(x.recordType==="goal")goals.push(x);else if(x.recordType==="budget")budgets.push(x);else if(x.recordType==="challenge")challenges.push(x);else if(x.recordType==="report")reports.push(x);else if(x.recordType==="categoryPhoto")categoryPrefs[x.category]=x.url;else transactions.push(x)});transactions.sort((a,b)=>(b.date||"").localeCompare(a.date||""));render();renderGoals();renderChallenges()},err=>{$("transactionStatus").textContent="Could not load wallet data: "+err.message})}
