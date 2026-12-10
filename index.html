@@ -2064,7 +2064,164 @@ onAuthStateChanged(auth, () => {
 refreshPremium();
 
 /* END OF MEMBERSHIP UPDATE */
+/* DARK BLOOD THEME — TEST PREVIEW */
 
+const darkBloodStyle = document.createElement("style");
+
+darkBloodStyle.textContent = `
+body.dark-blood-test {
+  background: #05252e
+    url("./dark-blood-portrait.png")
+    center center / cover no-repeat fixed !important;
+
+  --pink: #e8a9bd;
+  --dark: #ffffff;
+  --muted: #c6d8dc;
+  --soft: #29464e;
+  --light: #05252e;
+
+  color: white;
+}
+
+body.dark-blood-test header {
+  background: rgba(5, 30, 38, 0.75);
+  backdrop-filter: blur(8px);
+}
+
+body.dark-blood-test .card,
+body.dark-blood-test .stat,
+body.dark-blood-test .balance-card {
+  background: rgba(15, 42, 50, 0.65) !important;
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(255,255,255,0.20);
+  box-shadow: none;
+  color: white;
+}
+
+body.dark-blood-test .balance-card h2,
+body.dark-blood-test .balance-card p,
+body.dark-blood-test header p,
+body.dark-blood-test .page-title,
+body.dark-blood-test .page-subtitle {
+  color: white;
+}
+
+body.dark-blood-test .quick-card,
+body.dark-blood-test .archive-stat,
+body.dark-blood-test .premium-feature {
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: white;
+}
+
+body.dark-blood-test input,
+body.dark-blood-test select,
+body.dark-blood-test #calculatedTotal {
+  background: rgba(8,30,38,0.85);
+  border: 1px solid #78949b;
+  color: white;
+}
+
+body.dark-blood-test input::placeholder {
+  color: #b9cbd0;
+}
+
+body.dark-blood-test .nav {
+  background: rgba(5,25,32,0.92);
+  backdrop-filter: blur(10px);
+  box-shadow: none;
+}
+
+body.dark-blood-test .nav button {
+  background: transparent;
+  color: white;
+  box-shadow: none;
+}
+
+body.dark-blood-test .nav button.active {
+  background: rgba(232,169,189,0.25);
+  color: #ffc4d7;
+}
+
+body.dark-blood-test .income {
+  color: #a6e5c7;
+}
+
+body.dark-blood-test .expense {
+  color: #ffb5ce;
+}
+
+body.dark-blood-test .secondary {
+  background: #29464e;
+  color: white;
+}
+
+body.dark-blood-test .goal-meta,
+body.dark-blood-test .settings-row small,
+body.dark-blood-test .empty,
+body.dark-blood-test .status {
+  color: #c6d8dc;
+}
+
+body.dark-blood-test .wallet-dialog {
+  background: #17343e;
+  color: white;
+}
+
+body.dark-blood-test .premium-hero {
+  background: rgba(15,42,50,0.85);
+}
+
+body.dark-blood-test .premium-hero h2,
+body.dark-blood-test .premium-hero p {
+  color: white;
+}
+`;
+
+document.head.appendChild(darkBloodStyle);
+
+const darkBloodTestCard = document.createElement("div");
+
+darkBloodTestCard.className = "card";
+
+darkBloodTestCard.innerHTML = `
+  <h2>Dark Blood — VIP Preview</h2>
+
+  <img src="./dark-blood-portrait.png"
+    style="width:100%;max-height:250px;
+    object-fit:contain;border-radius:14px;">
+
+  <p class="empty">
+    Temporary theme testing ♡
+  </p>
+
+  <button class="primary" id="tryDarkBlood">
+    Try Dark Blood Theme
+  </button>
+
+  <button class="secondary primary"
+    id="exitDarkBlood">
+    Return to Original Theme
+  </button>
+`;
+
+document.getElementById("page-settings")
+  .appendChild(darkBloodTestCard);
+
+document.getElementById("tryDarkBlood").onclick = () => {
+  document.body.classList.add("dark-blood-test");
+  showPage("home");
+};
+
+document.getElementById("exitDarkBlood").onclick = () => {
+  document.body.classList.remove("dark-blood-test");
+};
+
+onAuthStateChanged(auth, () => {
+  document.body.classList.remove("dark-blood-test");
+});
+
+/* END OF DARK BLOOD TEST */
 </script>
 </body>
 </html>
