@@ -109,6 +109,45 @@ footer{text-align:center;color:#a18a95;font-size:11px;padding:20px}
 <div class="card balance-card"><p>Available Balance</p><h2 id="balance">₱0.00</h2><p>Your recorded income minus expenses</p></div>
 <div class="stats"><div class="stat"><p>Total Income</p><h3 id="income" class="income">₱0.00</h3></div><div class="stat"><p>Total Expenses</p><h3 id="expenses" class="expense">₱0.00</h3></div></div>
 <div class="card"><div class="section-heading"><h2>Quick Actions</h2></div><div class="quick-grid"><button class="quick-card" data-go="budget"><span>💗</span><strong>My Budget</strong><small>Plan your spending</small></button><button class="quick-card" data-go="savings"><span>🐷</span><strong>My Savings</strong><small>Save for your goals</small></button><button class="quick-card" data-go="calendar"><span>🗓️</span><strong>Calendar</strong><small>View daily activity</small></button><button class="quick-card" data-go="premium"><span>👑</span><strong>Premium</strong><small>Explore upcoming features</small></button></div></div>
+<div class="card">
+  <h2>Add a Transaction ♡</h2>
+
+  <div class="tabs">
+    <button type="button" id="expenseTab" class="active">Expense</button>
+    <button type="button" id="incomeTab">Income</button>
+  </div>
+
+  <form id="transactionForm">
+    <input
+      id="transactionTitle"
+      type="text"
+      placeholder="Transaction name"
+      required
+      maxlength="80"
+    >
+
+    <input
+      id="transactionAmount"
+      type="number"
+      min="0.01"
+      step="0.01"
+      placeholder="Amount (₱)"
+      required
+    >
+
+    <label for="date">Date</label>
+    <input id="date" type="date" required>
+
+    <h3 style="margin:12px 0">Choose a Category</h3>
+    <div class="category-grid" id="categoryPicker"></div>
+
+    <button class="primary" type="submit">
+      Save Transaction
+    </button>
+  </form>
+
+  <p id="transactionStatus" class="status"></p>
+</div>
 <div class="card"><div class="section-heading"><h2>Monthly Expenses</h2><strong id="monthLabel"></strong></div><h2 id="monthlyTotal">₱0.00</h2><div class="chart" id="monthlyChart"></div></div>
 <div class="card"><h2>Spending by Category</h2><div id="categoryAnalytics"></div></div>
 <div class="card"><div class="section-heading"><h2>Recent Transactions</h2><small id="transactionCount"></small></div><div id="history"><p class="empty">No transactions yet.</p></div></div>
