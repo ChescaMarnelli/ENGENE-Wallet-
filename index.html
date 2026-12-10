@@ -471,6 +471,1381 @@ function refreshReportForMonth(){const r=reports.find(x=>x.month===$("archiveMon
     `).join("")}
   `;
 }
+  
+// ==========================================
+// ENGENE WALLET — MAJOR FEATURE UPDATE
+// ==========================================
+
+const upgradeStyle = document.createElement("style");
+
+upgradeStyle.textContent = `
+.nav-photo {
+  width: 35px;
+  height: 35px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.quick-photo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 9px;
+  border-radius: 10px;
+}
+
+.category-choice img {
+  width: 35px;
+  height: 35px;
+  object-fit: contain;
+}
+
+.edit-btn {
+  background: var(--soft);
+  color: var(--dark);
+  padding: 8px 10px;
+  font-size: 11px;
+}
+
+.wallet-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.wallet-tools button {
+  margin-top: 5px;
+}
+
+.wallet-dialog {
+  border: none;
+  border-radius: 20px;
+  padding: 22px;
+  width: 90%;
+  max-width: 420px;
+  max-height: 85vh;
+  overflow: auto;
+  background: white;
+  color: var(--dark);
+  margin: auto;
+}
+
+.wallet-dialog::backdrop {
+  background: #0006;
+}
+
+.wallet-dialog button {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.wallet-dialog label {
+  display: block;
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+.receipt-image {
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin: 10px 0;
+}
+
+@media(max-width:600px) {
+  .wallet-tools {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .nav-photo {
+    width: 28px;
+    height: 28px;
+  }
+
+  .transaction {
+    flex-wrap: wrap;
+  }
+
+  .category-grid {
+    gap: 6px;
+  }
+
+  .quick-card {
+    padding: 12px;
+  }
+}
+`;
+
+document.head.appendChild(upgradeStyle);
+
+// ==========================================
+// ENHYPEN NAVIGATION PHOTOS
+// ==========================================
+
+const memberPhotos = {
+  home: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwGnJMQLAjRf71AoPFi8OB4QcB0ImGxa6akAbxfPSxig&s=10",
+
+  calendar: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRT98AzGX8fmX6vCSACLcy8ax7PpHqJR_fQc4BYTnFe4w&s=10",
+
+  budget: "https://i.redd.it/1sid72bzsvfc1.jpeg",
+
+  savings: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTs4es1PGZjSZtBGVBgtCpwFxj5jXxpLuUwAbixue0lhQ&s=10",
+
+  premium: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLzRiI5DHMWTS4iW6UyW02pxU4KhAMYNnW4-rFVh_22w&s=10",
+
+  settings: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTboin9kCEUIFf7XG9q64MAUtmEXbflLazSAQs7LvhBPZZ-2R7apHEXE3Q&s=10"
+};
+
+document.querySelectorAll("#mainNav button").forEach(button => {
+  const page = button.dataset.page;
+  const oldIcon = button.querySelector("span, img");
+
+  if (!memberPhotos[page]) return;
+
+  const img = document.createElement("img");
+  img.src = memberPhotos[page];
+  img.className = "nav-photo";
+  img.alt = "";
+
+  if (oldIcon) oldIcon.replaceWith(img);
+  else button.prepend(img);
+});
+
+document.querySelectorAll(".quick-card").forEach(button => {
+  const page = button.dataset.go;
+  const oldIcon = button.querySelector("span, img");
+
+  if (!memberPhotos[page]) return;
+
+  const img = document.createElement("img");
+  img.src = memberPhotos[page];
+  img.className = "quick-photo";
+  img.alt = "";
+
+  if (oldIcon) oldIcon.replaceWith(img);
+  else button.prepend(img);
+});
+
+// ==========================================
+// SMALL PINK CATEGORY ICONS
+// ==========================================
+
+const categorySymbols = {
+  Food: "🍴",
+  Transportation: "🚌",
+  School: "📚",
+  Health: "♡",
+  Shopping: "🛍",
+  Allowance: "₱",
+  Business: "💼",
+  Savings: "🐷",
+  Other: "✿"
+};
+
+function makePinkCategory(name) {
+  const symbol = categorySymbols[name] || "✿";
+
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 100 100">
+      <rect width="100" height="100"
+        rx="22" fill="#fce4ec"/>
+      <text x="50" y="66"
+        font-size="48"
+        text-anchor="middle"
+        fill="#a85c7b">${symbol}</text>
+    </svg>
+  `;
+
+  return "data:image/svg+xml," +
+    encodeURIComponent(svg);
+}
+
+Object.keys(categoryPhotos).forEach(name => {
+  categoryPhotos[name] = makePinkCategory(name);
+});
+
+categoryPicker();
+
+// ==========================================
+// DAILY SUMMARY
+// ==========================================
+
+const dailyCard = document.createElement("div");
+dailyCard.className = "card";
+
+dailyCard.innerHTML = `
+  <h2>Today's Summary ♡</h2>
+  <div class="stats">
+    <div class="stat">
+      <p>Today's Income</p>
+      <h3 class="income" id="todayIncome">₱0.00</h3>
+    </div>
+    <div class="stat">
+      <p>Today's Expenses</p>
+      <h3 class="expense" id="todayExpense">₱0.00</h3>
+    </div>
+  </div>
+`;
+
+document.querySelector(".balance-card").after(dailyCard);
+
+function renderDailySummary() {
+  const items = transactions.filter(t => t.date === today());
+
+  $("todayIncome").textContent =
+    money(sumAmount(items, "income"));
+
+  $("todayExpense").textContent =
+    money(sumAmount(items, "expense"));
+}
+
+// ==========================================
+// TRANSACTION SEARCH AND FILTERS
+// ==========================================
+
+const searchPanel = document.createElement("div");
+
+searchPanel.innerHTML = `
+  <input id="walletSearch"
+    placeholder="Search transactions...">
+
+  <div class="wallet-tools">
+    <select id="filterType">
+      <option value="">All types</option>
+      <option value="expense">Expenses</option>
+      <option value="income">Income</option>
+    </select>
+
+    <select id="filterCategory">
+      <option value="">All categories</option>
+    </select>
+
+    <div>
+      <small>From</small>
+      <input type="date" id="filterStart">
+    </div>
+
+    <div>
+      <small>To</small>
+      <input type="date" id="filterEnd">
+    </div>
+  </div>
+
+  <button class="secondary primary"
+    id="clearFilters">Clear Filters</button>
+`;
+
+$("history").before(searchPanel);
+
+function refreshCategoryFilters() {
+  const oldValue = $("filterCategory").value;
+
+  $("filterCategory").innerHTML =
+    '<option value="">All categories</option>' +
+    categories.map(c =>
+      `<option value="${esc(c)}">${esc(c)}</option>`
+    ).join("");
+
+  $("filterCategory").value = oldValue;
+}
+
+function renderFilteredTransactions() {
+  const search = $("walletSearch").value.toLowerCase();
+  const type = $("filterType").value;
+  const category = $("filterCategory").value;
+  const start = $("filterStart").value;
+  const end = $("filterEnd").value;
+
+  const filtered = transactions.filter(t => {
+    return (
+      `${t.title || ""} ${t.category || ""}`
+        .toLowerCase().includes(search) &&
+      (!type || t.type === type) &&
+      (!category || t.category === category) &&
+      (!start || t.date >= start) &&
+      (!end || t.date <= end)
+    );
+  });
+
+  $("history").innerHTML = filtered.length
+    ? filtered.map(t => {
+        return `
+          <div class="transaction">
+            <div class="transaction-info">
+              <img class="category-photo"
+                src="${esc(catPhoto(t.category))}" alt="">
+
+              <div class="transaction-details">
+                <strong>${esc(t.title || t.category)}</strong>
+
+                <small>
+                  ${esc(t.category)} · ${esc(t.date)}
+                </small>
+
+                <strong class="${t.type === "income" ? "income" : "expense"}">
+                  ${t.type === "income" ? "+" : "-"}
+                  ${money(t.amount)}
+                </strong>
+              </div>
+            </div>
+
+            <div>
+              <button class="edit-btn"
+                data-edit="${esc(t.id)}">Edit</button>
+
+              <button class="delete-btn"
+                data-delete="${esc(t.id)}">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("")
+    : '<p class="empty">No matching transactions.</p>';
+
+  $("transactionCount").textContent =
+    `${filtered.length} of ${transactions.length}`;
+}
+
+["walletSearch", "filterType", "filterCategory",
+ "filterStart", "filterEnd"].forEach(id => {
+  $(id).addEventListener("input", renderFilteredTransactions);
+});
+
+$("clearFilters").onclick = () => {
+  ["walletSearch", "filterType", "filterCategory",
+   "filterStart", "filterEnd"].forEach(id => {
+    $(id).value = "";
+  });
+
+  renderFilteredTransactions();
+};
+
+// ==========================================
+// EDIT TRANSACTIONS
+// ==========================================
+
+const editDialog = document.createElement("dialog");
+editDialog.className = "wallet-dialog";
+
+editDialog.innerHTML = `
+  <h2>Edit Transaction ♡</h2>
+
+  <form id="editWalletForm">
+    <label>Transaction name</label>
+    <input id="editName" maxlength="80">
+
+    <label>Amount</label>
+    <input id="editAmount" type="number"
+      min="0.01" step="0.01" required>
+
+    <label>Date</label>
+    <input id="editDate" type="date" required>
+
+    <label>Type</label>
+    <select id="editType">
+      <option value="expense">Expense</option>
+      <option value="income">Income</option>
+    </select>
+
+    <label>Category</label>
+    <select id="editCategory"></select>
+
+    <button type="submit">Save Changes</button>
+
+    <button type="button" class="secondary"
+      id="cancelWalletEdit">Cancel</button>
+
+    <p id="editWalletStatus" class="status"></p>
+  </form>
+`;
+
+document.body.appendChild(editDialog);
+
+let editingTransaction = null;
+
+$("history").addEventListener("click", e => {
+  const button = e.target.closest("[data-edit]");
+
+  if (!button) return;
+
+  const t = transactions.find(
+    item => item.id === button.dataset.edit
+  );
+
+  if (!t) return;
+
+  editingTransaction = t.id;
+
+  $("editName").value = t.title || "";
+  $("editAmount").value = t.amount;
+  $("editDate").value = t.date;
+  $("editType").value = t.type;
+
+  $("editCategory").innerHTML =
+    categories.map(c =>
+      `<option value="${esc(c)}">${esc(c)}</option>`
+    ).join("");
+
+  $("editCategory").value = t.category;
+  $("editWalletStatus").textContent = "";
+
+  editDialog.showModal();
+});
+
+$("cancelWalletEdit").onclick = () => {
+  editDialog.close();
+  editingTransaction = null;
+};
+
+$("editWalletForm").onsubmit = async e => {
+  e.preventDefault();
+
+  if (!currentUser || !editingTransaction) return;
+
+  const amount = Number($("editAmount").value);
+  const category = $("editCategory").value;
+
+  if (!Number.isFinite(amount) || amount <= 0) return;
+
+  try {
+    await updateDoc(
+      doc(db, "users", currentUser.uid,
+        "transactions", editingTransaction),
+      {
+        title: $("editName").value.trim() || category,
+        amount,
+        date: $("editDate").value,
+        type: $("editType").value,
+        category
+      }
+    );
+
+    editDialog.close();
+    editingTransaction = null;
+
+  } catch (err) {
+    $("editWalletStatus").textContent = err.message;
+  }
+};
+
+// ==========================================
+// CUSTOM CATEGORIES
+// ==========================================
+
+const customCategoryButton = document.createElement("button");
+
+customCategoryButton.type = "button";
+customCategoryButton.className = "secondary primary";
+customCategoryButton.textContent = "+ Custom Category";
+
+$("categoryPicker").after(customCategoryButton);
+
+function categoryStorageKey() {
+  return "engene-categories-" + (currentUser?.uid || "guest");
+}
+
+function loadCustomCategories() {
+  if (!currentUser) return;
+
+  let saved = [];
+
+  try {
+    saved = JSON.parse(
+      localStorage.getItem(categoryStorageKey()) || "[]"
+    );
+  } catch {}
+
+  categories.splice(9);
+
+  saved.forEach(c => {
+    if (!categories.includes(c)) categories.push(c);
+    categoryPhotos[c] = makePinkCategory(c);
+  });
+
+  categoryPicker();
+  refreshCategoryFilters();
+
+  $("budgetCategory").innerHTML =
+    categories.map(c =>
+      `<option value="${esc(c)}">${esc(c)}</option>`
+    ).join("");
+}
+
+customCategoryButton.onclick = () => {
+  if (!currentUser) return;
+
+  const name = prompt("Enter your new category name:");
+
+  if (!name || !name.trim()) return;
+
+  const category = name.trim().slice(0, 25);
+
+  if (categories.includes(category)) {
+    alert("This category already exists.");
+    return;
+  }
+
+  categories.push(category);
+  categoryPhotos[category] = makePinkCategory(category);
+
+  localStorage.setItem(
+    categoryStorageKey(),
+    JSON.stringify(categories.slice(9))
+  );
+
+  loadCustomCategories();
+};
+
+// ==========================================
+// MONTHLY SPENDING COMPARISON
+// ==========================================
+
+const comparisonCard = document.createElement("div");
+comparisonCard.className = "card";
+
+comparisonCard.innerHTML = `
+  <h2>Monthly Comparison ♡</h2>
+  <div id="monthlyComparison"></div>
+`;
+
+$("monthlyChart").closest(".card").after(comparisonCard);
+
+function renderComparison() {
+  const current = expenseForMonth(currentMonthKey());
+
+  const previous = expenseForMonth(
+    previousMonthKey(currentMonthKey())
+  );
+
+  const difference = current - previous;
+
+  $("monthlyComparison").innerHTML = `
+    <div class="archive-summary">
+      <div class="archive-stat">
+        <small>This month</small>
+        <strong>${money(current)}</strong>
+      </div>
+
+      <div class="archive-stat">
+        <small>Last month</small>
+        <strong>${money(previous)}</strong>
+      </div>
+    </div>
+
+    <p class="empty">
+      ${difference > 0
+        ? money(difference) + " more than last month"
+        : difference < 0
+        ? money(Math.abs(difference)) + " less than last month"
+        : "No difference in spending"}
+    </p>
+  `;
+}
+
+// ==========================================
+// BUDGET WARNINGS
+// ==========================================
+
+const warningCard = document.createElement("div");
+warningCard.className = "card hidden";
+warningCard.innerHTML = `
+  <h2>Budget Reminders</h2>
+  <div id="walletWarnings"></div>
+`;
+
+dailyCard.after(warningCard);
+
+function renderWalletWarnings() {
+  const warnings = budgets
+    .filter(b => b.month === currentMonthKey())
+    .map(b => ({
+      category: b.category,
+      ...budgetInfo(b)
+    }))
+    .filter(b => b.pct >= 80);
+
+  warningCard.classList.toggle(
+    "hidden", warnings.length === 0
+  );
+
+  $("walletWarnings").innerHTML = warnings.map(b => `
+    <p class="${b.pct >= 100 ? "over-text" : "warning-text"}">
+      ${esc(b.category)}:
+      ${b.pct >= 100
+        ? "Budget limit reached"
+        : Math.round(b.pct) + "% of budget used"}
+    </p>
+  `).join("");
+}
+
+// ==========================================
+// CUSTOM COLOR THEMES
+// ==========================================
+
+const themes = {
+  pink: ["#e99bb9", "#fff5f8", "#f8e5ed", "#513b46"],
+  lavender: ["#ae98d8", "#f7f3ff", "#eee5fa", "#514365"],
+  blue: ["#89b6dc", "#f2f8ff", "#e1edf9", "#354d68"],
+  mint: ["#8fc8ad", "#f1fff8", "#def4e8", "#35594b"],
+  peach: ["#e7aa91", "#fff6f0", "#f9e4d9", "#66483b"]
+};
+
+const themeCard = document.createElement("div");
+themeCard.className = "card";
+
+themeCard.innerHTML = `
+  <h2>Color Themes ♡</h2>
+
+  <select id="walletTheme">
+    <option value="pink">ENGENE Pink</option>
+    <option value="lavender">Lavender Dream</option>
+    <option value="blue">Soft Blue</option>
+    <option value="mint">Mint Garden</option>
+    <option value="peach">Peach Blossom</option>
+  </select>
+`;
+
+$("page-settings").appendChild(themeCard);
+
+function applyWalletTheme(name) {
+  const colors = themes[name] || themes.pink;
+
+  ["--pink", "--light", "--soft", "--dark"]
+    .forEach((key, i) => {
+      document.documentElement.style
+        .setProperty(key, colors[i]);
+    });
+
+  document.querySelector("header").style.background =
+    colors[2];
+
+  document.querySelector(".balance-card").style.background =
+    `linear-gradient(135deg, ${colors[0]}, ${colors[2]})`;
+
+  $("walletTheme").value = name;
+}
+
+$("walletTheme").onchange = () => {
+  const theme = $("walletTheme").value;
+
+  applyWalletTheme(theme);
+
+  if (currentUser) {
+    localStorage.setItem(
+      "engene-theme-" + currentUser.uid, theme
+    );
+  }
+};
+
+// ==========================================
+// SUBSCRIPTION TRACKER
+// ==========================================
+
+const subscriptionCard = document.createElement("div");
+subscriptionCard.className = "card";
+
+subscriptionCard.innerHTML = `
+  <h2>Subscription Tracker ♡</h2>
+
+  <form id="subscriptionForm">
+    <input id="subscriptionName"
+      placeholder="Subscription name" required maxlength="80">
+
+    <input id="subscriptionCost"
+      type="number" min="0.01" step="0.01"
+      placeholder="Monthly cost (₱)" required>
+
+    <label>Next payment date</label>
+    <input id="subscriptionDate" type="date" required>
+
+    <button class="primary">Add Subscription</button>
+  </form>
+
+  <div id="subscriptionList"></div>
+`;
+
+$("page-budget").appendChild(subscriptionCard);
+
+function readWalletLocal(key) {
+  if (!currentUser) return [];
+
+  try {
+    return JSON.parse(
+      localStorage.getItem(
+        "engene-" + key + "-" + currentUser.uid
+      ) || "[]"
+    );
+  } catch {
+    return [];
+  }
+}
+
+function saveWalletLocal(key, value) {
+  if (!currentUser) return;
+
+  localStorage.setItem(
+    "engene-" + key + "-" + currentUser.uid,
+    JSON.stringify(value)
+  );
+}
+
+function renderSubscriptions() {
+  const items = readWalletLocal("subscriptions");
+
+  $("subscriptionList").innerHTML = `
+    <h3 style="margin-top:15px">
+      Monthly total:
+      ${money(items.reduce((s, x) => s + x.cost, 0))}
+    </h3>
+
+    ${items.map((s, i) => `
+      <div class="goal">
+        <strong>${esc(s.name)}</strong>
+        <p>${money(s.cost)} / month</p>
+        <p class="empty">
+          Next payment: ${esc(s.date)}
+        </p>
+
+        <button class="secondary"
+          data-remove-sub="${i}">Remove</button>
+      </div>
+    `).join("")}
+  `;
+}
+
+$("subscriptionForm").onsubmit = e => {
+  e.preventDefault();
+
+  if (!currentUser) return;
+
+  const cost = Number($("subscriptionCost").value);
+
+  if (!Number.isFinite(cost) || cost <= 0) return;
+
+  const items = readWalletLocal("subscriptions");
+
+  items.push({
+    name: $("subscriptionName").value.trim(),
+    cost,
+    date: $("subscriptionDate").value
+  });
+
+  saveWalletLocal("subscriptions", items);
+
+  e.target.reset();
+  renderSubscriptions();
+  renderFinancialEvents();
+};
+
+$("subscriptionList").onclick = e => {
+  const b = e.target.closest("[data-remove-sub]");
+
+  if (!b) return;
+
+  const items = readWalletLocal("subscriptions");
+
+  items.splice(Number(b.dataset.removeSub), 1);
+
+  saveWalletLocal("subscriptions", items);
+  renderSubscriptions();
+  renderFinancialEvents();
+};
+
+// ==========================================
+// FINANCIAL CALENDAR
+// ==========================================
+
+const financialCard = document.createElement("div");
+financialCard.className = "card";
+
+financialCard.innerHTML = `
+  <h2>Upcoming Payments ♡</h2>
+
+  <form id="financialEventForm">
+    <input id="financialEventName"
+      placeholder="Bill or payment name"
+      required maxlength="80">
+
+    <input id="financialEventAmount"
+      type="number" min="0.01" step="0.01"
+      placeholder="Amount (₱)" required>
+
+    <input id="financialEventDate"
+      type="date" required>
+
+    <button class="primary">Add Payment</button>
+  </form>
+
+  <div id="financialEventList"></div>
+`;
+
+$("page-calendar").appendChild(financialCard);
+
+function renderFinancialEvents() {
+  const bills = readWalletLocal("events");
+  const subs = readWalletLocal("subscriptions");
+
+  const items = [
+    ...bills.map((x, i) => ({...x, index: i})),
+    ...subs.map(x => ({
+      name: x.name,
+      amount: x.cost,
+      date: x.date,
+      subscription: true
+    }))
+  ].sort((a, b) => a.date.localeCompare(b.date));
+
+  $("financialEventList").innerHTML = items.length
+    ? items.map(x => `
+      <div class="goal">
+        <strong>${esc(x.name)}</strong>
+        <p>${money(x.amount)}</p>
+
+        <p class="empty">
+          ${esc(x.date)}
+          ${x.date < today() ? " · Date passed" : ""}
+          ${x.subscription ? " · Subscription" : ""}
+        </p>
+
+        ${x.subscription ? "" : `
+          <button class="secondary"
+            data-remove-event="${x.index}">
+            Remove
+          </button>
+        `}
+      </div>
+    `).join("")
+    : '<p class="empty">No scheduled payments.</p>';
+}
+
+$("financialEventForm").onsubmit = e => {
+  e.preventDefault();
+
+  if (!currentUser) return;
+
+  const amount = Number($("financialEventAmount").value);
+
+  if (!Number.isFinite(amount) || amount <= 0) return;
+
+  const items = readWalletLocal("events");
+
+  items.push({
+    name: $("financialEventName").value.trim(),
+    amount,
+    date: $("financialEventDate").value
+  });
+
+  saveWalletLocal("events", items);
+
+  e.target.reset();
+  renderFinancialEvents();
+};
+
+$("financialEventList").onclick = e => {
+  const b = e.target.closest("[data-remove-event]");
+
+  if (!b) return;
+
+  const items = readWalletLocal("events");
+
+  items.splice(Number(b.dataset.removeEvent), 1);
+
+  saveWalletLocal("events", items);
+  renderFinancialEvents();
+};
+
+// ==========================================
+// DOWNLOADABLE MONTHLY REPORTS
+// ==========================================
+
+const reportDownload = document.createElement("button");
+
+reportDownload.className = "secondary primary";
+reportDownload.textContent = "Print / Save Report as PDF";
+
+$("reportOutput").after(reportDownload);
+
+reportDownload.onclick = () => {
+  const month = $("archiveMonth").value;
+  const report = reports.find(r => r.month === month);
+
+  if (!report) {
+    alert("Generate your monthly report first.");
+    return;
+  }
+
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    alert("Allow pop-ups to print your report.");
+    return;
+  }
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>ENGENE Wallet Report</title>
+      <style>
+        body {
+          font-family: Arial;
+          padding: 35px;
+          color: #513b46;
+        }
+
+        h1 {
+          color: #b66d8d;
+        }
+
+        p {
+          line-height: 1.8;
+        }
+      </style>
+    </head>
+
+    <body>
+      <h1>ENGENE Wallet</h1>
+      <h2>${esc(monthLabel(month))} Report</h2>
+
+      <p>Income: ${money(report.income)}</p>
+      <p>Expenses: ${money(report.expenses)}</p>
+      <p>Net: ${money(report.net)}</p>
+
+      <h2>Spending by Category</h2>
+
+      ${Object.entries(report.categoryTotals || {})
+        .map(([c, v]) =>
+          `<p>${esc(c)}: ${money(v)}</p>`
+        ).join("")}
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+  printWindow.focus();
+  printWindow.print();
+};
+
+// ==========================================
+// RECEIPT GALLERY — LOCAL DEVICE STORAGE
+// ==========================================
+
+const receiptCard = document.createElement("div");
+receiptCard.className = "card";
+
+receiptCard.innerHTML = `
+  <h2>Receipt Gallery ♡</h2>
+
+  <p class="empty">
+    Receipts are stored on this browser only.
+    Avoid uploading sensitive personal information.
+  </p>
+
+  <input id="receiptName" placeholder="Receipt name">
+
+  <input id="receiptFile"
+    type="file" accept="image/*">
+
+  <button class="primary" id="saveReceipt">
+    Save Receipt
+  </button>
+
+  <p class="status" id="receiptStatus"></p>
+
+  <div id="receiptGallery"></div>
+`;
+
+$("page-budget").appendChild(receiptCard);
+
+function renderReceipts() {
+  const items = readWalletLocal("receipts");
+
+  $("receiptGallery").innerHTML = "";
+
+  items.forEach((r, i) => {
+    const card = document.createElement("div");
+    card.className = "goal";
+
+    const title = document.createElement("strong");
+    title.textContent = r.name;
+
+    const img = document.createElement("img");
+    img.className = "receipt-image";
+
+    if (/^data:image\/jpeg;base64,/.test(r.image)) {
+      img.src = r.image;
+    }
+
+    const button = document.createElement("button");
+    button.className = "secondary";
+    button.textContent = "Delete Receipt";
+
+    button.onclick = () => {
+      const current = readWalletLocal("receipts");
+
+      current.splice(i, 1);
+
+      saveWalletLocal("receipts", current);
+      renderReceipts();
+    };
+
+    card.append(title, img, button);
+    $("receiptGallery").appendChild(card);
+  });
+}
+
+$("saveReceipt").onclick = async () => {
+  if (!currentUser) return;
+
+  const file = $("receiptFile").files[0];
+  const uid = currentUser.uid;
+
+  if (!file || !file.type.startsWith("image/")) {
+    $("receiptStatus").textContent =
+      "Choose an image first.";
+    return;
+  }
+
+  if (file.size > 5000000) {
+    $("receiptStatus").textContent =
+      "Choose an image smaller than 5 MB.";
+    return;
+  }
+
+  try {
+    const bitmap = await createImageBitmap(file);
+
+    const scale = Math.min(
+      1, 800 / Math.max(bitmap.width, bitmap.height)
+    );
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = Math.max(
+      1, Math.round(bitmap.width * scale)
+    );
+
+    canvas.height = Math.max(
+      1, Math.round(bitmap.height * scale)
+    );
+
+    canvas.getContext("2d").drawImage(
+      bitmap, 0, 0, canvas.width, canvas.height
+    );
+
+    bitmap.close();
+
+    if (currentUser?.uid !== uid) return;
+
+    const items = readWalletLocal("receipts");
+
+    items.push({
+      name: $("receiptName").value.trim() || "Receipt",
+      image: canvas.toDataURL("image/jpeg", 0.65)
+    });
+
+    saveWalletLocal("receipts", items);
+
+    $("receiptStatus").textContent = "Receipt saved ♡";
+    $("receiptFile").value = "";
+    $("receiptName").value = "";
+
+    renderReceipts();
+
+  } catch {
+    $("receiptStatus").textContent =
+      "Could not save receipt. Browser storage may be full.";
+  }
+};
+
+// ==========================================
+// FORGOT PASSWORD AND GOOGLE SIGN-IN
+// ==========================================
+
+const authExtras = document.createElement("div");
+
+authExtras.innerHTML = `
+  <button type="button" class="secondary primary"
+    id="forgotWalletPassword">
+    Forgot Password?
+  </button>
+
+  <button type="button" class="secondary primary"
+    id="googleWalletLogin">
+    Continue with Google
+  </button>
+`;
+
+$("switchAuth").after(authExtras);
+
+$("forgotWalletPassword").onclick = async () => {
+  const email = $("email").value.trim();
+
+  if (!email) {
+    $("authStatus").textContent =
+      "Enter your email address first.";
+    return;
+  }
+
+  try {
+    const sdk = await import(
+      "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js"
+    );
+
+    await sdk.sendPasswordResetEmail(auth, email);
+
+    $("authStatus").textContent =
+      "If your account exists, check your email for a reset link.";
+
+  } catch {
+    $("authStatus").textContent =
+      "Unable to send reset email. Check your email and try again.";
+  }
+};
+
+$("googleWalletLogin").onclick = async () => {
+  try {
+    const sdk = await import(
+      "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js"
+    );
+
+    const provider = new sdk.GoogleAuthProvider();
+
+    await sdk.signInWithPopup(auth, provider);
+
+  } catch (err) {
+    $("authStatus").textContent =
+      "Google sign-in: " + err.message;
+  }
+};
+
+// ==========================================
+// PRIVACY INFORMATION
+// ==========================================
+
+const privacyCard = document.createElement("div");
+privacyCard.className = "card";
+
+privacyCard.innerHTML = `
+  <h2>Privacy Information</h2>
+
+  <p class="empty">
+    ENGENE Wallet uses Firebase Authentication
+    to manage accounts and Cloud Firestore to store
+    wallet records.
+  </p>
+
+  <p class="empty">
+    Custom categories, themes, subscriptions,
+    scheduled payments and receipt images in this
+    version are stored locally in your browser.
+    They do not automatically sync across devices.
+  </p>
+
+  <p class="empty">
+    Navigation photos are loaded from external
+    image providers. These providers may receive
+    standard browser connection information.
+  </p>
+
+  <p class="empty">
+    Do not enter banking passwords, card numbers,
+    PINs or other confidential credentials.
+  </p>
+
+  <p class="empty">
+    You can remove individual wallet records.
+    Full account deletion requires verification
+    of your identity.
+  </p>
+`;
+
+$("page-settings").appendChild(privacyCard);
+
+// ==========================================
+// ACCOUNT DELETION
+// ==========================================
+
+const deleteAccountButton = document.createElement("button");
+
+deleteAccountButton.className = "secondary primary";
+deleteAccountButton.textContent = "Delete My Account";
+
+privacyCard.appendChild(deleteAccountButton);
+
+deleteAccountButton.onclick = async () => {
+  if (!currentUser) return;
+
+  const confirmed = confirm(
+    "Permanently delete your account and wallet records? " +
+    "This cannot be undone."
+  );
+
+  if (!confirmed) return;
+
+  const user = currentUser;
+  const uid = user.uid;
+
+  deleteAccountButton.disabled = true;
+
+  try {
+    const authSDK = await import(
+      "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js"
+    );
+
+    const firestoreSDK = await import(
+      "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js"
+    );
+
+    if (user.providerData.some(
+      p => p.providerId === "password"
+    )) {
+      const password = prompt(
+        "Enter your account password to confirm:"
+      );
+
+      if (!password) return;
+
+      const credential =
+        authSDK.EmailAuthProvider.credential(
+          user.email, password
+        );
+
+      await authSDK.reauthenticateWithCredential(
+        user, credential
+      );
+
+    } else if (user.providerData.some(
+      p => p.providerId === "google.com"
+    )) {
+      await authSDK.reauthenticateWithPopup(
+        user, new authSDK.GoogleAuthProvider()
+      );
+
+    } else {
+      throw new Error("Unsupported sign-in method.");
+    }
+
+    const records = await firestoreSDK.getDocs(
+      collection(db, "users", uid, "transactions")
+    );
+
+    for (let i = 0; i < records.docs.length; i += 400) {
+      const batch = firestoreSDK.writeBatch(db);
+
+      records.docs.slice(i, i + 400).forEach(record => {
+        batch.delete(record.ref);
+      });
+
+      await batch.commit();
+    }
+
+    await deleteDoc(doc(db, "users", uid));
+
+    await authSDK.deleteUser(user);
+
+    [
+      "categories", "theme", "subscriptions",
+      "events", "receipts"
+    ].forEach(key => {
+      localStorage.removeItem(
+        "engene-" + key + "-" + uid
+      );
+    });
+
+    alert("Your account has been deleted.");
+
+  } catch (err) {
+    alert(
+      "Account deletion could not be completed. " +
+      "Some records may already have been removed. " +
+      err.message
+    );
+
+  } finally {
+    deleteAccountButton.disabled = false;
+  }
+};
+
+// ==========================================
+// AUTOMATIC DISPLAY UPDATES
+// ==========================================
+
+const originalWalletRender = render;
+
+render = function() {
+  originalWalletRender();
+
+  renderDailySummary();
+  renderComparison();
+  renderWalletWarnings();
+  renderFilteredTransactions();
+  renderSpendingAnalytics();
+};
+
+onAuthStateChanged(auth, user => {
+  if (!user) {
+    editDialog.close();
+    editingTransaction = null;
+
+    categories.splice(9);
+    selectedCategory = "Food";
+
+    applyWalletTheme("pink");
+
+    $("receiptGallery").innerHTML = "";
+    $("subscriptionList").innerHTML = "";
+    $("financialEventList").innerHTML = "";
+
+    return;
+  }
+
+  loadCustomCategories();
+
+  applyWalletTheme(
+    localStorage.getItem(
+      "engene-theme-" + user.uid
+    ) || "pink"
+  );
+
+  renderSubscriptions();
+  renderFinancialEvents();
+  renderReceipts();
+  refreshCategoryFilters();
+  render();
+});
+
+refreshCategoryFilters();
+
+// ==========================================
+// INSTALLABLE APP SUPPORT
+// ==========================================
+
+const manifestLink = document.createElement("link");
+
+manifestLink.rel = "manifest";
+manifestLink.href = "./manifest.webmanifest";
+
+document.head.appendChild(manifestLink);
+
+const themeMeta = document.createElement("meta");
+
+themeMeta.name = "theme-color";
+themeMeta.content = "#e99bb9";
+
+document.head.appendChild(themeMeta);
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js")
+    .catch(err => {
+      console.log("Install support:", err.message);
+    });
+}
+
+// END OF ENGENE WALLET MAJOR UPDATE
+
 </script>
 </body>
 </html>
