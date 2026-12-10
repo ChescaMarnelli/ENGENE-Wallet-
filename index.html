@@ -1,6 +1,5 @@
-from pathlib import Path
 
-html = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -107,65 +106,38 @@ footer{text-align:center;color:#a18a95;font-size:11px;padding:20px}
 
 <section class="page" id="page-home">
 <h2 class="page-title">Welcome home ♡</h2><p class="page-subtitle">Here's a little look at your money.</p>
-<div class="card balance-card"><p>Available Balance</p><h2 id="balance">₱0.00</h2><p>Income minus expenses</p></div>
-<div class="stats"><div class="stat"><p>Total Income</p><h3 class="income" id="income">₱0.00</h3></div><div class="stat"><p>Total Expenses</p><h3 class="expense" id="expenses">₱0.00</h3></div></div>
-
-<div class="card">
-<h2>Add Transaction</h2><div class="tabs"><button id="expenseTab" class="active" type="button">Expense</button><button id="incomeTab" type="button">Income</button></div>
-<form id="transactionForm">
-<label for="title"><strong>What was it for?</strong></label><input id="title" placeholder="e.g. Lunch, allowance, school supplies" maxlength="60" required>
-<label><strong>Choose a category</strong></label><div class="category-grid" id="categoryPicker"></div>
-<input id="amount" type="number" min="0.01" step="0.01" placeholder="Amount (₱)" required>
-<label for="date"><strong>Date</strong></label><input id="date" type="date" required>
-<button class="primary" id="addButton" type="submit">+ Add Transaction</button>
-</form><p id="transactionStatus" class="status"></p>
-</div>
-
-<div class="card"><div class="section-heading"><h2>All Transactions</h2><span class="empty" id="transactionCount"></span></div><div id="history"><p class="empty">No transactions yet.</p></div></div>
-
-<div class="card"><h2>This Month's Spending</h2><p class="empty" id="monthLabel"></p><h2 class="expense" id="monthlyTotal">₱0.00</h2><p class="empty">Total expenses this month</p></div>
-<div class="card"><h2>Monthly Spending Chart</h2><p class="empty">Your expenses over the last 6 months</p><div id="monthlyChart" class="chart"></div></div>
-<div class="card"><h2>Advanced Analytics ♡</h2><p class="empty">Your spending breakdown by category. This feature is free.</p><div id="categoryAnalytics"><p class="empty">Add transactions to see your analytics.</p></div></div>
+<div class="card balance-card"><p>Available Balance</p><h2 id="balance">₱0.00</h2><p>Your recorded income minus expenses</p></div>
+<div class="stats"><div class="stat"><p>Total Income</p><h3 id="income" class="income">₱0.00</h3></div><div class="stat"><p>Total Expenses</p><h3 id="expenses" class="expense">₱0.00</h3></div></div>
+<div class="card"><div class="section-heading"><h2>Quick Actions</h2></div><div class="quick-grid"><button class="quick-card" data-go="budget"><span>💗</span><strong>My Budget</strong><small>Plan your spending</small></button><button class="quick-card" data-go="savings"><span>🐷</span><strong>My Savings</strong><small>Save for your goals</small></button><button class="quick-card" data-go="calendar"><span>🗓️</span><strong>Calendar</strong><small>View daily activity</small></button><button class="quick-card" data-go="premium"><span>👑</span><strong>Premium</strong><small>Explore upcoming features</small></button></div></div>
+<div class="card"><div class="section-heading"><h2>Monthly Expenses</h2><strong id="monthLabel"></strong></div><h2 id="monthlyTotal">₱0.00</h2><div class="chart" id="monthlyChart"></div></div>
+<div class="card"><h2>Spending by Category</h2><div id="categoryAnalytics"></div></div>
+<div class="card"><div class="section-heading"><h2>Recent Transactions</h2><small id="transactionCount"></small></div><div id="history"><p class="empty">No transactions yet.</p></div></div>
 </section>
 
 <section class="page hidden" id="page-calendar">
-<h2 class="page-title">Spending Calendar</h2><p class="page-subtitle">Tap a date to see the transactions you recorded.</p>
-<div class="card">
-<div class="calendar-head"><button class="secondary" id="calendarPrev" type="button">‹</button><h2 id="calendarTitle" style="margin:0"></h2><button class="secondary" id="calendarNext" type="button">›</button></div>
-<div class="calendar-grid" id="calendarGrid"></div>
-</div>
-<div class="card"><h2 id="selectedDateTitle">Selected day</h2><div id="selectedDateTransactions"><p class="empty">Choose a date on the calendar.</p></div></div>
-<div class="card"><h2>Monthly Archive</h2><label for="archiveMonth"><strong>Choose a month</strong></label><select id="archiveMonth"></select><div id="archiveSummary"></div></div>
+<h2 class="page-title">Calendar</h2><p class="page-subtitle">See your recorded transactions by date.</p>
+<div class="card"><div class="calendar-head"><button class="secondary" id="calendarPrev">‹</button><h2 id="calendarTitle"></h2><button class="secondary" id="calendarNext">›</button></div><div class="calendar-grid" id="calendarGrid"></div></div>
+<div class="card"><h2 id="selectedDateTitle">Selected Date</h2><div id="selectedDateTransactions"><p class="empty">Choose a date to view transactions.</p></div></div>
 </section>
 
 <section class="page hidden" id="page-budget">
-<h2 class="page-title">Budget Tracker</h2><p class="page-subtitle">Plan your spending, one category at a time.</p>
-<div class="card"><h2>Create a Monthly Budget</h2><form id="budgetForm">
-<select id="budgetCategory" required><option value="">Choose a category</option><option>Food</option><option>Transportation</option><option>School</option><option>Health</option><option>Shopping</option><option>Allowance</option><option>Business</option><option>Savings</option><option>Other</option></select>
-<input id="budgetLimit" type="number" min="0.01" step="0.01" placeholder="Monthly budget limit (₱)" required>
-<label class="check-row"><input id="budgetCarryover" type="checkbox"> Carry unused budget into the next month</label><button class="primary" id="budgetButton" type="submit">+ Set Monthly Budget</button></form><p id="budgetStatus" class="status"></p></div>
-<div class="card"><h2>Your Budgets</h2><label for="budgetMonthSelect"><strong>Budget month</strong></label><select id="budgetMonthSelect"></select><div id="budgetsList"><p class="empty">No budgets yet.</p></div></div>
+<h2 class="page-title">My Budget</h2><p class="page-subtitle">Set monthly limits and track your spending.</p>
+<div class="card"><h2>Create a Budget</h2><form id="budgetForm"><select id="budgetCategory" required></select><input id="budgetLimit" type="number" min="0.01" step="0.01" placeholder="Budget amount (₱)" required><label class="check-row"><input id="budgetCarryover" type="checkbox"> Carry unused budget into next month</label><button class="primary" type="submit">Save Budget</button></form><p id="budgetStatus" class="status"></p></div>
+<div class="card"><div class="section-heading"><h2>Monthly Budgets</h2><select id="budgetMonthSelect" style="width:auto;max-width:170px"></select></div><div id="budgetsList"></div></div>
+<div class="card"><h2>Monthly Archive</h2><p class="empty">Review your saved monthly totals and transactions.</p><select id="archiveMonth"></select><div id="archiveSummary"></div></div>
+<div class="card"><h2>Monthly Report</h2><p class="empty">Your first generated report is free. Premium reports are planned for a future update.</p><button class="primary" id="generateReportButton">Generate Monthly Report</button><p class="status" id="reportStatus"></p><div id="reportOutput"></div></div>
 </section>
 
 <section class="page hidden" id="page-savings">
-<h2 class="page-title">Savings ♡</h2><p class="page-subtitle">Little by little, you can reach your goals.</p>
-<div class="card"><h2>Create a Savings Goal</h2><form id="goalForm"><input id="goalName" placeholder="What are you saving for?" maxlength="60" required><input id="goalTarget" type="number" min="0.01" step="0.01" placeholder="Target amount (₱)" required><button class="primary" id="goalButton" type="submit">+ Create Savings Goal</button></form><p id="goalStatus" class="status"></p></div>
-<div class="card"><h2>My Goals</h2><div id="goalsList"><p class="empty">No savings goals yet.</p></div></div>
-<div class="card"><h2>Savings Challenges ✨</h2><p class="empty">Create a target and deadline, then add savings as you go.</p>
-<form id="challengeForm"><input id="challengeName" placeholder="Challenge name (e.g. 30-day savings)" maxlength="60" required><input id="challengeTarget" type="number" min="0.01" step="0.01" placeholder="Savings target (₱)" required><label for="challengeDeadline"><strong>Deadline</strong></label><input id="challengeDeadline" type="date" required><button class="primary" id="challengeButton" type="submit">+ Create Challenge</button></form><p id="challengeStatus" class="status"></p></div>
-<div class="card"><h2>My Challenges</h2><div id="challengesList"><p class="empty">No challenges yet.</p></div></div>
+<h2 class="page-title">My Savings</h2><p class="page-subtitle">Little by little, your goals get closer.</p>
+<div class="card"><h2>Create a Savings Goal</h2><form id="goalForm"><input id="goalName" placeholder="Goal name" maxlength="50" required><input id="goalTarget" type="number" min="0.01" step="0.01" placeholder="Target amount (₱)" required><button class="primary" type="submit">Create Goal</button></form><p class="status" id="goalStatus"></p></div>
+<div class="card"><h2>Your Goals</h2><div id="goalsList"><p class="empty">No savings goals yet.</p></div></div>
+<div class="card"><h2>Savings Challenges</h2><p class="empty">Create a small challenge to stay motivated.</p><form id="challengeForm"><input id="challengeName" placeholder="Challenge name" maxlength="50" required><input id="challengeTarget" type="number" min="0.01" step="0.01" placeholder="Savings target (₱)" required><input id="challengeDeadline" type="date" required><button class="primary" type="submit">Create Challenge</button></form><p class="status" id="challengeStatus"></p><div id="challengesList"></div></div>
 </section>
 
 <section class="page hidden" id="page-premium">
-<div class="premium-hero"><span class="premium-label">✦ ENGENE EXCLUSIVE</span><h2>ENGENE Wallet Premium</h2><p>Your wallet, with an extra touch of personalization. Premium payments are not active yet.</p></div>
-<div class="card"><h2>Discover Premium ♡</h2><div class="premium-grid">
-<div class="premium-feature"><span>🎨</span><strong>Custom Themes</strong><p>Personalize your wallet's appearance.</p></div>
-<div class="premium-feature"><span>🖼️</span><strong>Custom Category Photos</strong><p>Choose or upload your own category pictures.</p></div>
-<div class="premium-feature"><span>📊</span><strong>Future Monthly Reports</strong><p>Your first report is free. Later reports will require Premium.</p></div>
-<div class="premium-feature"><span>💰</span><strong>Extra Budget Tools</strong><p>More ways to organize your budget.</p></div>
-<div class="premium-feature"><span>🐷</span><strong>More Savings Goals</strong><p>More room for your savings plans.</p></div>
-<div class="premium-feature"><span>✨</span><strong>Personalized Insights</strong><p>More tailored money summaries.</p></div>
-</div><button class="primary" disabled>Premium Coming Soon ♡</button><p class="empty" style="text-align:center">No subscription or payment is being collected yet.</p></div>
+<div class="premium-hero"><span class="premium-label">COMING SOON</span><h2>ENGENE Wallet Premium 👑</h2><p>More ways to understand and organize your money.</p></div>
+<div class="premium-grid"><div class="premium-feature"><span>📊</span><strong>Detailed Reports</strong><p>More monthly financial summaries.</p></div><div class="premium-feature"><span>🎀</span><strong>Extra Themes</strong><p>More ways to personalize your wallet.</p></div><div class="premium-feature"><span>🐷</span><strong>More Savings Goals</strong><p>More room for your savings plans.</p></div><div class="premium-feature"><span>✨</span><strong>Personalized Insights</strong><p>More tailored money summaries.</p></div></div><button class="primary" disabled>Premium Coming Soon ♡</button><p class="empty" style="text-align:center">No subscription or payment is being collected yet.</p>
 </section>
 
 <section class="page hidden" id="page-settings">
@@ -195,9 +167,9 @@ Food:"https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=300&h=220&f
 Transportation:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=300&h=220&fit=crop",
 School:"https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=300&h=220&fit=crop",
 Health:"https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=300&h=220&fit=crop",
-Shopping:"https://images.unsplash.com/photo- shopping-placeholder",
+Shopping:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=300&h=220&fit=crop",
 Allowance:"https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=300&h=220&fit=crop",
-Business:"https://images.unsplash.com/photo-149 poslov-placeholder",
+Business:"https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=300&h=220&fit=crop",
 Savings:"https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=300&h=220&fit=crop",
 Other:"https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=300&h=220&fit=crop"
 };
@@ -206,9 +178,9 @@ Food:["https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=300&h=220&
 Transportation:["https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=300&h=220&fit=crop","https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=300&h=220&fit=crop"],
 School:["https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=300&h=220&fit=crop","https://images.unsplash.com/photo-1455390582262-044c663b8dcd?w=300&h=220&fit=crop"],
 Health:["https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=300&h=220&fit=crop","https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=300&h=220&fit=crop"],
-Shopping:["https://images.unsplash.com/photo- shopping-placeholder","https://images.unsplash.com/photo-1483985988355-763728e1935b?w=300&h=220&fit=crop"],
+Shopping:["https://images.unsplash.com/photo-1483985988355-763728e1935b?w=300&h=220&fit=crop","https://images.unsplash.com/photo-1483985988355-763728e1935b?w=300&h=220&fit=crop"],
 Allowance:["https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=300&h=220&fit=crop","https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=300&h=220&fit=crop"],
-Business:["https://images.unsplash.com/photo-149 poslov-placeholder","https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=300&h=220&fit=crop"],
+Business:["https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=300&h=220&fit=crop","https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=300&h=220&fit=crop"],
 Savings:["https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=300&h=220&fit=crop","https://images.unsplash.com/photo-1553729459-efe14ef6055d?w=300&h=220&fit=crop"],
 Other:["https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=300&h=220&fit=crop","https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?w=300&h=220&fit=crop"]
 };
@@ -239,36 +211,32 @@ $("logoutButton").addEventListener("click",async()=>{if(confirm("Are you sure yo
 function setType(t){currentType=t;$("expenseTab").classList.toggle("active",t==="expense");$("incomeTab").classList.toggle("active",t==="income")}
 $("expenseTab").addEventListener("click",()=>setType("expense"));$("incomeTab").addEventListener("click",()=>setType("income"));
 
-// Firestore listener - old records are retained; new record types share the existing collection.
-function loadTransactions(){if(!currentUser)return;const ref=collection(db,"users",currentUser.uid,"transactions");unsubscribeTransactions=onSnapshot(query(ref),snap=>{const all=snap.docs.map(d=>({id:d.id,...d.data()}));transactions=all.filter(x=>!["goal","budget","challenge","report","profile"].includes(x.recordType));goals=all.filter(x=>x.recordType==="goal");budgets=all.filter(x=>x.recordType==="budget");challenges=all.filter(x=>x.recordType==="challenge");reports=all.filter(x=>x.recordType==="report");const profile=all.find(x=>x.recordType==="profile");categoryPrefs=profile?.categoryPrefs||{};categoryPicker();render();renderGoals();renderChallenges();renderBudgets();renderArchive();renderCalendar()},err=>{$("transactionStatus").textContent="Database error: "+err.message})}
-
-// Add transaction
-$("transactionForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;const title=$("title").value.trim(),amount=Number($("amount").value),date=$("date").value;if(!title||!Number.isFinite(amount)||amount<=0||!date){$("transactionStatus").textContent="Please enter valid transaction details.";return}$("addButton").disabled=true;$("transactionStatus").textContent="Saving transaction...";try{await addDoc(collection(db,"users",currentUser.uid,"transactions"),{title,amount,category:selectedCategory,date,type:currentType,createdAt:serverTimestamp()});$("transactionForm").reset();$("date").value=today();selectedCategory="Food";categoryPicker();$("transactionStatus").textContent="Transaction saved successfully ♡"}catch(err){$("transactionStatus").textContent="Could not save: "+err.message}finally{$("addButton").disabled=false}});
-async function removeRecord(id,confirmText){if(!currentUser||!id||!confirm(confirmText))return;try{await deleteDoc(doc(db,"users",currentUser.uid,"transactions",id))}catch(e){alert("Could not delete: "+e.message)}}
+$("transactionForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;const title=$("transactionTitle").value.trim(),amount=Number($("transactionAmount").value),date=$("date").value;if(!title||!Number.isFinite(amount)||amount<=0||!date)return;try{await addDoc(collection(db,"users",currentUser.uid,"transactions"),{recordType:"transaction",title,amount,date,type:currentType,category:selectedCategory,createdAt:serverTimestamp()});$("transactionForm").reset();$("date").value=today();selectedCategory="Food";categoryPicker();$("transactionStatus").textContent="Transaction saved ♡"}catch(err){$("transactionStatus").textContent="Could not save: "+err.message}});
+async function removeRecord(id,message){if(!currentUser||!confirm(message))return;try{await deleteDoc(doc(db,"users",currentUser.uid,"transactions",id))}catch(err){alert("Could not delete: "+err.message)}}
 $("history").addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(b)removeRecord(b.dataset.delete,"Delete this transaction?")});
+function loadTransactions(){if(!currentUser)return;const q=query(collection(db,"users",currentUser.uid,"transactions"));unsubscribeTransactions=onSnapshot(q,snap=>{transactions=[];goals=[];budgets=[];challenges=[];reports=[];categoryPrefs={};snap.forEach(d=>{const x={id:d.id,...d.data()};if(x.recordType==="goal")goals.push(x);else if(x.recordType==="budget")budgets.push(x);else if(x.recordType==="challenge")challenges.push(x);else if(x.recordType==="report")reports.push(x);else if(x.recordType==="categoryPhoto")categoryPrefs[x.category]=x.url;else transactions.push(x)});transactions.sort((a,b)=>(b.date||"").localeCompare(a.date||""));render();renderGoals();renderChallenges()},err=>{$("transactionStatus").textContent="Could not load wallet data: "+err.message})}
 
-// Goals
-$("goalForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;const name=$("goalName").value.trim(),target=Number($("goalTarget").value);if(!name||!Number.isFinite(target)||target<=0){$("goalStatus").textContent="Enter a valid goal and target.";return}$("goalButton").disabled=true;try{await addDoc(collection(db,"users",currentUser.uid,"transactions"),{recordType:"goal",name,target,saved:0,createdAt:serverTimestamp()});$("goalForm").reset();$("goalStatus").textContent="Savings goal created ♡"}catch(err){$("goalStatus").textContent=err.message}finally{$("goalButton").disabled=false}});
-$("goalsList").addEventListener("click",async e=>{const add=e.target.closest("[data-goal-add]"),del=e.target.closest("[data-goal-delete]");if(add){const g=goals.find(x=>x.id===add.dataset.goalAdd);if(!g)return;const a=prompt("How much would you like to add? (₱)");if(a===null)return;const n=Number(a);if(!Number.isFinite(n)||n<=0){alert("Enter a valid amount.");return}try{await updateDoc(doc(db,"users",currentUser.uid,"transactions",g.id),{saved:(Number(g.saved)||0)+n})}catch(err){alert(err.message)}}if(del)removeRecord(del.dataset.goalDelete,"Delete this savings goal?")});
-function renderGoals(){$("goalsList").innerHTML=goals.length?goals.map(g=>{const t=Number(g.target)||0,s=Number(g.saved)||0,p=t?Math.min(100,s/t*100):0;return `<div class="goal"><strong>♡ ${esc(g.name)}</strong><div class="goal-meta"><span>${money(s)} saved</span><span>Goal: ${money(t)}</span></div><div class="progress-track"><div class="progress-fill" style="width:${p}%"></div></div><div class="goal-meta"><span>${Math.round(p)}% completed</span><span>${money(Math.max(0,t-s))} remaining</span></div><div class="goal-actions"><button data-goal-add="${esc(g.id)}">+ Add Savings</button><button class="secondary" data-goal-delete="${esc(g.id)}">Delete</button></div></div>`}).join(""):'<p class="empty">No savings goals yet.</p>'}
+// Savings goals
+$("goalForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;const name=$("goalName").value.trim(),target=Number($("goalTarget").value);if(!name||target<=0)return;try{await addDoc(collection(db,"users",currentUser.uid,"transactions"),{recordType:"goal",name,target,saved:0,createdAt:serverTimestamp()});$("goalForm").reset();$("goalStatus").textContent="Savings goal created ♡"}catch(err){$("goalStatus").textContent="Could not create goal: "+err.message}});
+$("goalsList").addEventListener("click",async e=>{const add=e.target.closest("[data-goal-add]"),del=e.target.closest("[data-goal-delete]");if(add){const g=goals.find(x=>x.id===add.dataset.goalAdd);if(!g)return;const amount=Number(prompt("How much would you like to add?"));if(!Number.isFinite(amount)||amount<=0)return;try{await updateDoc(doc(db,"users",currentUser.uid,"transactions",g.id),{saved:Number(g.saved||0)+amount})}catch(err){alert(err.message)}}if(del)removeRecord(del.dataset.goalDelete,"Delete this savings goal?")});
+function renderGoals(){$("goalsList").innerHTML=goals.length?goals.map(g=>{const pct=Math.min(100,(Number(g.saved||0)/Number(g.target||1))*100);return `<div class="goal"><strong>${esc(g.name)}</strong><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><div class="goal-meta"><span>${money(g.saved)} saved</span><span>Target: ${money(g.target)}</span></div><p class="empty">${pct>=100?"Goal completed ♡":money(Math.max(0,g.target-g.saved))+" left to save"}</p><div class="goal-actions"><button data-goal-add="${esc(g.id)}">Add Savings</button><button class="secondary" data-goal-delete="${esc(g.id)}">Delete</button></div></div>`}).join(""):'<p class="empty">No savings goals yet.</p>'}
 
-// Savings challenges
-$("challengeForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;const name=$("challengeName").value.trim(),target=Number($("challengeTarget").value),deadline=$("challengeDeadline").value;if(!name||!Number.isFinite(target)||target<=0||!deadline){$("challengeStatus").textContent="Complete all challenge details.";return}$("challengeButton").disabled=true;try{await addDoc(collection(db,"users",currentUser.uid,"transactions"),{recordType:"challenge",name,target,saved:0,deadline,createdAt:serverTimestamp()});$("challengeForm").reset();$("challengeDeadline").min=today();$("challengeStatus").textContent="Your savings challenge is ready ♡"}catch(err){$("challengeStatus").textContent=err.message}finally{$("challengeButton").disabled=false}});
-$("challengesList").addEventListener("click",async e=>{const add=e.target.closest("[data-challenge-add]"),del=e.target.closest("[data-challenge-delete]");if(add){const c=challenges.find(x=>x.id===add.dataset.challengeAdd);if(!c)return;const a=prompt("How much would you like to add to this challenge? (₱)");if(a===null)return;const n=Number(a);if(!Number.isFinite(n)||n<=0){alert("Enter a valid amount.");return}try{await updateDoc(doc(db,"users",currentUser.uid,"transactions",c.id),{saved:(Number(c.saved)||0)+n})}catch(err){alert(err.message)}}if(del)removeRecord(del.dataset.challengeDelete,"Delete this savings challenge?")});
-function renderChallenges(){$("challengesList").innerHTML=challenges.length?challenges.map(c=>{const t=Number(c.target)||0,s=Number(c.saved)||0,p=t?Math.min(100,s/t*100):0;return `<div class="goal"><strong>✨ ${esc(c.name)}</strong><div class="goal-meta"><span>${money(s)} saved</span><span>Target: ${money(t)}</span></div><div class="progress-track"><div class="progress-fill" style="width:${p}%"></div></div><div class="goal-meta"><span>${Math.round(p)}% complete</span><span>Due ${esc(c.deadline||"")}</span></div>${p>=100?'<p class="income"><strong>Challenge completed! ♡</strong></p>':""}<div class="goal-actions"><button data-challenge-add="${esc(c.id)}">+ Add Savings</button><button class="secondary" data-challenge-delete="${esc(c.id)}">Delete</button></div></div>`}).join(""):'<p class="empty">No savings challenges yet. Start your first one above!</p>'}
+// Challenges
+$("challengeForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;const name=$("challengeName").value.trim(),target=Number($("challengeTarget").value),deadline=$("challengeDeadline").value;if(!name||target<=0||!deadline)return;try{await addDoc(collection(db,"users",currentUser.uid,"transactions"),{recordType:"challenge",name,target,saved:0,deadline,createdAt:serverTimestamp()});$("challengeForm").reset();$("challengeDeadline").min=today();$("challengeStatus").textContent="Challenge created ♡"}catch(err){$("challengeStatus").textContent="Could not create challenge: "+err.message}});
+$("challengesList").addEventListener("click",async e=>{const add=e.target.closest("[data-challenge-add]"),del=e.target.closest("[data-challenge-delete]");if(add){const c=challenges.find(x=>x.id===add.dataset.challengeAdd);if(!c)return;const amount=Number(prompt("How much would you like to add?"));if(!Number.isFinite(amount)||amount<=0)return;try{await updateDoc(doc(db,"users",currentUser.uid,"transactions",c.id),{saved:Number(c.saved||0)+amount})}catch(err){alert(err.message)}}if(del)removeRecord(del.dataset.challengeDelete,"Delete this challenge?")});
+function renderChallenges(){$("challengesList").innerHTML=challenges.length?challenges.map(c=>{const pct=Math.min(100,(Number(c.saved||0)/Number(c.target||1))*100),late=c.deadline<today()&&pct<100;return `<div class="goal"><strong>${esc(c.name)}</strong><div class="progress-track"><div class="progress-fill ${late?"over":""}" style="width:${pct}%"></div></div><div class="goal-meta"><span>${money(c.saved)} saved</span><span>Target: ${money(c.target)}</span></div><p class="${late?"over-text":"empty"}">${late?"Deadline passed":pct>=100?"Challenge completed ♡":"Deadline: "+esc(c.deadline)}</p><div class="goal-actions"><button data-challenge-add="${esc(c.id)}">Add Savings</button><button class="secondary" data-challenge-delete="${esc(c.id)}">Delete</button></div></div>`}).join(""):'<p class="empty">No challenges yet.</p>'}
 
-// Budgets with optional carry-forward
-$("budgetForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;const category=$("budgetCategory").value,limit=Number($("budgetLimit").value),month=selectedBudgetMonth||currentMonthKey(),carryover=$("budgetCarryover").checked;if(!category||!Number.isFinite(limit)||limit<=0){$("budgetStatus").textContent="Choose a category and valid limit.";return}$("budgetButton").disabled=true;try{const old=budgets.find(b=>b.category===category&&b.month===month);if(old){await updateDoc(doc(db,"users",currentUser.uid,"transactions",old.id),{limit,carryover})}else await addDoc(collection(db,"users",currentUser.uid,"transactions"),{recordType:"budget",category,limit,month,carryover,createdAt:serverTimestamp()});$("budgetForm").reset();$("budgetStatus").textContent="Budget saved ♡"}catch(err){$("budgetStatus").textContent=err.message}finally{$("budgetButton").disabled=false}});
+// Budgets
+$("budgetCategory").innerHTML=categories.map(c=>`<option value="${c}">${c}</option>`).join("");
+$("budgetForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;const category=$("budgetCategory").value,limit=Number($("budgetLimit").value),month=currentMonthKey(),carryover=$("budgetCarryover").checked;if(!Number.isFinite(limit)||limit<=0)return;const existing=budgets.find(b=>b.month===month&&b.category===category);try{if(existing)await updateDoc(doc(db,"users",currentUser.uid,"transactions",existing.id),{limit,carryover});else await addDoc(collection(db,"users",currentUser.uid,"transactions"),{recordType:"budget",category,limit,month,carryover,createdAt:serverTimestamp()});$("budgetForm").reset();$("budgetStatus").textContent="Budget saved ♡"}catch(err){$("budgetStatus").textContent="Could not save budget: "+err.message}});
 $("budgetMonthSelect").addEventListener("change",()=>{selectedBudgetMonth=$("budgetMonthSelect").value;renderBudgets()});
-$("budgetsList").addEventListener("click",e=>{const b=e.target.closest("[data-budget-delete]");if(b)removeRecord(b.dataset.budgetDelete,"Delete this monthly budget?")});
-function budgetSpent(cat,m){return transactions.filter(t=>t.type==="expense"&&t.category===cat&&t.date?.slice(0,7)===m).reduce((s,t)=>s+(Number(t.amount)||0),0)}
-function carryIn(cat,m,depth=0){if(depth>60)return 0;const prev=previousMonthKey(m),b=budgets.find(x=>x.category===cat&&x.month===prev);if(!b||!b.carryover)return 0;return Math.max(0,(Number(b.limit)||0)+carryIn(cat,prev,depth+1)-budgetSpent(cat,prev))}
-function budgetInfo(b){const carry=carryIn(b.category,b.month),available=(Number(b.limit)||0)+carry,spent=budgetSpent(b.category,b.month);return{carry,available,spent,left:available-spent,pct:available?spent/available*100:0}}
+$("budgetsList").addEventListener("click",e=>{const b=e.target.closest("[data-budget-delete]");if(b)removeRecord(b.dataset.budgetDelete,"Delete this budget?")});
+function budgetInfo(b){const spent=monthTransactions(b.month).filter(t=>t.type==="expense"&&t.category===b.category).reduce((s,t)=>s+Number(t.amount||0),0);const prev=previousMonthKey(b.month),prevBudget=budgets.find(x=>x.month===prev&&x.category===b.category),prevSpent=monthTransactions(prev).filter(t=>t.type==="expense"&&t.category===b.category).reduce((s,t)=>s+Number(t.amount||0),0),carry=b.carryover&&prevBudget?Math.max(0,Number(prevBudget.limit||0)-prevSpent):0,available=Number(b.limit||0)+carry;return {spent,carry,available,left:available-spent,pct:available?spent/available*100:0}}
 function renderBudgets(){if(!$("budgetMonthSelect"))return;selectedBudgetMonth=fillMonthSelect("budgetMonthSelect",selectedBudgetMonth||currentMonthKey());const list=monthBudgets(selectedBudgetMonth);$("budgetsList").innerHTML=list.length?list.map(b=>{const d=budgetInfo(b),cl=d.pct>=100?"over":d.pct>=80?"warning":"";return `<div class="budget-item"><div class="transaction-info"><img class="category-photo" src="${catPhoto(b.category)}"><strong>${esc(b.category)}</strong></div><div class="goal-meta"><span>Spent: ${money(d.spent)}</span><span>Base: ${money(b.limit)}</span></div>${d.carry?`<p class="empty">Carried over: ${money(d.carry)}</p>`:""}<div class="goal-meta"><span>Available: ${money(d.available)}</span><span>${b.carryover?"Carryover on":"No carryover"}</span></div><div class="progress-track"><div class="progress-fill ${cl}" style="width:${Math.min(100,Math.max(0,d.pct))}%"></div></div><p class="${d.left<0?"over-text":"empty"}">${d.left<0?"Over budget by ":"Remaining: "}${money(Math.abs(d.left))}</p><div class="goal-actions"><button class="secondary" data-budget-delete="${esc(b.id)}">Delete Budget</button></div></div>`}).join(""):`<p class="empty">No budgets for ${esc(monthLabel(selectedBudgetMonth))}. Create one above.</p>`}
 
 // Archive
 $("archiveMonth").addEventListener("change",()=>{selectedArchiveMonth=$("archiveMonth").value;renderArchive()});
-function renderArchive(){if(!$("archiveMonth"))return;selectedArchiveMonth=fillMonthSelect("archiveMonth",selectedArchiveMonth||currentMonthKey());const m=selectedArchiveMonth,items=monthTransactions(m),inc=sumAmount(items,"income"),exp=sumAmount(items,"expense"),bs=monthBudgets(m),budgetTotal=bs.reduce((s,b)=>s+budgetInfo(b).available,0),budgetSpent=bs.reduce((s,b)=>s+budgetInfo(b).spent,0);let h=`<h3 style="margin:15px 0 5px">${esc(monthLabel(m))} Summary</h3><div class="archive-summary"><div class="archive-stat"><small>Income</small><strong class="income">${money(inc)}</strong></div><div class="archive-stat"><small>Expenses</small><strong class="expense">${money(exp)}</strong></div><div class="archive-stat"><small>Net</small><strong>${money(inc-exp)}</strong></div><div class="archive-stat"><small>Transactions</small><strong>${items.length}</strong></div></div><div class="archive-summary"><div class="archive-stat"><small>Budget available</small><strong>${money(budgetTotal)}</strong></div><div class="archive-stat"><small>Budget remaining</small><strong>${money(budgetTotal-budgetSpent)}</strong></div></div><h3 style="margin:15px 0 8px">Transactions</h3>`;h+=items.length?items.map(t=>`<div class="transaction"><div class="transaction-info"><img class="category-photo" src="${catPhoto(t.category)}"><div class="transaction-details"><strong>${esc(t.title)}</strong><small>${esc(t.category)} · ${esc(t.date)}</small><strong class="${t.type==="income"?"income":"expense"}">${t.type==="income"?"+":"-"}${money(t.amount)}</strong></div></div></div>`).join(""):'<p class="empty">No transactions for this month.</p>';$("archiveSummary").innerHTML=h}
+function renderArchive(){if(!$("archiveMonth"))return;selectedArchiveMonth=fillMonthSelect("archiveMonth",selectedArchiveMonth||currentMonthKey());const m=selectedArchiveMonth,items=monthTransactions(m),inc=sumAmount(items,"income"),exp=sumAmount(items,"expense"),bs=monthBudgets(m),budgetTotal=bs.reduce((s,b)=>s+budgetInfo(b).available,0),budgetSpent=bs.reduce((s,b)=>s+budgetInfo(b).spent,0);let h=`<h3 style="margin:15px 0 5px">${esc(monthLabel(m))} Summary</h3><div class="archive-summary"><div class="archive-stat"><small>Income</small><strong class="income">${money(inc)}</strong></div><div class="archive-stat"><small>Expenses</small><strong class="expense">${money(exp)}</strong></div><div class="archive-stat"><small>Net</small><strong>${money(inc-exp)}</strong></div><div class="archive-stat"><small>Transactions</small><strong>${items.length}</strong></div></div><div class="archive-summary"><div class="archive-stat"><small>Budget available</small><strong>${money(budgetTotal)}</strong></div><div class="archive-stat"><small>Budget remaining</small><strong>${money(budgetTotal-budgetSpent)}</strong></div></div><h3 style="margin:15px 0 8px">Transactions</h3>`;h+=items.length?items.map(t=>`<div class="transaction"><div class="transaction-info"><img class="category-photo" src="${catPhoto(t.category)}"><div class="transaction-details"><strong>${esc(t.title)}</strong><small>${esc(t.category)} · ${esc(t.date)}</small><strong class="${t.type==="income"?"income":"expense"}">${t.type==="income"?"+":"-"}${money(t.amount)}</strong></div></div></div>`).join(""):'<p class="empty">No transactions for this month.</p>';$("archiveSummary").innerHTML=h;refreshReportForMonth()}
 
 // Calendar
 $("calendarPrev").addEventListener("click",()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);renderCalendar()});
@@ -284,28 +252,7 @@ function renderAnalytics(){const m=currentMonthKey(),list=monthTransactions(m).f
 function transactionHTML(t){return `<div class="transaction"><div class="transaction-info"><img class="category-photo" src="${catPhoto(t.category)}" alt=""><div class="transaction-details"><strong>${esc(t.title||"Untitled")}</strong><small>${esc(t.category||"Other")} · ${esc(t.date||"")}</small><strong class="${t.type==="income"?"income":"expense"}">${t.type==="income"?"+":"-"}${money(t.amount)}</strong></div></div><button class="delete-btn" data-delete="${esc(t.id)}">Delete</button></div>`}
 function render(){const inc=sumAmount(transactions,"income"),exp=sumAmount(transactions,"expense");$("balance").textContent=money(inc-exp);$("income").textContent=money(inc);$("expenses").textContent=money(exp);$("monthlyTotal").textContent=money(expenseForMonth(currentMonthKey()));$("monthLabel").textContent=monthLabel(currentMonthKey());$("transactionCount").textContent=transactions.length+" total";$("history").innerHTML=transactions.length?transactions.map(transactionHTML).join(""):'<p class="empty">No transactions yet. Add your first one above!</p>';renderChart();renderAnalytics();renderBudgets();renderArchive();renderCalendar()}
 
-// Monthly reports: first generated report is free, later reports are locked until Premium payments are implemented.
-$("generateReportButton")?.addEventListener("click",()=>{});
-function reportSection(){/* Report controls are added below the archive in Calendar. */}
-</script>
-</body>
-</html>'''
-
-# Fix placeholder URLs with real photo URLs.
-html = html.replace("https://images.unsplash.com/photo- shopping-placeholder", "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=300&h=220&fit=crop")
-html = html.replace("https://images.unsplash.com/photo-149 poslov-placeholder", "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=300&h=220&fit=crop")
-
-# Add report UI in calendar page and report logic before closing script.
-needle = '<div class="card"><h2>Monthly Archive</h2><label for="archiveMonth"><strong>Choose a month</strong></label><select id="archiveMonth"></select><div id="archiveSummary"></div></div>'
-replacement = needle + '''
-<div class="card"><h2>Monthly Financial Report</h2><p class="empty">Generate a report for the selected month. Your first report is free; future reports will require Premium.</p><button class="primary" id="generateReportButton" type="button">Generate Monthly Report</button><p id="reportStatus" class="status"></p><div id="reportOutput"></div></div>'''
-html = html.replace(needle, replacement)
-
-old = '''// Monthly reports: first generated report is free, later reports are locked until Premium payments are implemented.
-$("generateReportButton")?.addEventListener("click",()=>{});
-function reportSection(){/* Report controls are added below the archive in Calendar. */}
-'''
-new = r'''// Monthly reports: first generated report is free. Further reports are Premium-locked until payments are implemented.
+// Monthly reports: first generated report is free. Further reports are Premium-locked until payments are implemented.
 $("generateReportButton").addEventListener("click",async()=>{
  if(!currentUser)return;
  const month=$("archiveMonth").value||currentMonthKey();
@@ -325,14 +272,6 @@ function showReport(r){
  $("reportOutput").innerHTML=`<div class="archive-summary"><div class="archive-stat"><small>${esc(monthLabel(r.month))} income</small><strong class="income">${money(r.income)}</strong></div><div class="archive-stat"><small>Expenses</small><strong class="expense">${money(r.expenses)}</strong></div><div class="archive-stat"><small>Net</small><strong>${money(r.net)}</strong></div><div class="archive-stat"><small>Transactions</small><strong>${Number(r.transactionCount)||0}</strong></div></div><h3>Spending by category</h3>${cats.length?cats.map(([c,v])=>`<div class="archive-category"><div class="goal-meta"><strong>${esc(c)}</strong><strong>${money(v)}</strong></div></div>`).join(""):'<p class="empty">No expenses in this report.</p>'}`;
 }
 function refreshReportForMonth(){const r=reports.find(x=>x.month===$("archiveMonth").value);if(r)showReport(r);else $("reportOutput").innerHTML="";}
-'''
-html = html.replace(old, new)
-
-# Add report rendering into archive change handler and snapshot render.
-html = html.replace('function renderArchive(){if(!$("archiveMonth"))return;', 'function renderArchive(){if(!$("archiveMonth"))return;')
-html = html.replace('$("archiveSummary").innerHTML=h}', '$("archiveSummary").innerHTML=h;refreshReportForMonth()}')
-# report helper declaration is hoisted, so this is safe.
-
-path = Path("/mnt/data/engene_wallet_updated.html")
-path.write_text(html, encoding="utf-8")
-print(f"Created {path} ({len(html):,} characters)")
+</script>
+</body>
+</html>
