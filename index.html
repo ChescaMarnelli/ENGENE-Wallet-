@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -41,7 +40,7 @@ input[type=file]{font-size:12px}
 .transaction{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid #f5e5ec}
 .transaction:last-child{border-bottom:0}.transaction-info{display:flex;align-items:center;gap:11px;min-width:0}
 .transaction-details{min-width:0;overflow-wrap:anywhere}.transaction-details small{display:block;color:var(--muted);font-size:12px;margin:5px 0}
-.category-photo{width:48px;height:48px;flex-shrink:0;border-radius:13px;object-fit:cover;background:#fce7f0}
+.category-photo{width:48px;height:48px;flex-shrink:0;border-radius:13px;object-fit:contain;background:#fce7f0}
 .delete-btn{padding:8px 10px;background:var(--soft);color:#a94c72;font-size:11px;flex-shrink:0}
 .tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{flex:1;background:var(--soft);color:#80596b}.tabs button.active{background:var(--pink);color:white}
 .category-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}
@@ -90,6 +89,8 @@ input[type=file]{font-size:12px}
 footer{text-align:center;color:#a18a95;font-size:11px;padding:20px}
 @media(max-width:600px){main{padding:17px 13px 100px}.nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#fffafd;padding:8px 5px max(8px,env(safe-area-inset-bottom));margin:0;box-shadow:0 -3px 15px #efd8e1;gap:3px}
 .nav button{font-size:9px;padding:8px 2px;box-shadow:none;border-radius:9px}.nav-emoji{font-size:20px}.card{padding:17px}.calendar-day{min-height:55px}}
+.nav-photo{width:35px;height:35px;object-fit:contain;border-radius:8px;display:block;margin:0 auto}
+.quick-photo{width:48px;height:48px;object-fit:contain;border-radius:10px;display:block;margin-bottom:9px}
 </style>
 </head>
 <body>
@@ -103,45 +104,19 @@ footer{text-align:center;color:#a18a95;font-size:11px;padding:20px}
 
 <section id="walletSection" class="hidden">
 <nav class="nav" id="mainNav">
-
-  <button class="active" data-page="home">
-    <img class="nav-photo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwGnJMQLAjRf71AoPFi8OB4QcB0ImGxa6akAbxfPSxig&s=10" alt="">
-    Home
-  </button>
-
-  <button data-page="calendar">
-    <img class="nav-photo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRT98AzGX8fmX6vCSACLcy8ax7PpHqJR_fQc4BYTnFe4w&s=10" alt="">
-    Calendar
-  </button>
-
-  <button data-page="budget">
-    <img class="nav-photo" src="https://i.redd.it/1sid72bzsvfc1.jpeg" alt="">
-    Budget
-  </button>
-
-  <button data-page="savings">
-    <img class="nav-photo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTs4es1PGZjSZtBGVBgtCpwFxj5jXxpLuUwAbixue0lhQ&s=10" alt="">
-    Savings
-  </button>
-
-  <button data-page="premium">
-    <img class="nav-photo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLzRiI5DHMWTS4iW6UyW02pxU4KhAMYNnW4-rFVh_22w&s=10" alt="">
-    Premium
-  </button>
-
-  <button data-page="settings">
-    <img class="nav-photo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTboin9kCEUIFf7XG9q64MAUtmEXbflLazSAQs7LvhBPZZ-2R7apHEXE3Q&s=10" alt="">
-    Settings
-  </button>
-
+<button class="active" data-page="home"><img class="nav-photo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwGnJMQLAjRf71AoPFi8OB4QcB0ImGxa6akAbxfPSxig&amp;s=10" alt="">Home</button>
+<button data-page="calendar"><img class="nav-photo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRT98AzGX8fmX6vCSACLcy8ax7PpHqJR_fQc4BYTnFe4w&amp;s=10" alt="">Calendar</button>
+<button data-page="budget"><img class="nav-photo" src="https://i.redd.it/1sid72bzsvfc1.jpeg" alt="">Budget</button>
+<button data-page="savings"><img class="nav-photo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTs4es1PGZjSZtBGVBgtCpwFxj5jXxpLuUwAbixue0lhQ&amp;s=10" alt="">Savings</button>
+<button data-page="premium"><img class="nav-photo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLzRiI5DHMWTS4iW6UyW02pxU4KhAMYNnW4-rFVh_22w&amp;s=10" alt="">Premium</button>
+<button data-page="settings"><img class="nav-photo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTboin9kCEUIFf7XG9q64MAUtmEXbflLazSAQs7LvhBPZZ-2R7apHEXE3Q&amp;s=10" alt="">Settings</button>
 </nav>
-  
 
 <section class="page" id="page-home">
 <h2 class="page-title">Welcome home ♡</h2><p class="page-subtitle">Here's a little look at your money.</p>
 <div class="card balance-card"><p>Available Balance</p><h2 id="balance">₱0.00</h2><p>Your recorded income minus expenses</p></div>
 <div class="stats"><div class="stat"><p>Total Income</p><h3 id="income" class="income">₱0.00</h3></div><div class="stat"><p>Total Expenses</p><h3 id="expenses" class="expense">₱0.00</h3></div></div>
-<div class="card"><div class="section-heading"><h2>Quick Actions</h2></div><div class="quick-grid"><button class="quick-card" data-go="budget"><span>💗</span><strong>My Budget</strong><small>Plan your spending</small></button><button class="quick-card" data-go="savings"><span>🐷</span><strong>My Savings</strong><small>Save for your goals</small></button><button class="quick-card" data-go="calendar"><span>🗓️</span><strong>Calendar</strong><small>View daily activity</small></button><button class="quick-card" data-go="premium"><span>👑</span><strong>Premium</strong><small>Explore upcoming features</small></button></div></div>
+<div class="card"><div class="section-heading"><h2>Quick Actions</h2></div><div class="quick-grid"><button class="quick-card" data-go="budget"><img class="quick-photo" src="https://i.redd.it/1sid72bzsvfc1.jpeg" alt=""><strong>My Budget</strong><small>Plan your spending</small></button><button class="quick-card" data-go="savings"><img class="quick-photo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTs4es1PGZjSZtBGVBgtCpwFxj5jXxpLuUwAbixue0lhQ&amp;s=10" alt=""><strong>My Savings</strong><small>Save for your goals</small></button><button class="quick-card" data-go="calendar"><img class="quick-photo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRT98AzGX8fmX6vCSACLcy8ax7PpHqJR_fQc4BYTnFe4w&amp;s=10" alt=""><strong>Calendar</strong><small>View daily activity</small></button><button class="quick-card" data-go="premium"><img class="quick-photo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLzRiI5DHMWTS4iW6UyW02pxU4KhAMYNnW4-rFVh_22w&amp;s=10" alt=""><strong>Premium</strong><small>Explore upcoming features</small></button></div></div>
 <div class="card">
   <h2>Add a Transaction ♡</h2>
 
@@ -248,23 +223,15 @@ function pinkIcon(content) {
 
 
 const categoryPhotos = {
-  Food: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSPvhh5NL2Y0BTOQ9a6l3oY1Fy5yUqAbO9752tHe2JFHg&s=10",
-
-  Transportation: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQuh0acHreJx_J3Tn7AhHQjOsWI7025VVkE0hA3rAIOuQ&s=10",
-
-  School: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSx9p_7Uaz4ukxjjVq_bAuldN3uaQhvIz5500Os4xJo6Q&s=10",
-
-  Health: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTtbcxN-tI4FvZi9UF5koO6WlhiqRM4Hbzkcc1EWkUcEQ&s=10",
-
-  Shopping: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT46tWQU0x2zvBTFKnpsX5MXHgUOheA8TGRa1mW4Czycw&s=10",
-
-  Allowance: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRwsYTfeYS4SQeV5KYoHODNXyQpkUrD4_RaEjC-Mq5V3Q&s=10",
-
-  Business: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRnMzcVWgDUw-VFbvhz6Su1ve0wuYsOKqawv7tgOJt8cA&s=10",
-
-  Savings: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKYCa5RTl9wMbOdhNiI-3OQ448T3uV-0M5KcEue7u6L0e3Rf4IoJZQAjc&s=10",
-
-  Other: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS62oOakmrW0IMCTWaEXj8HidftcKVeGbXZ-2nQ8Yk-gA&s=10"
+  Food: pinkIcon(`<path d="M28 22V40Q28 49 36 49V78 M36 22V40 M44 22V40Q44 49 36 49" fill="none"/><ellipse cx="65" cy="36" rx="12" ry="17"/><path d="M65 53V78"/>`),
+  Transportation: pinkIcon(`<rect x="17" y="25" width="66" height="48" rx="13"/><rect x="25" y="32" width="50" height="21" rx="4" fill="white"/><circle cx="30" cy="74" r="7"/><circle cx="70" cy="74" r="7"/>`),
+  School: pinkIcon(`<path d="M18 25Q35 18 50 30Q65 18 82 25V75Q65 68 50 80Q35 68 18 75Z"/><path d="M50 30V80"/>`),
+  Health: pinkIcon(`<rect x="20" y="28" width="60" height="52" rx="10"/><path d="M39 28V19H61V28" fill="none"/><path d="M50 40V68M36 54H64" stroke-width="8"/>`),
+  Shopping: pinkIcon(`<path d="M23 35H77L83 80H17Z"/><path d="M36 35V27Q50 8 64 27V35" fill="none"/>`),
+  Allowance: pinkIcon(`<rect x="15" y="28" width="70" height="45" rx="8"/><circle cx="50" cy="50" r="13" fill="white"/><path d="M24 40H31M69 61H76"/>`),
+  Business: pinkIcon(`<rect x="17" y="32" width="66" height="46" rx="8"/><path d="M37 32V20H63V32M17 49H83" fill="none"/><rect x="43" y="44" width="14" height="12" rx="2"/>`),
+  Savings: pinkIcon(`<ellipse cx="48" cy="55" rx="30" ry="22"/><path d="M62 35L72 24V42M25 71V80M61 74V80M18 49Q7 40 13 34" fill="none"/><rect x="72" y="48" width="13" height="15" rx="5"/><circle cx="65" cy="48" r="2"/><path d="M38 35H52"/>`),
+  Other: pinkIcon(`<circle cx="50" cy="50" r="30"/><circle cx="35" cy="50" r="3"/><circle cx="50" cy="50" r="3"/><circle cx="65" cy="50" r="3"/>`)
 };
 
 const photoAlternatives={
@@ -401,7 +368,7 @@ function expenseForMonth(m){return monthTransactions(m).filter(t=>t.type==="expe
 function renderChart(){const now=new Date(),arr=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");arr.push({label:d.toLocaleDateString("en-US",{month:"short"}),total:expenseForMonth(k)})}const max=Math.max(...arr.map(x=>x.total),1);$("monthlyChart").innerHTML=arr.map(x=>`<div class="chart-column"><span class="chart-value">${money(x.total)}</span><div class="chart-bar" style="height:${x.total?Math.max(5,x.total/max*115):3}px"></div><span class="chart-month">${x.label}</span></div>`).join("")}
 function renderAnalytics(){const m=currentMonthKey(),list=monthTransactions(m).filter(t=>t.type==="expense"),totals={};list.forEach(t=>totals[t.category||"Other"]=(totals[t.category||"Other"]||0)+Number(t.amount||0));const sorted=Object.entries(totals).sort((a,b)=>b[1]-a[1]),max=sorted[0]?.[1]||1;$("categoryAnalytics").innerHTML=sorted.length?sorted.map(([c,v])=>`<div class="archive-category"><div class="goal-meta"><strong>${esc(c)}</strong><strong>${money(v)}</strong></div><div class="progress-track"><div class="progress-fill" style="width:${v/max*100}%"></div></div></div>`).join(""):'<p class="empty">Add expenses this month to see your category breakdown.</p>'}
 function transactionHTML(t){return `<div class="transaction"><div class="transaction-info"><img class="category-photo" src="${catPhoto(t.category)}" alt=""><div class="transaction-details"><strong>${esc(t.title||"Untitled")}</strong><small>${esc(t.category||"Other")} · ${esc(t.date||"")}</small><strong class="${t.type==="income"?"income":"expense"}">${t.type==="income"?"+":"-"}${money(t.amount)}</strong></div></div><button class="delete-btn" data-delete="${esc(t.id)}">Delete</button></div>`}
-function render(){const inc=sumAmount(transactions,"income"),exp=sumAmount(transactions,"expense");$("balance").textContent=money(inc-exp);$("income").textContent=money(inc);$("expenses").textContent=money(exp);$("monthlyTotal").textContent=money(expenseForMonth(currentMonthKey()));$("monthLabel").textContent=monthLabel(currentMonthKey());$("transactionCount").textContent=transactions.length+" total";$("history").innerHTML=transactions.length?transactions.map(transactionHTML).join(""):'<p class="empty">No transactions yet. Add your first one above!</p>';renderChart();renderAnalytics();renderBudgets();renderArchive();renderCalendar()}
+function render(){const inc=sumAmount(transactions,"income"),exp=sumAmount(transactions,"expense");$("balance").textContent=money(inc-exp);$("income").textContent=money(inc);$("expenses").textContent=money(exp);$("monthlyTotal").textContent=money(expenseForMonth(currentMonthKey()));$("monthLabel").textContent=monthLabel(currentMonthKey());$("transactionCount").textContent=transactions.length+" total";$("history").innerHTML=transactions.length?transactions.map(transactionHTML).join(""):'<p class="empty">No transactions yet. Add your first one above!</p>';renderChart();renderSpendingAnalytics();renderBudgets();renderArchive();renderCalendar()}
 
 // Monthly reports: first generated report is free. Further reports are Premium-locked until payments are implemented.
 $("generateReportButton").addEventListener("click",async()=>{
