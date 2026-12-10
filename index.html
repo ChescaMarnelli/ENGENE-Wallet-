@@ -333,6 +333,14 @@ function categoryPicker() {
     </button>
   `).join("");
 }
+  $("categoryPicker").addEventListener("click", (e) => {
+  const button = e.target.closest(".category-choice");
+
+  if (!button) return;
+
+  selectedCategory = button.dataset.category;
+  categoryPicker();
+});
 function showPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x.id!=="page-"+p));document.querySelectorAll("#mainNav button").forEach(x=>x.classList.toggle("active",x.dataset.page===p));if(p==="calendar")renderCalendar();window.scrollTo({top:0,behavior:"smooth"})}
 $("mainNav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)showPage(b.dataset.go)});
