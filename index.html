@@ -391,7 +391,10 @@ $("transactionForm").addEventListener("submit", async e => {
 });
 async function removeRecord(id,message){if(!currentUser||!confirm(message))return;try{await deleteDoc(doc(db,"users",currentUser.uid,"transactions",id))}catch(err){alert("Could not delete: "+err.message)}}
 $("history").addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(b)removeRecord(b.dataset.delete,"Delete this transaction?")});
-function loadTransactions(){if(!currentUser)return;const q=query(collection(db,"users",currentUser.uid,"transactions"));unsubscribeTransactions=onSnapshot(q,snap=>{transactions=[];goals=[];budgets=[];challenges=[];reports=[];categoryPrefs={};snap.forEach(d=>{const x={id:d.id,...d.data()};if(x.recordType==="goal")goals.push(x);else if(x.recordType==="budget")budgets.push(x);else if(x.recordType==="challenge")challenges.push(x);else if(x.recordType==="report")reports.push(x);else if(x.recordType==="categoryPhoto")categoryPrefs[x.category]=x.url;else transactions.push(x)});transactions.sort((a,b)=>(b.date||"").localeCompare(a.date||""));render();renderGoals();renderChallenges()},err=>{$("transactionStatus").textContent="Could not load wallet data: "+err.message})}
+function loadTransactions(){if(!currentUser)return;const q=query(collection(db,"users",currentUser.uid,"transactions"));unsubscribeTransactions=onSnapshot(q,snap=>{transactions=[];goals=[];budgets=[];challenges=[];reports=[];categoryPrefs={};snap.forEach(d=>{const x={id:d.id,...d.data()};if(x.recordType==="goal")goals.push(x);else if(x.recordType==="budget")budgets.push(x);else if(x.recordType==="challenge")challenges.push(x);else if(x.recordType==="report")reports.push(x);else if(x.recordType==="categoryPhoto")categoryPrefs[x.category]=x.url;else transactions.push(x)});transactions.sort((a,b)=>(b.date||"").localeCompare(a.date||""));render();
+renderGoals();
+renderChallenges();
+renderSpendingAnalytics();},err=>{$("transactionStatus").textContent="Could not load wallet data: "+err.message})}
 
 // Savings goals
 $("goalForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;const name=$("goalName").value.trim(),target=Number($("goalTarget").value);if(!name||target<=0)return;try{await addDoc(collection(db,"users",currentUser.uid,"transactions"),{recordType:"goal",name,target,saved:0,createdAt:serverTimestamp()});$("goalForm").reset();$("goalStatus").textContent="Savings goal created ♡"}catch(err){$("goalStatus").textContent="Could not create goal: "+err.message}});
@@ -449,6 +452,87 @@ function showReport(r){
  $("reportOutput").innerHTML=`<div class="archive-summary"><div class="archive-stat"><small>${esc(monthLabel(r.month))} income</small><strong class="income">${money(r.income)}</strong></div><div class="archive-stat"><small>Expenses</small><strong class="expense">${money(r.expenses)}</strong></div><div class="archive-stat"><small>Net</small><strong>${money(r.net)}</strong></div><div class="archive-stat"><small>Transactions</small><strong>${Number(r.transactionCount)||0}</strong></div></div><h3>Spending by category</h3>${cats.length?cats.map(([c,v])=>`<div class="archive-category"><div class="goal-meta"><strong>${esc(c)}</strong><strong>${money(v)}</strong></div></div>`).join(""):'<p class="empty">No expenses in this report.</p>'}`;
 }
 function refreshReportForMonth(){const r=reports.find(x=>x.month===$("archiveMonth").value);if(r)showReport(r);else $("reportOutput").innerHTML="";}
+  function renderSpendingAnalytics() {
+  const expenses = transactions.filter(t => t.type === "expense");
+  const totals = {};
+
+  expenses.forEach(t => {
+    const category = t.category || "Other";
+    totals[category] = (totals[category] || 0) + Number(t.amount);
+  });
+
+  const total = Object.values(totals).reduce((a, b) => a + b, 0);
+
+  if (!total) {
+    $("categoryAnalytics").innerHTML =
+      '<p class="empty">No expenses recorded yet.</p>';
+    return;
+  }
+
+  const colors = [
+    "#d979a3", "#efa5c4", "#f5c6da",
+    "#bba4d9", "#e8b8c8", "#f2d5e3",
+    "#c98bb9", "#e4c4ef"
+  ];
+
+  let start = 0;
+  const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+
+  const segments = entries.map(([category, amount], i) => {
+    const end = start + (amount / total) * 100;
+    const color = colors[i % colors.length];
+    const segment = `${color} ${start}% ${end}%`;
+    start = end;
+    return segment;
+  });
+
+  $("categoryAnalytics").innerHTML = `
+    <div style="
+      width:180px;
+      height:180px;
+      margin:20px auto;
+      border-radius:50%;
+      background:conic-gradient(${segments.join(",")});
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    ">
+      <div style="
+        width:125px;
+        height:125px;
+        border-radius:50%;
+        background:white;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+      ">
+        <small>Total Expenses</small>
+        <strong>${money(total)}</strong>
+      </div>
+    </div>
+
+    ${entries.map(([category, amount], i) => `
+      <div style="
+        display:flex;
+        align-items:center;
+        gap:8px;
+        padding:10px 0;
+        border-bottom:1px solid #f5e5ec;
+      ">
+        <span style="
+          width:12px;
+          height:12px;
+          border-radius:50%;
+          background:${colors[i % colors.length]};
+        "></span>
+        <span style="flex:1">${esc(category)}</span>
+        <strong>${money(amount)}</strong>
+        <small>${((amount / total) * 100).toFixed(1)}%</small>
+      </div>
+    `).join("")}
+  `;
+}
 </script>
 </body>
 </html>
