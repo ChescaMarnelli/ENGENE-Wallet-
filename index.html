@@ -2222,6 +2222,323 @@ onAuthStateChanged(auth, () => {
 });
 
 /* END OF DARK BLOOD TEST */
+  /* ENGENE WALLET — PHOTO THEME PREVIEW */
+
+const photoThemeList = [
+  {
+    name: "Dark Blood",
+    file: "dark-blood-portrait.png",
+    accent: "#789FA8",
+    icon: "#C4D9DE",
+    card: "rgba(15,42,50,0.72)",
+    text: "#FFFFFF",
+    muted: "#D0DFE2",
+    dark: true
+  },
+  {
+    name: "Orange Blood",
+    file: "orange-blood-portrait.png",
+    accent: "#CF702F",
+    icon: "#CF702F",
+    card: "rgba(255,244,225,0.78)",
+    text: "#503B28",
+    muted: "#79634F",
+    dark: false
+  },
+  {
+    name: "Soft Romance",
+    file: "romance-untold-portrait.png",
+    accent: "#789CA9",
+    icon: "#789CA9",
+    card: "rgba(244,235,226,0.78)",
+    text: "#24364D",
+    muted: "#657686",
+    dark: false
+  },
+  {
+    name: "Love Letter",
+    file: "romance-untold-love-letter.png",
+    accent: "#B91E3C",
+    icon: "#B91E3C",
+    card: "rgba(255,250,245,0.78)",
+    text: "#26384B",
+    muted: "#687786",
+    dark: false
+  }
+];
+
+const photoThemeStyle = document.createElement("style");
+
+photoThemeStyle.textContent = `
+.photo-theme-list {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 10px 0;
+}
+
+.photo-theme-option {
+  flex: 0 0 112px;
+  background: transparent;
+  color: inherit;
+  padding: 5px;
+  border: 1px solid #b9b9b9;
+  border-radius: 14px;
+}
+
+.photo-theme-option img {
+  width: 100%;
+  height: 155px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.photo-theme-option strong {
+  display: block;
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.photo-theme-option.selected {
+  border: 2px solid var(--pink);
+}
+
+body.photo-theme-active {
+  background-color: var(--photo-accent) !important;
+  background-image: var(--photo-background) !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+
+  --pink: var(--photo-accent);
+  --dark: var(--photo-text);
+  --muted: var(--photo-muted);
+  --white: var(--photo-card);
+  --soft: var(--photo-card);
+  --light: var(--photo-card);
+
+  color: var(--photo-text);
+}
+
+body.photo-theme-active .card,
+body.photo-theme-active .stat,
+body.photo-theme-active .balance-card,
+body.photo-theme-active header,
+body.photo-theme-active #mainNav {
+  background: var(--photo-card) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: var(--photo-text) !important;
+  border: 1px solid rgba(255,255,255,.25);
+  box-shadow: none;
+}
+
+body.photo-theme-active .quick-card,
+body.photo-theme-active .category-choice,
+body.photo-theme-active .archive-stat,
+body.photo-theme-active .premium-feature {
+  background: var(--photo-card) !important;
+  color: var(--photo-text) !important;
+}
+
+body.photo-theme-active .primary,
+body.photo-theme-active .secondary {
+  background: var(--photo-accent) !important;
+  color: white !important;
+}
+
+body.photo-theme-active input,
+body.photo-theme-active select,
+body.photo-theme-active textarea {
+  background: var(--photo-card) !important;
+  color: var(--photo-text) !important;
+  border-color: var(--photo-accent) !important;
+}
+
+body.photo-theme-active .page-title,
+body.photo-theme-active .page-subtitle {
+  background: var(--photo-card);
+  color: var(--photo-text);
+  border-radius: 8px;
+  padding: 5px 8px;
+}
+
+body.photo-theme-active #mainNav button {
+  color: var(--photo-text);
+}
+
+body.photo-theme-active #mainNav button.active,
+body.photo-theme-active .category-choice.selected {
+  background: var(--photo-accent) !important;
+  color: white !important;
+}
+
+body.photo-theme-active .progress-fill,
+body.photo-theme-active .progress-bar > div {
+  background: var(--photo-accent) !important;
+}
+
+body.photo-theme-active .income {
+  color: var(--photo-income) !important;
+}
+
+body.photo-theme-active .expense {
+  color: var(--photo-expense) !important;
+}
+
+body.photo-theme-active small,
+body.photo-theme-active .empty {
+  color: var(--photo-muted);
+}
+
+body.photo-theme-active .category-photo,
+body.photo-theme-active .category-choice img {
+  filter: var(--photo-icon-filter);
+}
+`;
+
+document.head.appendChild(photoThemeStyle);
+
+/* CREATE THE THEME SELECTOR */
+
+const photoThemeCard = document.createElement("div");
+
+photoThemeCard.className = "card";
+
+photoThemeCard.innerHTML = `
+  <h2>VIP Photo Themes ♡</h2>
+  <p class="empty">Choose your favorite ENHYPEN era.</p>
+
+  <div class="photo-theme-list">
+    ${photoThemeList.map((theme, index) => `
+      <button type="button"
+        class="photo-theme-option"
+        data-photo-theme="${index}">
+        <img src="./${theme.file}"
+          alt="${theme.name}"
+          loading="lazy">
+        <strong>${theme.name}</strong>
+      </button>
+    `).join("")}
+  </div>
+
+  <button type="button"
+    class="secondary primary"
+    id="resetPhotoTheme">
+    Return to Original Theme
+  </button>
+
+  <p class="empty">VIP appearance preview — Test Mode</p>
+`;
+
+document.getElementById("page-settings")
+  .appendChild(photoThemeCard);
+
+/* REMOVE THE OLD DARK BLOOD TEST CARD */
+
+if (typeof darkBloodTestCard !== "undefined") {
+  darkBloodTestCard.remove();
+}
+
+/* APPLY THE SELECTED THEME */
+
+function applyPhotoTheme(index) {
+
+  const theme = photoThemeList[index];
+
+  if (!theme) return;
+
+  const body = document.body;
+
+  body.classList.remove("dark-blood-test");
+  body.classList.add("photo-theme-active");
+
+  body.style.setProperty(
+    "--photo-background",
+    `url("./${theme.file}")`
+  );
+
+  body.style.setProperty("--photo-accent", theme.accent);
+  body.style.setProperty("--photo-card", theme.card);
+  body.style.setProperty("--photo-text", theme.text);
+  body.style.setProperty("--photo-muted", theme.muted);
+
+  body.style.setProperty(
+    "--photo-income",
+    theme.dark ? "#A6E5C7" : "#28734D"
+  );
+
+  body.style.setProperty(
+    "--photo-expense",
+    theme.dark ? "#FFB5CE" : "#B23B4C"
+  );
+
+  const iconFilters = [
+    "grayscale(1) brightness(1.35)",
+    "hue-rotate(45deg) saturate(1.4)",
+    "hue-rotate(210deg) saturate(.65)",
+    "saturate(2) brightness(.8)"
+  ];
+
+  body.style.setProperty(
+    "--photo-icon-filter",
+    iconFilters[index]
+  );
+
+  photoThemeCard
+    .querySelectorAll("[data-photo-theme]")
+    .forEach(button => {
+      button.classList.toggle(
+        "selected",
+        Number(button.dataset.photoTheme) === index
+      );
+    });
+
+  showPage("home");
+}
+
+/* THEME BUTTONS */
+
+photoThemeCard.addEventListener("click", event => {
+
+  const button = event.target.closest(
+    "[data-photo-theme]"
+  );
+
+  if (!button) return;
+
+  applyPhotoTheme(
+    Number(button.dataset.photoTheme)
+  );
+});
+
+/* RETURN TO ORIGINAL THEME */
+
+function resetPhotoTheme() {
+
+  document.body.classList.remove(
+    "photo-theme-active",
+    "dark-blood-test"
+  );
+
+  photoThemeCard
+    .querySelectorAll(".photo-theme-option")
+    .forEach(button => {
+      button.classList.remove("selected");
+    });
+}
+
+document.getElementById("resetPhotoTheme")
+  .addEventListener("click", resetPhotoTheme);
+
+/* RESET WHEN CHANGING ACCOUNTS */
+
+onAuthStateChanged(auth, () => {
+  resetPhotoTheme();
+});
+
+/* END OF PHOTO THEME PREVIEW */
 </script>
 </body>
 </html>
