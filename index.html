@@ -1914,6 +1914,157 @@ let paymentBusy=false;
 $('subscriptionList').addEventListener('click',async e=>{const b=e.target.closest('[data-pay-sub]');if(!b||!currentUser||!walletPremium()||paymentBusy)return;const items=readWalletLocal('subscriptions'),i=Number(b.dataset.paySub),s=items[i];if(!s||!s.date||!Number.isFinite(Number(s.cost))||Number(s.cost)<=0)return;if(!confirm('Record '+money(s.cost)+' as an expense for '+s.name+'?'))return;paymentBusy=true;b.disabled=true;const uid=currentUser.uid;try{if(!s.id){s.id=crypto.randomUUID();saveWalletLocal('subscriptions',items);}const ref=doc(db,'users',uid,'transactions','subscription-'+s.id+'-'+s.date);await runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists())tx.set(ref,{recordType:'transaction',title:s.name,amount:Number(s.cost),date:today(),type:'expense',category:'Other',createdAt:serverTimestamp()});});if(currentUser?.uid!==uid)return;const d=new Date(s.date+'T12:00:00'),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));s.date=shiftDay(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,0);saveWalletLocal('subscriptions',items);renderSubscriptions();renderFinancialEvents();}catch(err){alert('Could not complete payment record: '+err.message);}finally{paymentBusy=false;b.disabled=false;}});
 const beforePersonalRender=render;render=function(){beforePersonalRender();refreshPersonal();};onAuthStateChanged(auth,user=>{$('preferredName').value=user?(readWalletLocal('personal').name||''):'';refreshPersonal();refreshPremium();if(user)renderSubscriptions();});refreshPersonal();refreshPremium();
 
+/* ENGENE WALLET — MEMBERSHIP UPDATE */
+
+const membershipPlans = {
+  free: { name: "ENGENE Free", price: 0 },
+  premium: { name: "ENGENE Premium", price: 59 },
+  vip: { name: "ENGENE VIP", price: 109 }
+};
+
+function walletMembership() {
+  if (!currentUser || Date.now() >= walletTrialEnd()) {
+    return "free";
+  }
+
+  const trial = readWalletLocal("trialPreview");
+
+  return trial.plan === "vip" ? "vip" : "premium";
+}
+
+function walletVIP() {
+  return walletMembership() === "vip";
+}
+
+walletPremium = function () {
+  return walletMembership() !== "free";
+};
+
+const membershipCard = document.createElement("div");
+
+membershipCard.className = "card";
+
+membershipCard.innerHTML = `
+  <h2>Choose Your Membership ♡</h2>
+  <div id="membershipStatus" class="status"></div>
+
+  <div class="premium-feature" style="margin-bottom:12px">
+    <h3>ENGENE Free</h3>
+    <h2>₱0</h2>
+    <p>Daily and weekly budgets</p>
+    <p>Spending analytics</p>
+    <p>Solid color themes</p>
+  </div>
+
+  <div class="premium-feature" style="margin-bottom:12px">
+    <h3>ENGENE Premium ♡</h3>
+    <h2>₱59 / month</h2>
+    <p>Everything in Free</p>
+    <p>Monthly budgeting</p>
+    <p>Savings goals</p>
+    <p>Subscription tracker</p>
+    <p>Financial calendar</p>
+    <p>Monthly reports</p>
+    <p>Receipt gallery</p>
+    <p>Gradient themes — planned</p>
+    <button class="primary" id="premiumTrialNew">
+      Try Premium
+    </button>
+  </div>
+
+  <div class="premium-feature" style="margin-bottom:12px">
+    <h3>♛ ENGENE VIP</h3>
+    <h2>₱109 / month</h2>
+    <p>Everything in Premium</p>
+    <p>Upcoming VIP features:</p>
+    <p>ENHYPEN themes</p>
+    <p>Collection binder</p>
+    <p>Concert savings planner</p>
+    <p>Comeback planner</p>
+    <p>Merchandise order tracker</p>
+    <p>Multiple wallets</p>
+    <p>Annual reports</p>
+    <p>Yearly savings recap</p>
+    <button class="primary" id="vipTrialNew">
+      Try VIP — Test Mode
+    </button>
+  </div>
+
+  <p class="empty">
+    One-month test trial.
+    No real payments will be collected.
+  </p>
+`;
+
+offer.style.display = "none";
+
+premiumPage.querySelector(".premium-grid").classList.add("hidden");
+
+premiumPage.appendChild(membershipCard);
+
+function startMembershipTrial(plan) {
+  if (!currentUser) return;
+
+  const previous = readWalletLocal("trialPreview");
+
+  if (previous.start) {
+    alert("You already started a test trial.");
+    return;
+  }
+
+  if (!confirm(
+    "Start your one-month " +
+    membershipPlans[plan].name +
+    " test trial? No money will be charged."
+  )) return;
+
+  saveWalletLocal("trialPreview", {
+    start: Date.now(),
+    plan: plan,
+    cancelled: false
+  });
+
+  refreshPremium();
+}
+
+$("premiumTrialNew").onclick = () => {
+  startMembershipTrial("premium");
+};
+
+$("vipTrialNew").onclick = () => {
+  startMembershipTrial("vip");
+};
+
+const previousMembershipRefresh = refreshPremium;
+
+refreshPremium = function () {
+  previousMembershipRefresh();
+
+  const plan = walletMembership();
+  const trial = readWalletLocal("trialPreview");
+
+  $("trialStatus").textContent =
+    membershipPlans[plan].name.toUpperCase();
+
+  $("membershipStatus").textContent =
+    "Current membership: " +
+    membershipPlans[plan].name;
+
+  $("premiumTrialNew").disabled =
+    !currentUser || !!trial.start;
+
+  $("vipTrialNew").disabled =
+    !currentUser || !!trial.start;
+};
+
+onAuthStateChanged(auth, () => {
+  refreshPremium();
+});
+
+refreshPremium();
+
+/* END OF MEMBERSHIP UPDATE */
+
 </script>
 </body>
 </html>
