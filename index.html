@@ -1,6 +1,7 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1816,7 +1817,7 @@ membershipCard.innerHTML = `
 
   <div class="premium-feature" style="margin-bottom:12px">
     <h3>ENGENE Premium ♡</h3>
-    <h2>₱59 / month</h2>
+    <h2>₱59 / month</h2><p>₱649 / year · Save ₱59</p>
     <p>Everything in Free</p>
     <p>Monthly budgeting</p>
     <p>Savings goals</p>
@@ -1831,7 +1832,7 @@ membershipCard.innerHTML = `
 
   <div class="premium-feature" style="margin-bottom:12px">
     <h3>♛ ENGENE VIP</h3>
-    <h2>₱109 / month</h2>
+    <h2>₱109 / month</h2><p>₱1,199 / year · Save ₱109</p>
     <p>Everything in Premium</p>
     <p>VIP features:</p>
     <p>ENHYPEN themes</p>
@@ -2471,6 +2472,32 @@ welcomeNameCard.innerHTML=`<h2>Welcome to ENGENE Wallet ♡</h2><p>Your money, y
 $('walletSection').before(welcomeNameCard);
 onAuthStateChanged(auth,user=>{const needs=!!user&&!user.displayName?.trim();welcomeNameCard.classList.toggle('hidden',!needs);$('walletSection').classList.toggle('hidden',!user||needs);$('welcomeNameInput').value=needs?(readWalletLocal('personal').name||''):'';$('welcomeNameStatus').textContent='';});
 $('welcomeNameForm').onsubmit=async e=>{e.preventDefault();const user=currentUser,name=$('welcomeNameInput').value.trim();if(!user||!name){$('welcomeNameStatus').textContent='Please enter your preferred name.';return;}const b=e.currentTarget.querySelector('button');b.disabled=true;try{await updateProfile(user,{displayName:name});if(currentUser?.uid!==user.uid)return;$('preferredName').value=name;welcomeNameCard.classList.add('hidden');$('walletSection').classList.remove('hidden');showPage('home');refreshPersonal();}catch(err){$('welcomeNameStatus').textContent='Could not save your name. Please try again.';}finally{b.disabled=false;}};
+
+// Integrated VIP tools and studio identity.
+vipLaunch.remove();vipQuick.remove();
+const integratedSlots=[];
+const integratedDescriptions={wallet:'Organize your money across separate wallets.',comeback:'Plan releases and fan activities.',merch:'Track orders and delivery status.',concert:'Plan and track concert savings.',annual:'Review your annual income and expenses.',recap:'Review your yearly cash flow.',binder:'Organize your collection and wishlist.'};
+const integratedPages={wallet:'home',comeback:'budget',merch:'budget',concert:'savings',annual:'analytics',recap:'analytics',binder:'premium'};
+const integratedPanel=$('vipPanel');
+let integratedActive=null;
+function closeIntegrated(){if(integratedActive){integratedActive.details.open=false;integratedActive=null;} $('vipContent').append(integratedPanel);vipEdit=null;}
+for(const [key,page] of Object.entries(integratedPages)){
+ const card=document.createElement('div');card.className='card integrated-vip';
+ card.innerHTML=`<div class="integrated-heading"><h2>${esc(vipNames[key])}</h2><small>VIP</small></div><p class="empty">${esc(integratedDescriptions[key])}</p><button type="button" class="secondary integrated-unlock">Unlock VIP Features ♡</button><details class="hidden"><summary>Open ${esc(vipNames[key])}</summary><div class="integrated-host"></div></details>`;
+ const slot={key,page,card,details:card.querySelector('details'),host:card.querySelector('.integrated-host'),unlock:card.querySelector('button')};integratedSlots.push(slot);$('page-'+page).append(card);
+ slot.unlock.onclick=()=>{showPage('premium');membershipCard.scrollIntoView({behavior:'smooth',block:'start'});};
+ slot.details.addEventListener('toggle',()=>{if(!slot.details.open){if(integratedActive===slot)closeIntegrated();return;}if(!walletVIP()){slot.details.open=false;return;}if(integratedActive!==slot){closeIntegrated();integratedActive=slot;vipTab=key;vipEdit=null;slot.host.append(integratedPanel);renderVIP();}});
+}
+function syncIntegrated(){const allowed=walletVIP();if(!allowed)closeIntegrated();for(const slot of integratedSlots){slot.unlock.classList.toggle('hidden',allowed);slot.details.classList.toggle('hidden',!allowed);}}
+const integratedShow=showPage;showPage=function(page){closeIntegrated();integratedShow(page);syncIntegrated();};
+const integratedRender=render;render=function(){integratedRender();syncIntegrated();if(integratedActive&&!integratedPanel.contains(document.activeElement))renderVIP();};
+const integratedRefresh=refreshPremium;refreshPremium=function(){integratedRefresh();syncIntegrated();};
+const studioMarkup='<div class="studio-wordmark">marnelli.</div><div class="studio-subtitle">SOFTWARE STUDIO</div><p class="studio-credit">Developed by Marnelli Software Studio</p><p class="studio-credit">© 2026 Marnelli Software Studio</p>';
+const studioAuth=document.createElement('div');studioAuth.className='studio-brand';studioAuth.innerHTML=studioMarkup;$('authSection').append(studioAuth);
+const studioAbout=document.createElement('div');studioAbout.className='card studio-brand';studioAbout.innerHTML=studioMarkup+'<p class="studio-credit">Iloilo City, Philippines</p>';privacyCard.before(studioAbout);$('page-settings').append(privacyCard);
+const studioCSS=document.createElement('style');studioCSS.textContent=`.studio-brand{text-align:center;background:#fff!important;color:#111!important;padding:18px!important;margin-top:14px;border-radius:12px}.studio-wordmark{font-family:Arial,sans-serif;font-size:28px;font-weight:700;letter-spacing:-1px;line-height:1.2}.studio-subtitle{font-size:8px;letter-spacing:3px;margin:4px 0 12px;color:#555!important}.studio-credit{font-size:10px;color:#555!important;margin:3px 0}.integrated-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}.integrated-heading small{font-size:10px;color:var(--muted)}.integrated-vip summary{cursor:pointer;padding:9px 0;font-weight:600}.integrated-vip #vipPanel{padding:0!important;margin:8px 0 0!important;box-shadow:none!important;background:transparent!important}.integrated-vip #vipPanel>h2{display:none}.integrated-vip #vipPanel label{display:block}.integrated-vip #vipPanel label input[type=checkbox]{width:auto;display:inline-block}`;document.head.append(studioCSS);
+syncIntegrated();
+
 </script>
 </body>
 </html>
