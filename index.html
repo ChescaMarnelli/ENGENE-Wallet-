@@ -2,12 +2,17 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ENGENE Wallet</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ENGENE Wallet">
+<link rel="manifest" href="./manifest.webmanifest">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--pink:#e99bb9;--light:#fff5f8;--soft:#f8e5ed;--dark:#513b46;--muted:#987c89;--white:#fff}
@@ -1685,7 +1690,7 @@ const manifestLink = document.createElement("link");
 manifestLink.rel = "manifest";
 manifestLink.href = "./manifest.webmanifest";
 
-document.head.appendChild(manifestLink);
+if (!document.querySelector('link[rel="manifest"]')) document.head.appendChild(manifestLink);
 
 const themeMeta = document.createElement("meta");
 
@@ -2506,7 +2511,32 @@ const customDateStyle=document.createElement('style');customDateStyle.textConten
 function openWalletDate(input){if(input.disabled||input.readOnly||document.getElementById('walletDateDialog'))return;const dlg=document.createElement('dialog');dlg.id='walletDateDialog';dlg.className='wallet-dialog';dlg.innerHTML=`<h2>Select date ♡</h2><div class="wallet-date-head"><button type="button" data-prev aria-label="Previous month">‹</button><select aria-label="Month" data-month></select><select aria-label="Year" data-year></select><button type="button" data-next aria-label="Next month">›</button></div><div class="wallet-date-grid"></div><p data-chosen></p><div class="wallet-date-actions"><button type="button" class="secondary" data-today>Today</button><button type="button" class="secondary" data-clear>Clear</button><button type="button" class="secondary" data-cancel>Cancel</button><button type="button" data-confirm>Confirm Date</button></div>`;document.body.append(dlg);const q=x=>dlg.querySelector(x),m=q('[data-month]'),y=q('[data-year]'),grid=q('.wallet-date-grid');let chosen=input.value||today(),[yr,mo]=chosen.split('-').map(Number);const fmt=(a,b,c)=>String(a).padStart(4,'0')+'-'+String(b).padStart(2,'0')+'-'+String(c).padStart(2,'0');m.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${new Date(2026,i,1).toLocaleString('en',{month:'short'})}</option>`).join('');function draw(){y.innerHTML=Array.from({length:201},(_,i)=>Math.min(1900,yr-100)+i).map(v=>`<option>${v}</option>`).join('');if(!Array.from(y.options).some(o=>Number(o.value)===yr))y.add(new Option(yr,yr));y.value=yr;m.value=mo;grid.innerHTML=['Su','Mo','Tu','We','Th','Fr','Sa'].map(v=>`<small>${v}</small>`).join('')+'<span></span>'.repeat(new Date(yr,mo-1,1).getDay());for(let n=1;n<=new Date(yr,mo,0).getDate();n++){const v=fmt(yr,mo,n),b=document.createElement('button');b.type='button';b.textContent=n;b.classList.toggle('selected',v===chosen);b.disabled=!!((input.min&&v<input.min)||(input.max&&v>input.max));b.onclick=()=>{chosen=v;draw();};grid.append(b);}q('[data-chosen]').textContent=chosen;q('[data-confirm]').disabled=!!((input.min&&chosen<input.min)||(input.max&&chosen>input.max));}function shift(n){const d=new Date(yr,mo-1+n,1);yr=d.getFullYear();mo=d.getMonth()+1;draw();}m.onchange=()=>{mo=Number(m.value);draw();};y.onchange=()=>{yr=Number(y.value);draw();};q('[data-prev]').onclick=()=>shift(-1);q('[data-next]').onclick=()=>shift(1);q('[data-today]').onclick=()=>{chosen=today();[yr,mo]=chosen.split('-').map(Number);draw();};function commit(v){input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));dlg.close();}q('[data-clear]').hidden=input.required;q('[data-clear]').onclick=()=>commit('');q('[data-confirm]').onclick=()=>commit(chosen);q('[data-cancel]').onclick=()=>dlg.close();dlg.addEventListener('close',()=>dlg.remove());draw();dlg.showModal();}
 document.addEventListener('click',e=>{const i=e.target.closest('input[type=date]');if(i){e.preventDefault();openWalletDate(i);}},true);document.addEventListener('keydown',e=>{if(e.target.matches('input[type=date]')&&['Enter',' ','ArrowDown'].includes(e.key)){e.preventDefault();openWalletDate(e.target);}},true);
 
+
+// Reuse the existing manifest icon for Apple Home Screen installation.
+fetch(new URL('./manifest.webmanifest',document.baseURI)).then(r=>{if(!r.ok)throw Error('Manifest unavailable');return r.json();}).then(m=>{const icons=(m.icons||[]).filter(i=>i.src&&(!i.type||i.type==='image/png')&&(!i.purpose||i.purpose.split(' ').includes('any')));const icon=icons.find(i=>(i.sizes||'').split(' ').includes('192x192'))||icons.find(i=>(i.sizes||'').split(' ').includes('180x180'))||icons[0];if(icon&&!document.querySelector('link[rel="apple-touch-icon"]')){const link=document.createElement('link');link.rel='apple-touch-icon';link.href=new URL(icon.src,new URL('./manifest.webmanifest',document.baseURI)).href;document.head.appendChild(link);}}).catch(()=>{});
 </script>
+<style>
+/* iOS and mobile safe-area support */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom,0px));}
+body{min-height:100vh;min-height:100dvh;}
+@media (max-width: 900px) and (pointer:coarse){
+ body{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);}
+ input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important;}
+ button,a,input,select,textarea{touch-action:manipulation;}
+ .wallet-dialog{width:min(90%,420px)!important;max-height:calc(100vh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+ .wallet-dialog input,.wallet-dialog select{min-width:0;}
+ .wallet-date-grid button{min-width:0;min-height:36px;}
+ .cute-keys button{min-height:44px;}
+ .wallet-toast{bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;}
+}
+@media(max-width:600px){
+ #mainNav{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;padding-left:max(5px,env(safe-area-inset-left,0px))!important;padding-right:max(5px,env(safe-area-inset-right,0px))!important;}
+ main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important;}
+ #mainNav button{min-width:0;min-height:44px;}
+ .debt-fields>*{min-width:0;}
+}
+@media(max-width:360px){.wallet-dialog{padding:14px!important}.wallet-date-grid{gap:2px!important}.wallet-date-grid button{padding:4px!important}.quick-grid{gap:7px!important}}
+</style>
 </body>
 </html>
 
