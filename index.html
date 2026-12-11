@@ -2,6 +2,9 @@
 
 
 
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2430,7 +2433,6 @@ const toastObserver=new MutationObserver(records=>{for(const r of records){const
 let vipRecords=[],vipBusy=false;
 const vipDefs={binder:['Collection binder','Item / album','Member or edition','Owned','Wanted'],concert:['Concert savings planner','Concert / expense','Category','Target','Saved'],comeback:['Comeback planner','Task / release','Notes','Date','Done'],merch:['Merchandise order tracker','Item','Shop / order reference','Price','Status'],wallet:['Multiple wallets','Wallet name','Notes']};
 const vipPage=document.createElement('section');vipPage.className='page hidden';vipPage.id='page-viptools';vipPage.innerHTML=`<h2 class="page-title">ENGENE VIP ♡</h2><p class="empty">Your fan life and finances, together.</p><div id="vipLock" class="card">VIP membership is required. <button data-go="premium">View membership</button></div><div id="vipContent" class="hidden"><div class="quick-grid" id="vipTabs"></div><div class="card" id="vipPanel"></div></div>`;$('walletSection').append(vipPage);
-const vipLaunch=document.createElement('button');vipLaunch.className='primary';vipLaunch.textContent='Open VIP tools ♡';vipLaunch.dataset.go='viptools';membershipCard.append(vipLaunch);const vipQuick=vipLaunch.cloneNode(true);$('page-home').querySelector('.quick-grid').append(vipQuick);
 const vipStyle=document.createElement('style');vipStyle.textContent=`body.photo-theme-active #mainNav,body.photo-theme-active #mainNav button,body.photo-theme-active #mainNav button.active{background:transparent!important;box-shadow:none!important;border:0!important}body.photo-theme-active #mainNav button{color:white!important;text-shadow:0 1px 4px #000,0 0 5px #000;position:relative}body.photo-theme-active #mainNav button.active:after{content:'';width:20px;height:3px;background:currentColor;border-radius:4px;position:absolute;bottom:1px}body.photo-theme-active #mainNav img{filter:none!important;opacity:1!important;background:transparent!important}.vip-item{padding:12px 0;border-bottom:1px solid var(--soft)}.vip-item img{width:85px;height:105px;object-fit:cover;border-radius:10px}.vip-item button{margin:5px 4px 0 0}.vip-item small{display:block;color:var(--muted)}`;document.head.append(vipStyle);
 let vipTab='binder',vipEdit=null,vipYear=new Date().getFullYear();const vipNames={...Object.fromEntries(Object.entries(vipDefs).map(([k,v])=>[k,v[0]])),annual:'Annual reports',recap:'Yearly savings recap',themes:'ENHYPEN themes'};
 $('vipTabs').innerHTML=Object.entries(vipNames).map(([k,v])=>`<button data-vip-tab="${k}" class="secondary">${v}</button>`).join('');
@@ -2474,10 +2476,12 @@ onAuthStateChanged(auth,user=>{const needs=!!user&&!user.displayName?.trim();wel
 $('welcomeNameForm').onsubmit=async e=>{e.preventDefault();const user=currentUser,name=$('welcomeNameInput').value.trim();if(!user||!name){$('welcomeNameStatus').textContent='Please enter your preferred name.';return;}const b=e.currentTarget.querySelector('button');b.disabled=true;try{await updateProfile(user,{displayName:name});if(currentUser?.uid!==user.uid)return;$('preferredName').value=name;welcomeNameCard.classList.add('hidden');$('walletSection').classList.remove('hidden');showPage('home');refreshPersonal();}catch(err){$('welcomeNameStatus').textContent='Could not save your name. Please try again.';}finally{b.disabled=false;}};
 
 // Integrated VIP tools and studio identity.
-vipLaunch.remove();vipQuick.remove();
+
 const integratedSlots=[];
 const integratedDescriptions={wallet:'Organize your money across separate wallets.',comeback:'Plan releases and fan activities.',merch:'Track orders and delivery status.',concert:'Plan and track concert savings.',annual:'Review your annual income and expenses.',recap:'Review your yearly cash flow.',binder:'Organize your collection and wishlist.'};
-const integratedPages={wallet:'home',comeback:'budget',merch:'budget',concert:'savings',annual:'analytics',recap:'analytics',binder:'premium'};
+const journeyPage=document.createElement('section');journeyPage.id='page-journey';journeyPage.className='page hidden';journeyPage.innerHTML=`<button type="button" class="secondary" data-go="home">‹ Home</button><h2 class="page-title">ENHYPEN Journey ♡</h2><p class="page-subtitle">Your little world as an ENGENE.</p>`;$('page-home').parentElement.append(journeyPage);
+const journeyQuick=document.createElement('button');journeyQuick.type='button';journeyQuick.className='quick-card';journeyQuick.dataset.go='journey';journeyQuick.innerHTML='<span>♡</span><strong>ENHYPEN Journey</strong><small>Your fan companion</small>';document.querySelector('.quick-grid').append(journeyQuick);
+const integratedPages={wallet:'home',binder:'journey',comeback:'journey',merch:'journey',concert:'journey',annual:'analytics',recap:'analytics'};
 const integratedPanel=$('vipPanel');
 let integratedActive=null;
 function closeIntegrated(){if(integratedActive){integratedActive.details.open=false;integratedActive=null;} $('vipContent').append(integratedPanel);vipEdit=null;}
@@ -2489,7 +2493,7 @@ for(const [key,page] of Object.entries(integratedPages)){
  slot.details.addEventListener('toggle',()=>{if(!slot.details.open){if(integratedActive===slot)closeIntegrated();return;}if(!walletVIP()){slot.details.open=false;return;}if(integratedActive!==slot){closeIntegrated();integratedActive=slot;vipTab=key;vipEdit=null;slot.host.append(integratedPanel);renderVIP();}});
 }
 function syncIntegrated(){const allowed=walletVIP();if(!allowed)closeIntegrated();for(const slot of integratedSlots){slot.unlock.classList.toggle('hidden',allowed);slot.details.classList.toggle('hidden',!allowed);}}
-const integratedShow=showPage;showPage=function(page){closeIntegrated();integratedShow(page);syncIntegrated();};
+const integratedShow=showPage;showPage=function(page){closeIntegrated();integratedShow(page);if(page==='journey')document.querySelector('#mainNav button[data-page="home"]')?.classList.add('active');syncIntegrated();};
 const integratedRender=render;render=function(){integratedRender();syncIntegrated();if(integratedActive&&!integratedPanel.contains(document.activeElement))renderVIP();};
 const integratedRefresh=refreshPremium;refreshPremium=function(){integratedRefresh();syncIntegrated();};
 const studioMarkup='<div class="studio-wordmark">marnelli.</div><div class="studio-subtitle">SOFTWARE STUDIO</div><p class="studio-credit">Developed by Marnelli Software Studio</p><p class="studio-credit">© 2026 Marnelli Software Studio</p>';
