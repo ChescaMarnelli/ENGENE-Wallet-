@@ -2485,7 +2485,7 @@ $('welcomeNameForm').onsubmit=async e=>{e.preventDefault();const user=currentUse
 const integratedSlots=[];
 const integratedDescriptions={wallet:'Organize your money across separate wallets.',comeback:'Plan releases and fan activities.',merch:'Track orders and delivery status.',concert:'Plan and track concert savings.',annual:'Review your annual income and expenses.',recap:'Review your yearly cash flow.',binder:'Organize your collection and wishlist.'};
 const journeyPage=document.createElement('section');journeyPage.id='page-journey';journeyPage.className='page hidden';journeyPage.innerHTML=`<button type="button" class="secondary" data-go="home">‹ Home</button><h2 class="page-title">ENHYPEN Journey ♡</h2><p class="page-subtitle">Your little world as an ENGENE.</p>`;$('page-home').parentElement.append(journeyPage);
-const journeyQuick=document.createElement('button');journeyQuick.type='button';journeyQuick.className='quick-card';journeyQuick.dataset.go='journey';journeyQuick.innerHTML='<img class="quick-photo" src="enha-journey.jpg" alt=""><strong>ENHYPEN Journey</strong><small>Your fan companion</small>';document.querySelector('.quick-grid').append(journeyQuick);
+const journeyQuick=document.createElement('button');journeyQuick.type='button';journeyQuick.className='quick-card';journeyQuick.dataset.go='journey';journeyQuick.innerHTML='<img class="quick-photo" src="./enha-journey.webp" alt=""><strong>ENHYPEN Journey</strong><small>Your fan companion</small>';document.querySelector('.quick-grid').append(journeyQuick);
 const integratedPages={wallet:'home',binder:'journey',comeback:'journey',merch:'journey',concert:'journey',annual:'analytics',recap:'analytics'};
 const integratedPanel=$('vipPanel');
 let integratedActive=null;
