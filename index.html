@@ -1,8 +1,6 @@
 
 
 
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -163,7 +161,7 @@ footer{text-align:center;color:#a18a95;font-size:11px;padding:20px}
 <div class="card"><h2>Create a Budget</h2><form id="budgetForm"><select id="budgetCategory" required></select><input id="budgetLimit" type="number" min="0.01" step="0.01" placeholder="Budget amount (₱)" required><label class="check-row"><input id="budgetCarryover" type="checkbox"> Carry unused budget into next month</label><button class="primary" type="submit">Save Budget</button></form><p id="budgetStatus" class="status"></p></div>
 <div class="card"><div class="section-heading"><h2>Monthly Budgets</h2><select id="budgetMonthSelect" style="width:auto;max-width:170px"></select></div><div id="budgetsList"></div></div>
 <div class="card"><h2>Monthly Archive</h2><p class="empty">Review your saved monthly totals and transactions.</p><select id="archiveMonth"></select><div id="archiveSummary"></div></div>
-<div class="card"><h2>Monthly Report</h2><p class="empty">Your first generated report is free. Premium reports are planned for a future update.</p><button class="primary" id="generateReportButton">Generate Monthly Report</button><p class="status" id="reportStatus"></p><div id="reportOutput"></div></div>
+
 </section>
 
 <section class="page hidden" id="page-savings">
@@ -181,6 +179,7 @@ footer{text-align:center;color:#a18a95;font-size:11px;padding:20px}
 <section class="page hidden" id="page-settings">
 <h2 class="page-title">Settings</h2><p class="page-subtitle">Manage your wallet account.</p>
 <div class="card"><h2>My Account</h2><div class="settings-row"><div><strong>Email Address</strong><small id="settingsEmail"></small></div><span>💌</span></div><div class="settings-row"><div><strong>App Name</strong><small>ENGENE Wallet</small></div><span>🌸</span></div><div class="settings-row"><div><strong>Appearance</strong><small>Light pink theme</small></div><span>🎀</span></div><button id="logoutButton" class="secondary primary">Log Out</button></div>
+<div class="card"><h2>Monthly Report</h2><p class="empty">Choose a month to generate or print your Premium report.</p><label for="reportMonth">Report month</label><select id="reportMonth"></select><button class="primary" id="generateReportButton">Generate Monthly Report</button><p class="status" id="reportStatus"></p><div id="reportOutput"></div></div>
 <div class="card"><h2>About</h2><p class="empty">ENGENE Wallet ♡ Your money, your little world. Made for ENGENEs.</p></div>
 </section>
 </section>
@@ -189,7 +188,7 @@ footer{text-align:center;color:#a18a95;font-size:11px;padding:20px}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
-import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import {getFirestore,collection,addDoc,deleteDoc,doc,onSnapshot,query,serverTimestamp,updateDoc} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyDCsxd0aG9dqDMqmBFSi377Hh8HgHw7Jlg",authDomain:"engene-wallet.firebaseapp.com",projectId:"engene-wallet",storageBucket:"engene-wallet.firebasestorage.app",messagingSenderId:"891659263423",appId:"1:891659263423:web:a656f703253653ea17950a",measurementId:"G-V978S0Q7BM"};
@@ -280,7 +279,7 @@ $("date").value=today();$("challengeDeadline").min=today();
 // Auth
 $("switchAuth").addEventListener("click",()=>{isRegistering=!isRegistering;$("authTitle").textContent=isRegistering?"Create Your Account ♡":"Welcome to ENGENE Wallet ♡";$("authDescription").textContent=isRegistering?"Register to create your personal wallet.":"Log in to access your personal wallet.";$("authButton").textContent=isRegistering?"Create Account":"Log In";$("switchAuth").textContent=isRegistering?"Already have an account? Log in":"Create an account";$("password").autocomplete=isRegistering?"new-password":"current-password";$("authStatus").textContent=""});
 $("authForm").addEventListener("submit",async e=>{e.preventDefault();const email=$("email").value.trim(),password=$("password").value;$("authButton").disabled=true;$("authStatus").textContent="Please wait...";try{if(isRegistering)await createUserWithEmailAndPassword(auth,email,password);else await signInWithEmailAndPassword(auth,email,password);$("authForm").reset();$("authStatus").textContent=""}catch(err){const map={"auth/email-already-in-use":"This email already has an account. Please log in.","auth/invalid-email":"Enter a valid email address.","auth/weak-password":"Password must contain at least 6 characters.","auth/invalid-credential":"Incorrect email or password.","auth/network-request-failed":"Check your internet connection."};$("authStatus").textContent=map[err.code]||err.message}finally{$("authButton").disabled=false}});
-onAuthStateChanged(auth,user=>{$("authLoading").classList.add("hidden");currentUser=user;if(unsubscribeTransactions){unsubscribeTransactions();unsubscribeTransactions=null}if(user){$("authSection").classList.add("hidden");$("walletSection").classList.remove("hidden");$("settingsEmail").textContent=user.email||"";showPage("home");categoryPicker();loadTransactions()}else{$("walletSection").classList.add("hidden");$("authSection").classList.remove("hidden");transactions=[];goals=[];budgets=[];challenges=[];reports=[];categoryPrefs={};plannerRecords=[];wishRecords=[];debts=[];render()}});
+onAuthStateChanged(auth,user=>{$("authLoading").classList.add("hidden");currentUser=user;if(unsubscribeTransactions){unsubscribeTransactions();unsubscribeTransactions=null}if(user){$("authSection").classList.add("hidden");$("walletSection").classList.toggle("hidden",!user.displayName?.trim());$("settingsEmail").textContent=user.email||"";showPage("home");categoryPicker();loadTransactions()}else{$("walletSection").classList.add("hidden");$("authSection").classList.remove("hidden");transactions=[];goals=[];budgets=[];challenges=[];reports=[];categoryPrefs={};plannerRecords=[];wishRecords=[];debts=[];render()}});
 $("logoutButton").addEventListener("click",async()=>{if(await cuteConfirm("Are you sure you want to log out?"))try{await signOut(auth)}catch(e){walletToast(e.message)}});
 function setType(t){currentType=t;$("expenseTab").classList.toggle("active",t==="expense");$("incomeTab").classList.toggle("active",t==="income")}
 $("expenseTab").addEventListener("click",()=>setType("expense"));$("incomeTab").addEventListener("click",()=>setType("income"));
@@ -369,7 +368,7 @@ function render(){const inc=sumAmount(transactions,"income"),exp=sumAmount(trans
 // Monthly reports: first generated report is free. Further reports are Premium-locked until payments are implemented.
 $("generateReportButton").addEventListener("click",async()=>{
  if(!currentUser)return;
- const month=$("archiveMonth").value||currentMonthKey();
+ const month=$("reportMonth").value||currentMonthKey();
  const existing=reports.find(r=>r.month===month);
  if(existing){showReport(existing);$("reportStatus").textContent="This report is already saved.";return}
  if(!walletPremium()){$("reportStatus").textContent="Monthly reports require Premium.";return}
@@ -385,7 +384,8 @@ function showReport(r){
  const cats=Object.entries(r.categoryTotals||{}).sort((a,b)=>b[1]-a[1]);
  $("reportOutput").innerHTML=`<div class="archive-summary"><div class="archive-stat"><small>${esc(monthLabel(r.month))} income</small><strong class="income">${money(r.income)}</strong></div><div class="archive-stat"><small>Expenses</small><strong class="expense">${money(r.expenses)}</strong></div><div class="archive-stat"><small>Net</small><strong>${money(r.net)}</strong></div><div class="archive-stat"><small>Transactions</small><strong>${Number(r.transactionCount)||0}</strong></div></div><h3>Spending by category</h3>${cats.length?cats.map(([c,v])=>`<div class="archive-category"><div class="goal-meta"><strong>${esc(c)}</strong><strong>${money(v)}</strong></div></div>`).join(""):'<p class="empty">No expenses in this report.</p>'}`;
 }
-function refreshReportForMonth(){const r=reports.find(x=>x.month===$("archiveMonth").value);if(r)showReport(r);else $("reportOutput").innerHTML="";}
+$("reportMonth").addEventListener("change",()=>{$("reportStatus").textContent="";refreshReportForMonth()});
+function refreshReportForMonth(){const month=fillMonthSelect("reportMonth",$("reportMonth").value||currentMonthKey());const r=reports.find(x=>x.month===month);if(r)showReport(r);else $("reportOutput").innerHTML="";}
   function renderSpendingAnalytics() {
   const expenses = transactions.filter(t => t.type === "expense");
   const totals = {};
@@ -542,13 +542,6 @@ upgradeStyle.textContent = `
   margin-top: 10px;
 }
 
-.receipt-image {
-  width: 100%;
-  max-height: 180px;
-  object-fit: contain;
-  border-radius: 12px;
-  margin: 10px 0;
-}
 
 @media(max-width:600px) {
   .wallet-tools {
@@ -1365,7 +1358,7 @@ reportDownload.textContent = "Print / Save Report as PDF";
 $("reportOutput").after(reportDownload);
 
 reportDownload.onclick = () => {
-  const month = $("archiveMonth").value;
+  const month = $("reportMonth").value;
   const report = reports.find(r => r.month === month);
 
   if (!report) {
@@ -1423,138 +1416,6 @@ reportDownload.onclick = () => {
   printWindow.document.close();
   printWindow.focus();
   printWindow.print();
-};
-
-// ==========================================
-// RECEIPT GALLERY — LOCAL DEVICE STORAGE
-// ==========================================
-
-const receiptCard = document.createElement("div");
-receiptCard.className = "card";
-
-receiptCard.innerHTML = `
-  <h2>Receipt Gallery ♡</h2>
-
-  <p class="empty">
-    Receipts are stored on this browser only.
-    Avoid uploading sensitive personal information.
-  </p>
-
-  <input id="receiptName" placeholder="Receipt name">
-
-  <input id="receiptFile"
-    type="file" accept="image/*">
-
-  <button class="primary" id="saveReceipt">
-    Save Receipt
-  </button>
-
-  <p class="status" id="receiptStatus"></p>
-
-  <div id="receiptGallery"></div>
-`;
-
-$("page-budget").appendChild(receiptCard);
-
-function renderReceipts() {
-  const items = readWalletLocal("receipts");
-
-  $("receiptGallery").innerHTML = "";
-
-  items.forEach((r, i) => {
-    const card = document.createElement("div");
-    card.className = "goal";
-
-    const title = document.createElement("strong");
-    title.textContent = r.name;
-
-    const img = document.createElement("img");
-    img.className = "receipt-image";
-
-    if (/^data:image\/jpeg;base64,/.test(r.image)) {
-      img.src = r.image;
-    }
-
-    const button = document.createElement("button");
-    button.className = "secondary";
-    button.textContent = "Delete Receipt";
-
-    button.onclick = () => {
-      const current = readWalletLocal("receipts");
-
-      current.splice(i, 1);
-
-      saveWalletLocal("receipts", current);
-      renderReceipts();
-    };
-
-    card.append(title, img, button);
-    $("receiptGallery").appendChild(card);
-  });
-}
-
-$("saveReceipt").onclick = async () => {
-  if (!currentUser) return;
-
-  const file = $("receiptFile").files[0];
-  const uid = currentUser.uid;
-
-  if (!file || !file.type.startsWith("image/")) {
-    $("receiptStatus").textContent =
-      "Choose an image first.";
-    return;
-  }
-
-  if (file.size > 5000000) {
-    $("receiptStatus").textContent =
-      "Choose an image smaller than 5 MB.";
-    return;
-  }
-
-  try {
-    const bitmap = await createImageBitmap(file);
-
-    const scale = Math.min(
-      1, 800 / Math.max(bitmap.width, bitmap.height)
-    );
-
-    const canvas = document.createElement("canvas");
-
-    canvas.width = Math.max(
-      1, Math.round(bitmap.width * scale)
-    );
-
-    canvas.height = Math.max(
-      1, Math.round(bitmap.height * scale)
-    );
-
-    canvas.getContext("2d").drawImage(
-      bitmap, 0, 0, canvas.width, canvas.height
-    );
-
-    bitmap.close();
-
-    if (currentUser?.uid !== uid) return;
-
-    const items = readWalletLocal("receipts");
-
-    items.push({
-      name: $("receiptName").value.trim() || "Receipt",
-      image: canvas.toDataURL("image/jpeg", 0.65)
-    });
-
-    saveWalletLocal("receipts", items);
-
-    $("receiptStatus").textContent = "Receipt saved ♡";
-    $("receiptFile").value = "";
-    $("receiptName").value = "";
-
-    renderReceipts();
-
-  } catch {
-    $("receiptStatus").textContent =
-      "Could not save receipt. Browser storage may be full.";
-  }
 };
 
 // ==========================================
@@ -1636,7 +1497,7 @@ privacyCard.innerHTML = `
 
   <p class="empty">
     Custom categories, themes, subscriptions,
-    scheduled payments and receipt images in this
+    scheduled payments in this
     version are stored locally in your browser.
     They do not automatically sync across devices.
   </p>
@@ -1792,7 +1653,6 @@ onAuthStateChanged(auth, user => {
 
     applyWalletTheme("pink");
 
-    $("receiptGallery").innerHTML = "";
     $("subscriptionList").innerHTML = "";
     $("financialEventList").innerHTML = "";
 
@@ -1809,7 +1669,6 @@ onAuthStateChanged(auth, user => {
 
   renderSubscriptions();
   renderFinancialEvents();
-  renderReceipts();
   refreshCategoryFilters();
   render();
 });
@@ -1884,8 +1743,8 @@ let analysisMode='weekly';$('analysisDate').value=today();function renderAnalysi
 const newStyle=document.createElement('style');newStyle.textContent=`.wallet-spinner{width:30px;height:30px;border:3px solid #f8e5ed;border-top-color:#e99bb9;border-radius:50%;margin:0 auto 15px;animation:walletSpin .8s linear infinite}@keyframes walletSpin{to{transform:rotate(360deg)}}.theme-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.theme-tile{background:var(--white);color:var(--dark);border:1px solid var(--soft);padding:6px;font-size:11px}.theme-tile svg{width:100%;display:block}.theme-tile.chosen{outline:2px solid var(--pink)}.premium-notice{padding:12px;border:1px solid var(--pink);border-radius:10px;margin:8px 0}.premium-notice button{margin-top:8px}.premium-locked-content{display:none!important}`;document.head.append(newStyle);
 themes.mint=['#a4bd8b','#f4f8ed','#d5e4c1','#637c51'];themes.midnight=['#777b9f','#22232f','#37394c','#d6d8ed'];const themeSelect=$('walletTheme');themeSelect.add(new Option('Midnight','midnight'));themeSelect.hidden=true;const tiles=document.createElement('div');tiles.className='theme-tiles';themeCard.append(tiles);const themeNames={pink:'Blush Pink',lavender:'Lavender',blue:'Baby Blue',mint:'Matcha',peach:'Peach',midnight:'Midnight'};for(const [key,c] of Object.entries(themes)){const b=document.createElement('button');b.type='button';b.className='theme-tile';b.dataset.theme=key;b.innerHTML=`<svg viewBox="0 0 100 105" aria-hidden="true"><rect width="100" height="105" rx="7" fill="${c[1]}"/><rect x="8" y="8" width="84" height="32" rx="5" fill="${c[2]}"/><text x="50" y="27" font-size="11" text-anchor="middle" fill="${c[3]}">₱2,350</text><rect x="8" y="48" width="39" height="23" rx="4" fill="${key==='midnight'?'#45475b':'white'}"/><rect x="53" y="48" width="39" height="23" rx="4" fill="${key==='midnight'?'#45475b':'white'}"/><rect x="8" y="79" width="84" height="12" rx="4" fill="${c[0]}"/></svg>${themeNames[key]}`;b.onclick=()=>{if(key!=='pink'&&!walletPremium()){showPage('premium');return;}themeSelect.value=key;themeSelect.onchange();refreshThemeTiles();};tiles.append(b);}
 const oldApply=applyWalletTheme;applyWalletTheme=function(name){if(name!=='pink'&&!walletPremium())name='pink';oldApply(name);document.documentElement.style.setProperty('--white',name==='midnight'?'#303242':'#fff');refreshThemeTiles();};function refreshThemeTiles(){tiles.querySelectorAll('button').forEach(b=>b.classList.toggle('chosen',b.dataset.theme===themeSelect.value));}
-const premiumPage=$('page-premium');premiumPage.innerHTML='<div class="premium-hero"><span class="premium-label" id="trialStatus"></span><h2>ENGENE Wallet Premium ♡</h2><p id="trialDetails"></p></div><div class="premium-grid">'+['Monthly budgets','Savings goals','Savings challenges','Subscription tracker','Financial calendar','Monthly reports','Receipt gallery','Extra color themes'].map(n=>`<div class="premium-feature"><strong>${n}</strong></div>`).join('')+'</div><p class="empty">Test mode only. Paid subscriptions are not available yet.</p>';
-const restrictedCards=[...$('page-savings').querySelectorAll('.card'),subscriptionCard,financialCard,receiptCard,$('generateReportButton').closest('.card')];const notices=restrictedCards.map(card=>{const n=document.createElement('div');n.className='premium-notice hidden';n.innerHTML='<strong>Premium feature ♡</strong><p>Unlock with Premium.</p><button data-go="premium">View Premium</button>';card.before(n);return n;});
+const premiumPage=$('page-premium');premiumPage.innerHTML='<div class="premium-hero"><span class="premium-label" id="trialStatus"></span><h2>ENGENE Wallet Premium ♡</h2><p id="trialDetails"></p></div><div class="premium-grid">'+['Monthly budgets','Savings goals','Savings challenges','Subscription tracker','Financial calendar','Monthly reports','Extra color themes'].map(n=>`<div class="premium-feature"><strong>${n}</strong></div>`).join('')+'</div><p class="empty">Test mode only. Paid subscriptions are not available yet.</p>';
+const restrictedCards=[...$('page-savings').querySelectorAll('.card'),subscriptionCard,financialCard,$('generateReportButton').closest('.card')];const notices=restrictedCards.map(card=>{const n=document.createElement('div');n.className='premium-notice hidden';n.innerHTML='<strong>Premium feature ♡</strong><p>Unlock with Premium.</p><button data-go="premium">View Premium</button>';card.before(n);return n;});
 function refreshPremium(){const active=walletPremium();$('trialStatus').textContent=active?'FREE PREMIUM TRIAL':'FREE PLAN';$('trialDetails').textContent=active?'Your trial ends '+new Date(walletTrialEnd()).toLocaleDateString('en-PH',{dateStyle:'long'}):'Your free trial is not active.';restrictedCards.forEach((c,i)=>{c.classList.toggle('premium-locked-content',!active);notices[i].classList.toggle('hidden',active);});if(!active&&plannerMode==='monthly'){plannerMode='daily';renderPlanner();}if(!active&&themeSelect.value!=='pink')applyWalletTheme('pink');refreshThemeTiles();}
 const priorRenderUpdate=render;render=function(){priorRenderUpdate();renderAnalysis();refreshPremium();};onAuthStateChanged(auth,()=>{refreshPremium();renderAnalysis();});setInterval(refreshPremium,60000);refreshPremium();renderAnalysis();
 
@@ -1894,9 +1753,9 @@ for(const [page,subtitle] of Object.entries({home:'Every day is a step closer to
 const prefsCard=document.createElement('div');prefsCard.className='card';prefsCard.innerHTML='<h2>Personalize your wallet</h2><form id="nameForm"><label for="preferredName">Preferred name</label><input id="preferredName" maxlength="50"><button class="primary">Save name</button></form><p id="nameStatus" class="status"></p>'; $('page-settings').append(prefsCard);
 const greetingDate=document.createElement('p');greetingDate.className='empty';$('page-home').prepend(greetingDate);
 const privacyButton=document.createElement('button');privacyButton.className='secondary';privacyButton.type='button';privacyButton.style.float='right';$('balance').parentElement.prepend(privacyButton);
-function refreshPersonal(){const p=readWalletLocal('personal'),name=typeof p.name==='string'?p.name:'';const h=new Date().getHours();$('page-home').querySelector('.page-title').textContent='Good '+(h<12?'morning':h<18?'afternoon':'evening')+(name?', '+name:'')+' ♡';greetingDate.textContent=new Date().toLocaleDateString('en-PH',{dateStyle:'full'});$('balance').textContent=p.hide?'••••••':money(sumAmount(transactions,'income')-sumAmount(transactions,'expense'));privacyButton.textContent=p.hide?'Show balance':'Hide balance';privacyButton.setAttribute('aria-pressed',String(!!p.hide));}
+function refreshPersonal(){const p=readWalletLocal('personal'),name=currentUser?.displayName||'';const h=new Date().getHours();$('page-home').querySelector('.page-title').textContent='Good '+(h<12?'morning':h<18?'afternoon':'evening')+(name?', '+name:'')+' ♡';greetingDate.textContent=new Date().toLocaleDateString('en-PH',{dateStyle:'full'});$('balance').textContent=p.hide?'••••••':money(sumAmount(transactions,'income')-sumAmount(transactions,'expense'));privacyButton.textContent=p.hide?'Show balance':'Hide balance';privacyButton.setAttribute('aria-pressed',String(!!p.hide));}
 privacyButton.onclick=()=>{if(!currentUser)return;const p=readWalletLocal('personal');saveWalletLocal('personal',{...p,hide:!p.hide});refreshPersonal();};
-$('nameForm').onsubmit=e=>{e.preventDefault();if(!currentUser)return;saveWalletLocal('personal',{...readWalletLocal('personal'),name:$('preferredName').value.trim()});refreshPersonal();$('nameStatus').textContent='Saved ♡';};
+$('nameForm').onsubmit=async e=>{e.preventDefault();const user=currentUser,name=$('preferredName').value.trim();if(!user||!name)return;const b=e.currentTarget.querySelector('button');b.disabled=true;try{await updateProfile(user,{displayName:name});if(currentUser?.uid!==user.uid)return;refreshPersonal();$('nameStatus').textContent='Saved ♡';}catch(err){$('nameStatus').textContent='Could not save name. Please try again.';}finally{b.disabled=false;}};
 const shareCard=document.createElement('div');shareCard.className='card';shareCard.innerHTML='<h2>Share ENGENE Wallet</h2><button id="shareWallet" class="primary">Share with Friends</button><button id="copyWallet" class="secondary primary">Copy App Link</button><p id="shareStatus" class="status"></p>'; $('page-settings').append(shareCard);
 const publicWalletURL='https://chescamarnelli.github.io/ENGENE-Wallet-/';
 $('copyWallet').onclick=async()=>{try{await navigator.clipboard.writeText(publicWalletURL);$('shareStatus').textContent='Link copied ♡';}catch{ $('shareStatus').textContent=publicWalletURL; }};
@@ -1911,7 +1770,7 @@ const previousPremiumRefresh=refreshPremium;refreshPremium=function(){previousPr
 const previousSubscriptionRender=renderSubscriptions;renderSubscriptions=function(){previousSubscriptionRender();$('subscriptionList').querySelectorAll('[data-remove-sub]').forEach(b=>{const pay=document.createElement('button');pay.type='button';pay.dataset.paySub=b.dataset.removeSub;pay.textContent='Mark as Paid';b.before(pay);});};
 let paymentBusy=false;
 $('subscriptionList').addEventListener('click',async e=>{const b=e.target.closest('[data-pay-sub]');if(!b||!currentUser||!walletPremium()||paymentBusy)return;const items=readWalletLocal('subscriptions'),i=Number(b.dataset.paySub),s=items[i];if(!s||!s.date||!Number.isFinite(Number(s.cost))||Number(s.cost)<=0)return;if(!await cuteConfirm('Record '+money(s.cost)+' as an expense for '+s.name+'?'))return;paymentBusy=true;b.disabled=true;const uid=currentUser.uid;try{if(!s.id){s.id=crypto.randomUUID();saveWalletLocal('subscriptions',items);}const ref=doc(db,'users',uid,'transactions','subscription-'+s.id+'-'+s.date);await runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists())tx.set(ref,{recordType:'transaction',title:s.name,amount:Number(s.cost),date:today(),type:'expense',category:'Other',createdAt:serverTimestamp()});});if(currentUser?.uid!==uid)return;const d=new Date(s.date+'T12:00:00'),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));s.date=shiftDay(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,0);saveWalletLocal('subscriptions',items);renderSubscriptions();renderFinancialEvents();}catch(err){walletToast('Could not complete payment record: '+err.message);}finally{paymentBusy=false;b.disabled=false;}});
-const beforePersonalRender=render;render=function(){beforePersonalRender();refreshPersonal();};onAuthStateChanged(auth,user=>{$('preferredName').value=user?(readWalletLocal('personal').name||''):'';refreshPersonal();refreshPremium();if(user)renderSubscriptions();});refreshPersonal();refreshPremium();
+const beforePersonalRender=render;render=function(){beforePersonalRender();refreshPersonal();};onAuthStateChanged(auth,user=>{$('preferredName').value=user?(user.displayName||''):'';refreshPersonal();refreshPremium();if(user)renderSubscriptions();});refreshPersonal();refreshPremium();
 
 /* ENGENE WALLET — MEMBERSHIP UPDATE */
 
@@ -1964,7 +1823,6 @@ membershipCard.innerHTML = `
     <p>Subscription tracker</p>
     <p>Financial calendar</p>
     <p>Monthly reports</p>
-    <p>Receipt gallery</p>
     <p>Gradient themes — planned</p>
     <button class="primary" id="premiumTrialNew">
       Try Premium
@@ -2590,6 +2448,29 @@ const vipPreviousPage=showPage;showPage=function(p){vipPreviousPage(p);if(p==='v
 const compactStyle=document.createElement('style');compactStyle.textContent="\n/* Compact layout: preserve theme colors and comfortable touch targets. */\nbody{font-size:13px!important;line-height:1.4}\nheader{padding:12px 16px!important;border-radius:0 0 16px 16px!important}\nheader h1{font-size:19px!important}header p{font-size:11px!important;margin-top:2px!important}\nmain{max-width:760px!important;padding:14px 12px 86px!important}\n.card,.premium-hero{padding:13px!important;margin-bottom:10px!important;border-radius:14px!important}\nh2,.card h2{font-size:16px!important;margin-bottom:9px!important}h3{font-size:14px!important}.page-title{font-size:19px!important}.page-subtitle{margin-bottom:11px!important;font-size:12px!important}\n.balance-card h2{font-size:27px!important;margin:6px 0!important}.stats,.quick-grid,.premium-grid,.archive-summary,.wallet-tools{gap:7px!important}.stats{margin-bottom:10px!important}.stat,.archive-stat,.premium-feature{padding:10px!important;border-radius:12px!important}.stat h3{font-size:16px!important;margin-top:4px!important}\nbutton{padding:9px 11px!important;min-height:36px;font-size:12px!important}.primary{margin-top:6px!important}input,select,textarea{padding:9px 10px!important;margin:4px 0!important;font-size:13px!important;min-height:38px}input[type=checkbox]{min-height:0!important}\n.quick-card{padding:10px!important;border-radius:12px!important}.quick-photo{width:32px!important;height:32px!important;margin-bottom:5px!important}.quick-card span,.premium-feature span{font-size:21px!important;margin-bottom:4px!important}.quick-card small{font-size:11px!important;margin-top:2px!important}\n.transaction,.goal,.budget-item,.settings-row,.archive-category,.vip-item{padding:9px 0!important;gap:7px!important}.category-photo{width:35px!important;height:35px!important}.transaction-details small{font-size:11px!important;margin:2px 0!important}.goal-meta{margin-top:5px!important}.progress-track{height:7px!important;margin:7px 0!important}.section-heading{margin-bottom:8px!important}.chart{height:155px!important}.empty,.status{font-size:12px!important;padding:5px 0!important}.nav-photo{width:27px!important;height:27px!important}.nav button{padding:6px 2px!important;font-size:10px!important;gap:3px!important}.nav{gap:4px!important}.wallet-dialog{padding:15px!important}.calendar-day{min-height:48px!important}.vip-item img{width:60px!important;height:76px!important}\n#vipTabs{display:block!important;margin-bottom:9px}#vipToolSelect{width:100%}#vipPanel details>summary{cursor:pointer;font-weight:bold;padding:9px 0}#vipPanel details{margin-bottom:8px}#vipPanel label{display:block}#vipPanel label input[type=checkbox]{display:inline-block;width:auto}\n@media(max-width:600px){main{padding:11px 10px 85px!important}.nav{padding:5px 4px max(5px,env(safe-area-inset-bottom))!important}.nav button{font-size:9px!important;min-height:44px}.quick-card{min-height:64px}.transaction{flex-wrap:wrap}}\n";document.head.append(compactStyle);
 const vipToolSelect=document.createElement('select');vipToolSelect.id='vipToolSelect';vipToolSelect.setAttribute('aria-label','Choose VIP tool');vipToolSelect.innerHTML=Object.entries(vipNames).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');vipToolSelect.value=vipTab;$('vipTabs').replaceChildren(vipToolSelect);vipToolSelect.addEventListener('change',()=>{vipTab=vipToolSelect.value;vipEdit=null;renderVIP()});
 const compactVIPObserver=new MutationObserver(()=>{const form=$('vipForm');if(!form||form.parentElement.tagName==='DETAILS')return;const details=document.createElement('details');details.open=!!vipEdit;const summary=document.createElement('summary');summary.textContent=vipEdit?'Edit item':'＋ Add new item';form.before(details);details.append(summary,form);});compactVIPObserver.observe($('vipPanel'),{childList:true});
+
+// Consolidate appearance settings and keep privacy last.
+const appearanceArea=document.createElement('div');
+appearanceArea.className='card';appearanceArea.id='appearanceArea';
+appearanceArea.innerHTML='<h2>Appearance ♡</h2>';
+themeCard.before(appearanceArea);
+for(const card of [themeCard,photoThemeCard]){
+  card.classList.remove('card');
+  card.classList.add('appearance-group');
+  const heading=card.querySelector('h2');
+  if(heading){const h=document.createElement('h3');h.textContent=card===themeCard?'Regular themes':'VIP ENHA themes';heading.replaceWith(h);}
+  appearanceArea.append(card);
+}
+const appearanceStyle=document.createElement('style');appearanceStyle.textContent='#appearanceArea .appearance-group{padding:8px 0}#appearanceArea .appearance-group + .appearance-group{border-top:1px solid currentColor;margin-top:8px;padding-top:12px}#appearanceArea h3{margin-bottom:6px}';document.head.append(appearanceStyle);
+$('page-settings').append(privacyCard);
+
+const welcomeNameCard=document.createElement('section');
+welcomeNameCard.id='welcomeNameCard';welcomeNameCard.className='card hidden';
+welcomeNameCard.style.cssText='max-width:420px;margin:24px auto;padding:24px;text-align:center';
+welcomeNameCard.innerHTML=`<h2>Welcome to ENGENE Wallet ♡</h2><p>Your money, your little world.</p><h3 style="margin-top:20px">Let's get to know you</h3><p>What would you like us to call you?</p><form id="welcomeNameForm" style="margin-top:16px"><label for="welcomeNameInput">Your name or nickname</label><input id="welcomeNameInput" maxlength="50" required autocomplete="nickname" placeholder="Enter your preferred name"><button class="primary" type="submit">Let's get started ♡</button></form><p id="welcomeNameStatus" role="status" class="status"></p>`;
+$('walletSection').before(welcomeNameCard);
+onAuthStateChanged(auth,user=>{const needs=!!user&&!user.displayName?.trim();welcomeNameCard.classList.toggle('hidden',!needs);$('walletSection').classList.toggle('hidden',!user||needs);$('welcomeNameInput').value=needs?(readWalletLocal('personal').name||''):'';$('welcomeNameStatus').textContent='';});
+$('welcomeNameForm').onsubmit=async e=>{e.preventDefault();const user=currentUser,name=$('welcomeNameInput').value.trim();if(!user||!name){$('welcomeNameStatus').textContent='Please enter your preferred name.';return;}const b=e.currentTarget.querySelector('button');b.disabled=true;try{await updateProfile(user,{displayName:name});if(currentUser?.uid!==user.uid)return;$('preferredName').value=name;welcomeNameCard.classList.add('hidden');$('walletSection').classList.remove('hidden');showPage('home');refreshPersonal();}catch(err){$('welcomeNameStatus').textContent='Could not save your name. Please try again.';}finally{b.disabled=false;}};
 </script>
 </body>
 </html>
