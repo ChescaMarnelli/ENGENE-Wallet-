@@ -2785,6 +2785,411 @@ refreshWishPriority();
 
 // END CUSTOM WISHLIST PRIORITIES
 
+// ==========================================
+// WISHLIST SAVINGS SYNCHRONIZATION
+// ==========================================
+
+const wishSavingsSummary = document.createElement("div");
+
+wishSavingsSummary.className = "card";
+wishSavingsSummary.id = "wishSavingsSummary";
+
+wishSavingsSummary.innerHTML = `
+  <p class="savings-summary-label">Total Savings</p>
+  <h2 id="combinedSavingsTotal">₱0.00</h2>
+
+  <div class="savings-summary-grid">
+    <div class="savings-summary-item">
+      <small>Personal Savings</small>
+      <strong id="personalSavingsTotal">₱0.00</strong>
+    </div>
+
+    <div class="savings-summary-item">
+      <small>Wishlist Savings</small>
+      <strong id="wishlistSavingsTotal">₱0.00</strong>
+    </div>
+  </div>
+`;
+
+const wishSavingsCard = document.createElement("div");
+
+wishSavingsCard.className = "card";
+wishSavingsCard.id = "wishSavingsCard";
+
+wishSavingsCard.innerHTML = `
+  <div class="wish-savings-heading">
+    <h2>Wishlist Savings ♡</h2>
+    <span class="wish-view-only">View only</span>
+  </div>
+
+  <p class="empty">
+    A little progress toward your wishes.
+  </p>
+
+  <div id="wishSavingsOverview"></div>
+
+  <div class="wish-savings-total">
+    <span>Total Wishlist Savings</span>
+    <strong id="wishSavingsSubtotal">₱0.00</strong>
+  </div>
+
+  <p class="wish-savings-note">
+    Manage your wishlist savings directly
+    from My Wishlist.
+  </p>
+
+  <button
+    type="button"
+    class="secondary"
+    id="openWishlistSavings"
+  >
+    Go to Wishlist →
+  </button>
+`;
+
+const savingsPageElement = $("page-savings");
+
+savingsPageElement
+  .querySelector(".page-subtitle")
+  .after(wishSavingsSummary);
+
+savingsPageElement.appendChild(wishSavingsCard);
+
+$("openWishlistSavings").onclick = () => {
+  showPage("wishlist");
+};
+
+function validSavingsAmount(value) {
+  const amount = Number(value);
+
+  return Number.isFinite(amount)
+    ? Math.max(0, amount)
+    : 0;
+}
+
+function renderWishlistSavingsOverview() {
+
+  const savedWishes = wishRecords.filter(w =>
+    !w.granted &&
+    validSavingsAmount(w.saved) > 0
+  );
+
+  const personalTotal = goals.reduce(
+    (sum, goal) =>
+      sum + validSavingsAmount(goal.saved),
+    0
+  );
+
+  const challengeTotal = challenges.reduce(
+    (sum, challenge) =>
+      sum + validSavingsAmount(challenge.saved),
+    0
+  );
+
+  const wishlistTotal = savedWishes.reduce(
+    (sum, wish) =>
+      sum + validSavingsAmount(wish.saved),
+    0
+  );
+
+  const personalSavings =
+    personalTotal + challengeTotal;
+
+  $("personalSavingsTotal").textContent =
+    money(personalSavings);
+
+  $("wishlistSavingsTotal").textContent =
+    money(wishlistTotal);
+
+  $("combinedSavingsTotal").textContent =
+    money(personalSavings + wishlistTotal);
+
+  $("wishSavingsSubtotal").textContent =
+    money(wishlistTotal);
+
+  $("wishSavingsOverview").innerHTML =
+    savedWishes.length
+
+    ? savedWishes.map(w => {
+
+      const saved = validSavingsAmount(w.saved);
+      const target = validSavingsAmount(w.price);
+
+      const progress = target > 0
+        ? Math.min(100, saved / target * 100)
+        : 0;
+
+      return `
+        <div class="wish-saving-item">
+
+          <div class="wish-saving-top">
+
+            ${
+              safeWishURL(w.photo)
+              ? `
+                <img
+                  class="wish-saving-photo"
+                  src="${esc(safeWishURL(w.photo))}"
+                  alt=""
+                  referrerpolicy="no-referrer"
+                >
+              `
+              : `
+                <div class="wish-saving-placeholder">
+                  ♡
+                </div>
+              `
+            }
+
+            <div class="wish-saving-details">
+              <strong>${esc(w.name)}</strong>
+
+              <small>
+                ${money(saved)} / ${money(target)}
+              </small>
+            </div>
+
+            <span class="wish-saving-percent">
+              ${Math.round(progress)}%
+            </span>
+
+          </div>
+
+          <div class="progress-track">
+            <div
+              class="progress-fill"
+              style="width:${progress}%"
+            ></div>
+          </div>
+
+          <p class="wish-saving-remaining">
+            ${
+              progress >= 100
+              ? "Ready to Buy ♡"
+              : money(Math.max(0, target - saved))
+                + " left to save"
+            }
+          </p>
+
+        </div>
+      `;
+
+    }).join("")
+
+    : `
+      <div class="wish-savings-empty">
+        <span>♡</span>
+        <p>No wishlist savings yet.</p>
+        <small>
+          Your saved wishes will automatically
+          appear here.
+        </small>
+      </div>
+    `;
+}
+
+// Refresh whenever existing financial data changes.
+
+const renderBeforeWishSavings = render;
+
+render = function () {
+  renderBeforeWishSavings();
+  renderWishlistSavingsOverview();
+};
+
+// Refresh whenever the Savings page opens.
+
+const showPageBeforeWishSavings = showPage;
+
+showPage = function (page) {
+  showPageBeforeWishSavings(page);
+
+  if (page === "savings") {
+    renderWishlistSavingsOverview();
+  }
+};
+
+// Theme-aware styling
+
+const wishSavingsCSS = document.createElement("style");
+
+wishSavingsCSS.textContent = `
+
+  #wishSavingsSummary {
+    background: var(--soft);
+    padding: 18px;
+  }
+
+  .savings-summary-label {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+
+  #combinedSavingsTotal {
+    color: var(--dark);
+    font-size: 28px;
+    margin-bottom: 15px;
+  }
+
+  .savings-summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .savings-summary-item {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 12px;
+    min-width: 0;
+  }
+
+  .savings-summary-item small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 5px;
+  }
+
+  .savings-summary-item strong {
+    color: var(--dark);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+
+  .wish-savings-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .wish-view-only {
+    background: var(--soft);
+    color: var(--dark);
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .wish-saving-item {
+    padding: 13px;
+    background: var(--light);
+    border-radius: 13px;
+    margin-top: 10px;
+  }
+
+  .wish-saving-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .wish-saving-photo,
+  .wish-saving-placeholder {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+
+  .wish-saving-placeholder {
+    display: grid;
+    place-items: center;
+    background: var(--soft);
+    color: var(--pink);
+    font-size: 23px;
+  }
+
+  .wish-saving-details {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .wish-saving-details strong {
+    display: block;
+    color: var(--dark);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .wish-saving-details small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 4px;
+  }
+
+  .wish-saving-percent {
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--dark);
+  }
+
+  .wish-saving-remaining {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 7px;
+  }
+
+  .wish-savings-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid var(--soft);
+    margin-top: 15px;
+    padding-top: 14px;
+    font-size: 13px;
+    color: var(--dark);
+  }
+
+  .wish-savings-note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    margin: 13px 0;
+  }
+
+  #openWishlistSavings {
+    width: 100%;
+    font-size: 12px;
+  }
+
+  .wish-savings-empty {
+    padding: 22px 10px;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .wish-savings-empty span {
+    font-size: 30px;
+    color: var(--pink);
+  }
+
+  .wish-savings-empty p {
+    font-size: 13px;
+    margin: 6px 0;
+  }
+
+  .wish-savings-empty small {
+    font-size: 11px;
+  }
+
+`;
+
+document.head.appendChild(wishSavingsCSS);
+
+renderWishlistSavingsOverview();
+
+// ==========================================
+// END WISHLIST SAVINGS SYNCHRONIZATION
+// ==========================================
+
 </script>
 <style>
 /* iOS and mobile safe-area support */
