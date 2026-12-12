@@ -5,6 +5,7 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -731,6 +732,7 @@ function renderDailySummary() {
 // ==========================================
 
 const searchPanel = document.createElement("div");
+searchPanel.className="wallet-search-panel";
 
 searchPanel.innerHTML = `
   <input id="walletSearch"
@@ -738,13 +740,13 @@ searchPanel.innerHTML = `
 
   <div class="wallet-tools">
     <select id="filterType">
-      <option value="">All types</option>
+      <option value="">All Types</option>
       <option value="expense">Expenses</option>
       <option value="income">Income</option>
     </select>
 
     <select id="filterCategory">
-      <option value="">All categories</option>
+      <option value="">All Categories</option>
     </select>
 
     <div>
@@ -768,7 +770,7 @@ function refreshCategoryFilters() {
   const oldValue = $("filterCategory").value;
 
   $("filterCategory").innerHTML =
-    '<option value="">All categories</option>' +
+    '<option value="">All Categories</option>' +
     categories.map(c =>
       `<option value="${esc(c)}">${esc(c)}</option>`
     ).join("");
@@ -2617,7 +2619,15 @@ const gridV2=$('categoryPicker');gridV2.hidden=false;const compactV2=$('compactC
 // Written dates overlay the original date inputs without changing their stored values.
 function syncWrittenDates(){document.querySelectorAll('input[type=date]').forEach(el=>{if(!el.parentElement.classList.contains('v2-date-wrap')){const w=document.createElement('span');w.className='v2-date-wrap';el.before(w);w.append(el);const label=document.createElement('span');label.className='v2-date-text';w.append(label);}el.parentElement.querySelector('.v2-date-text').textContent=writtenDate(el.value)||'Select date';});}document.addEventListener('input',syncWrittenDates);document.addEventListener('change',syncWrittenDates);document.addEventListener('reset',()=>setTimeout(syncWrittenDates,0));const oldRenderV2=render;render=function(){oldRenderV2();syncWrittenDates();};syncWrittenDates();
 // Read-only wishlist savings use existing wish records, never duplicate transactions.
-const wishSavingsV2=document.createElement('div');wishSavingsV2.className='card';wishSavingsV2.innerHTML='<h2>Wishlist Savings ♡</h2><div id="v2WishSavings"></div><button type="button" class="secondary" data-go="wishlist">Open Wishlist</button>';$('page-savings').append(wishSavingsV2);function drawWishSavingsV2(){$('v2WishSavings').innerHTML=wishRecords.filter(w=>!w.granted).map(w=>`<p>${esc(w.name)} · ${money(w.saved||0)} / ${money(w.price)}</p>`).join('')||'<p class="empty">No active wishes yet.</p>';}const oldWishV2=renderWishes;renderWishes=function(){oldWishV2();drawWishSavingsV2();};drawWishSavingsV2();
+const wishSavingsV2=document.createElement('div');wishSavingsV2.className='card';wishSavingsV2.innerHTML='<h2>Wishlist Savings ♡</h2><div id="v2WishSavings"></div><button type="button" class="secondary" data-go="wishlist">Go to Wishlist →</button><p class="ws-caption">Manage your wishlist savings in My Wishlist.</p>';$('page-savings').append(wishSavingsV2);function drawWishSavingsV2(){
+ const active=wishRecords.filter(w=>!w.granted);
+ const saved=active.reduce((n,w)=>n+(Number(w.saved)||0),0), target=active.reduce((n,w)=>n+(Number(w.price)||0),0);
+ $('v2WishSavings').innerHTML=`<div class="ws-summary"><small>Total Wishlist Savings</small><h2>${money(saved)}</h2><small>Saved towards your little wishes ♡</small></div><p class="ws-caption">Little things you're saving for.</p>`+ (active.map(w=>{
+ const v=Number(w.saved)||0,t=Number(w.price)||0,p=t>0?Math.max(0,Math.min(100,v/t*100)):0;
+ return `<div class="ws-item"><div class="ws-row">${safeWishURL(w.photo)?`<img src="${esc(safeWishURL(w.photo))}" alt="" referrerpolicy="no-referrer">`:'<span class="ws-heart">♡</span>'}<div class="ws-name"><strong>${esc(w.name)}</strong><small>${money(v)} / ${money(t)}</small></div><strong>${Math.round(p)}%</strong></div><div class="progress-track"><div class="progress-fill" style="width:${p}%"></div></div><small>${money(Math.max(0,t-v))} remaining</small></div>`;
+ }).join('')||'<p class="empty">No active wishes yet.</p>')+`<div class="ws-total"><span>Total saved</span><strong>${money(saved)} / ${money(target)}</strong></div>`;
+}
+const oldWishV2=renderWishes;renderWishes=function(){oldWishV2();drawWishSavingsV2();};drawWishSavingsV2();
 function v2Tabs(page,groups){const bar=document.createElement('div');bar.className='tabs v2-tabs';const all=groups.flatMap(g=>g[1]).filter(Boolean);if(!all.length)return;all[0].before(bar);function select(i){groups.forEach((g,j)=>g[1].filter(Boolean).forEach(n=>n.classList.toggle('v2-tab-hidden',i!==j)));[...bar.children].forEach((b,j)=>b.classList.toggle('active',i===j));}groups.forEach(([name],i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>select(i);bar.append(b);});select(0);}
 const savingsCards=[...$('page-savings').querySelectorAll(':scope > .card')];function withNotice(c){return c?[...(c.previousElementSibling?.classList.contains('premium-notice')?[c.previousElementSibling]:[]),c]:[];}v2Tabs($('page-savings'),[['My Goals',[...withNotice(savingsCards[0]),...withNotice(savingsCards[1])]],['Challenges',withNotice(savingsCards[2])],['Wishlist',[wishSavingsV2]]]);
 const journeySlots=integratedSlots.filter(x=>x.page==='journey');v2Tabs(journeyPage,journeySlots.map(x=>[vipNames[x.key],[x.card]]));
@@ -2662,9 +2672,22 @@ body{min-height:100vh;min-height:100dvh;}
 .v2-inner{box-shadow:none!important;margin:0!important;padding:8px 0!important;background:transparent!important}.v2-tabs{display:flex;gap:6px;overflow-x:auto}.v2-tabs button{flex:1 0 auto;white-space:nowrap}.v2-tab-hidden{display:none!important}.v2-quick{display:block!important}.v2-quick details{margin:10px 0}.v2-quick summary{cursor:pointer;padding:10px 4px;font-weight:bold;color:var(--dark)}.v2-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v2-date-wrap{position:relative;display:block;min-width:0}.v2-date-wrap input{color:transparent!important;width:100%}.v2-date-text{position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;pointer-events:none;color:var(--dark);font-size:12px}.amount-sheet{position:fixed!important;inset:auto 0 0!important;margin:0 auto!important;border-radius:20px 20px 0 0!important;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))!important}.amount-sheet .cute-amount{overflow-wrap:anywhere}.amount-sheet .cute-keys button:last-child{grid-column:1/-1}.wallet-toast{bottom:auto!important;top:12px!important}#categoryPicker{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));max-height:210px;overflow:auto;gap:5px}#categoryPicker .category-choice{min-width:0;padding:5px!important}#categoryPicker img{width:30px!important;height:30px!important}#categoryPicker span{font-size:10px;overflow-wrap:anywhere}
 
 .v2-unused-category{display:none!important}.v2-minimal-total{display:flex!important;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;color:var(--dark)!important;font-size:14px;background:none!important;border:0!important;padding:0!important}.v2-minimal-total label,.v2-minimal-total #calculatedTotal{color:var(--dark)!important;font-size:14px!important;font-weight:600!important;background:none!important;border:0!important;padding:0!important;margin:0!important;width:auto!important;box-shadow:none!important}.v2-custom-category{font-size:11px!important;padding:6px 10px!important;margin:5px 0 10px!important;width:auto!important}.v2-transactions #categoryPicker{max-height:260px;overflow-y:auto;overflow-x:hidden}.v2-transactions .compact-entry{max-width:none}.v2-transactions #categoryPicker .category-choice{min-height:65px;white-space:normal}
-</style></body>
+</style>
+<style>
+/* Wishlist savings: read-only, theme-aware cards */
+#v2WishSavings .ws-summary{background:var(--soft);border-radius:14px;padding:14px;margin:8px 0 12px;color:var(--dark)}
+#v2WishSavings .ws-summary h2{font-size:24px!important;margin:5px 0!important}
+.ws-caption{font-size:12px;color:var(--muted);margin:8px 0;text-align:center}
+.ws-item{background:var(--white);border:1px solid var(--soft);border-radius:13px;padding:11px;margin:8px 0;color:var(--dark)}
+.ws-row,.ws-total{display:flex;align-items:center;gap:9px;justify-content:space-between}.ws-name{flex:1;min-width:0;overflow-wrap:anywhere}.ws-item small,.ws-summary small{display:block;color:var(--muted);font-size:11px}.ws-row img,.ws-heart{width:40px;height:40px;border-radius:10px;object-fit:cover;flex-shrink:0}.ws-heart{display:grid;place-items:center;background:var(--soft);color:var(--dark);font-size:24px}.ws-total{border-top:1px solid var(--soft);padding:10px 0;font-size:12px}
+/* Slight reduction only; retain edit/delete and original transaction markup */
+#history .transaction{padding:8px 0!important;gap:6px!important}#history .category-photo{width:33px!important;height:33px!important}#history .transaction-details{font-size:12px!important}#history .transaction-details small{font-size:11px!important}#history button{padding:8px 10px!important;min-height:36px}
+.wallet-search-panel{margin-bottom:8px}.wallet-search-panel .wallet-tools{gap:6px!important}.wallet-search-panel input,.wallet-search-panel select{border:1px solid var(--soft)!important;border-radius:10px!important;padding:8px 10px!important;min-height:36px!important;font-size:12px!important;color:var(--dark);background:var(--white)}.wallet-search-panel select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23987c89' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:28px!important}.wallet-search-panel small,.wallet-search-panel p{font-size:11px!important}.wallet-search-panel #clearFilters{font-size:12px!important;padding:8px 10px!important}
+/* Compact amount entry, without altering confirmation dialogs or toast */
+.wallet-dialog.amount-sheet{width:min(94vw,380px)!important;max-height:75dvh!important;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))!important}.amount-sheet .cute-keys{gap:5px!important}.amount-sheet .cute-keys button{min-height:36px!important;padding:6px 4px!important}.amount-sheet .cute-amount{font-size:23px!important;padding:9px!important;margin:6px 0!important}.amount-sheet h2{margin-bottom:5px!important}.amount-sheet .cute-actions{gap:6px!important}.amount-sheet .cute-actions button{margin-top:5px!important}
+</style>
+</body>
 </html>
-
 
 
 
