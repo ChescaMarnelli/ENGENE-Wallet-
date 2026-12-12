@@ -2553,6 +2553,238 @@ const priorFinalRender=render;render=function(){priorFinalRender();refreshWallet
 onAuthStateChanged(auth,()=>{activeWalletId='';allWalletTransactions=[];refreshWalletPicker();loadCustomCategories();});
 loadCustomCategories();refreshWalletPicker();
 
+// CUSTOM WISHLIST PRIORITIES
+
+const wishPriorityDefaults = [
+  "Little Wish",
+  "Really Want",
+  "Must Have"
+];
+
+const wishPriorityValues = [
+  "Low",
+  "Medium",
+  "High"
+];
+
+function wishPriorityKey() {
+  return "wish-priorities-" + (currentUser?.uid || "guest");
+}
+
+function getWishPriorityNames() {
+  try {
+    const names = JSON.parse(
+      localStorage.getItem(wishPriorityKey())
+    );
+
+    if (
+      Array.isArray(names) &&
+      names.length === 3 &&
+      names.every(n => typeof n === "string" && n.trim())
+    ) {
+      return names;
+    }
+  } catch {}
+
+  return [...wishPriorityDefaults];
+}
+
+const wishPrioritySelect = $("wishPriority");
+
+wishPrioritySelect.innerHTML = `
+  <option value="" selected>No priority</option>
+  <option value="Low">Little Wish</option>
+  <option value="Medium">Really Want</option>
+  <option value="High">Must Have</option>
+`;
+
+wishPrioritySelect.hidden = true;
+wishPrioritySelect.style.display = "none";
+
+const wishPriorityBox = document.createElement("div");
+
+wishPriorityBox.className = "wish-priority-box";
+
+wishPriorityBox.innerHTML = `
+  <div class="wish-priority-heading">
+    <span>Priority (optional)</span>
+    <button type="button" id="editWishPriority">
+      Customize
+    </button>
+  </div>
+
+  <div class="wish-priority-options">
+    <button type="button" data-priority="Low">
+      Little Wish
+    </button>
+
+    <button type="button" data-priority="Medium">
+      Really Want
+    </button>
+
+    <button type="button" data-priority="High">
+      Must Have
+    </button>
+  </div>
+`;
+
+wishPrioritySelect.after(wishPriorityBox);
+
+function refreshWishPriority() {
+  const names = getWishPriorityNames();
+
+  wishPriorityBox
+    .querySelectorAll("[data-priority]")
+    .forEach((button, index) => {
+      button.textContent = names[index];
+
+      const active =
+        button.dataset.priority === wishPrioritySelect.value;
+
+      button.classList.toggle("selected", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+}
+
+wishPriorityBox
+  .querySelectorAll("[data-priority]")
+  .forEach(button => {
+    button.onclick = () => {
+      wishPrioritySelect.value =
+        wishPrioritySelect.value === button.dataset.priority
+          ? ""
+          : button.dataset.priority;
+
+      refreshWishPriority();
+    };
+  });
+
+$("editWishPriority").onclick = async () => {
+  const names = getWishPriorityNames();
+  const updated = [];
+
+  for (let i = 0; i < 3; i++) {
+    const name = await cutePrompt(
+      "Customize " + wishPriorityDefaults[i],
+      names[i]
+    );
+
+    if (name === null) return;
+
+    updated.push(
+      name.trim().slice(0, 24) || wishPriorityDefaults[i]
+    );
+  }
+
+  localStorage.setItem(
+    wishPriorityKey(),
+    JSON.stringify(updated)
+  );
+
+  refreshWishPriority();
+  renderWishes();
+};
+
+$("wishForm").addEventListener("reset", () => {
+  queueMicrotask(refreshWishPriority);
+});
+
+wishPage.addEventListener("click", e => {
+  if (e.target.closest('[data-wish="edit"]')) {
+    queueMicrotask(refreshWishPriority);
+  }
+});
+
+const originalWishRender = renderWishes;
+
+renderWishes = function () {
+  originalWishRender();
+
+  const names = getWishPriorityNames();
+
+  document
+    .querySelectorAll("#wishList .wish-card, #wishGranted .wish-card")
+    .forEach(card => {
+      const paragraph = card.querySelector("p");
+
+      if (!paragraph) return;
+
+      const parts = paragraph.textContent.split(" · ");
+      const index = wishPriorityValues.indexOf(parts[0]);
+
+      if (index !== -1) {
+        parts[0] = names[index];
+        paragraph.textContent = parts.join(" · ");
+      } else if (!parts[0]) {
+        paragraph.textContent = parts.slice(1).join(" · ");
+      }
+    });
+
+  refreshWishPriority();
+};
+
+onAuthStateChanged(auth, () => {
+  refreshWishPriority();
+  renderWishes();
+});
+
+const wishPriorityStyle = document.createElement("style");
+
+wishPriorityStyle.textContent = `
+  .wish-priority-box {
+    margin: 8px 0 14px;
+  }
+
+  .wish-priority-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  #editWishPriority {
+    background: transparent !important;
+    color: var(--pink) !important;
+    padding: 5px 0;
+    font-size: 11px;
+    box-shadow: none !important;
+  }
+
+  .wish-priority-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .wish-priority-options button {
+    background: var(--white) !important;
+    color: var(--dark) !important;
+    border: 1px solid var(--soft);
+    border-radius: 25px;
+    padding: 10px 4px;
+    font-size: 11px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    box-shadow: none !important;
+    transition: background .2s, color .2s;
+  }
+
+  .wish-priority-options button.selected {
+    background: var(--pink) !important;
+    color: #fff !important;
+    border-color: var(--pink);
+  }
+`;
+
+document.head.appendChild(wishPriorityStyle);
+
+refreshWishPriority();
+
+// END CUSTOM WISHLIST PRIORITIES
+
 </script>
 <style>
 /* iOS and mobile safe-area support */
