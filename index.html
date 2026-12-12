@@ -3,6 +3,9 @@
 
 
 
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -262,7 +265,7 @@ function categoryPicker() {
   $("categoryPicker").innerHTML = categories.map(c => `
     <button type="button"
       class="category-choice ${selectedCategory === c ? "selected" : ""}"
-      data-category="${c}">
+      data-category="${esc(c)}">
       <img src="${categoryPhotos[c] || categoryPhotos.Other}"
         alt="${esc(c)}">
       <span>${c === "Other" ? "Others" : c}</span>
@@ -311,7 +314,7 @@ $("transactionForm").addEventListener("submit", async e => {
         date,
         type: currentType,
         category: selectedCategory,
-        walletId: walletVIP() ? $("vipWalletPicker").value : "",
+        walletId: $("vipWalletPicker").value,
         createdAt: serverTimestamp()
       }
     );
@@ -319,7 +322,7 @@ $("transactionForm").addEventListener("submit", async e => {
     $("transactionForm").reset();
     $("calculatedTotal").textContent=money(0);
     $("date").value = today();
-    selectedCategory = "Food";
+    selectedCategory = currentType === "income" ? "Allowance" : "Food";
     categoryPicker();
 
     $("transactionStatus").textContent = "Transaction saved ♡";
@@ -330,7 +333,7 @@ $("transactionForm").addEventListener("submit", async e => {
 });
 async function removeRecord(id,message){if(!currentUser||!await cuteConfirm(message))return;try{await deleteDoc(doc(db,"users",currentUser.uid,"transactions",id));walletToast("Deleted ♡")}catch(err){walletToast("Could not delete: "+err.message)}}
 $("history").addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(b)removeRecord(b.dataset.delete,"Delete this transaction?")});
-function loadTransactions(){if(!currentUser)return;const q=query(collection(db,"users",currentUser.uid,"transactions"));unsubscribeTransactions=onSnapshot(q,snap=>{transactions=[];goals=[];budgets=[];challenges=[];reports=[];categoryPrefs={};plannerRecords=[];wishRecords=[];debts=[];vipRecords=[];snap.forEach(d=>{const x={id:d.id,...d.data()};if(x.recordType==="vipTool")vipRecords.push(x);else if(x.recordType==="debt")debts.push(x);else if(x.recordType==="planner")plannerRecords.push(x);else if(x.recordType==="wish")wishRecords.push(x);else if(x.recordType==="goal")goals.push(x);else if(x.recordType==="budget")budgets.push(x);else if(x.recordType==="challenge")challenges.push(x);else if(x.recordType==="report")reports.push(x);else if(x.recordType==="categoryPhoto")categoryPrefs[x.category]=x.url;else transactions.push(x)});transactions.sort((a,b)=>(b.date||"").localeCompare(a.date||""));render();
+function loadTransactions(){if(!currentUser)return;const q=query(collection(db,"users",currentUser.uid,"transactions"));unsubscribeTransactions=onSnapshot(q,snap=>{transactions=[];goals=[];budgets=[];challenges=[];reports=[];categoryPrefs={};plannerRecords=[];wishRecords=[];debts=[];vipRecords=[];snap.forEach(d=>{const x={id:d.id,...d.data()};if(x.recordType==="vipTool")vipRecords.push(x);else if(x.recordType==="debt")debts.push(x);else if(x.recordType==="planner")plannerRecords.push(x);else if(x.recordType==="wish")wishRecords.push(x);else if(x.recordType==="goal")goals.push(x);else if(x.recordType==="budget")budgets.push(x);else if(x.recordType==="challenge")challenges.push(x);else if(x.recordType==="report")reports.push(x);else if(x.recordType==="categoryPhoto")categoryPrefs[x.category]=x.url;else transactions.push(x)});transactions.sort((a,b)=>(b.date||"").localeCompare(a.date||""));allWalletTransactions=transactions.slice();applyWalletScope();render();
 renderGoals();
 renderChallenges();
 renderSpendingAnalytics();},err=>{$("transactionStatus").textContent="Could not load wallet data: "+err.message})}
@@ -1845,7 +1848,7 @@ membershipCard.innerHTML = `
     <p>Concert savings planner</p>
     <p>Comeback planner</p>
     <p>Merchandise order tracker</p>
-    <p>Multiple wallets</p>
+    <p>Multiple wallets — free for everyone</p>
     <p>Annual reports</p>
     <p>Yearly savings recap</p>
     <button class="primary" id="vipTrialNew">
@@ -2514,6 +2517,42 @@ document.addEventListener('click',e=>{const i=e.target.closest('input[type=date]
 
 // Reuse the existing manifest icon for Apple Home Screen installation.
 fetch(new URL('./manifest.webmanifest',document.baseURI)).then(r=>{if(!r.ok)throw Error('Manifest unavailable');return r.json();}).then(m=>{const icons=(m.icons||[]).filter(i=>i.src&&(!i.type||i.type==='image/png')&&(!i.purpose||i.purpose.split(' ').includes('any')));const icon=icons.find(i=>(i.sizes||'').split(' ').includes('192x192'))||icons.find(i=>(i.sizes||'').split(' ').includes('180x180'))||icons[0];if(icon&&!document.querySelector('link[rel="apple-touch-icon"]')){const link=document.createElement('link');link.rel='apple-touch-icon';link.href=new URL(icon.src,new URL('./manifest.webmanifest',document.baseURI)).href;document.head.appendChild(link);}}).catch(()=>{});
+
+// Compact settings, category menus and free wallets.
+const finalUpdateStyle=document.createElement('style');finalUpdateStyle.textContent=`
+#page-settings .settings-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:36px;font-weight:700;font-size:14px}#page-settings .settings-fold>summary::-webkit-details-marker{display:none}#page-settings .settings-fold>summary:after{content:'⌄';font-size:18px}#page-settings .settings-fold[open]>summary:after{content:'⌃'}#page-settings .settings-fold[open]>summary{margin-bottom:10px}#page-settings .settings-fold>.fold-body{min-width:0}#page-settings .privacy-fold .fold-body{max-height:280px;overflow:auto}#page-settings .studio-brand{pointer-events:none;padding:10px!important;margin-top:18px}#page-settings .studio-wordmark{font-size:23px}#appearanceArea .theme-tiles,#appearanceArea .photo-theme-list{display:flex!important;overflow-x:auto;gap:7px!important;scroll-snap-type:x proximity;padding:5px 0!important}#appearanceArea .theme-tile,#appearanceArea .photo-theme-option{flex:0 0 78px!important;width:78px!important;min-width:78px!important;scroll-snap-align:start;padding:4px!important;font-size:10px!important}#appearanceArea .theme-tile svg{width:100%!important;height:66px!important}#appearanceArea .photo-theme-option img{height:88px!important}#appearanceArea .photo-theme-option strong{font-size:10px!important} .custom-select-wrap{position:relative;min-width:0}.custom-select-trigger{display:flex;align-items:center;gap:6px;width:100%;text-align:left;background:var(--soft)!important;color:var(--dark)!important;border:1px solid var(--pink)!important;min-width:0}.custom-select-trigger span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.custom-select-trigger img,.custom-select-item img{width:24px;height:24px;object-fit:cover;border-radius:7px;flex:none}.custom-select-panel{position:absolute;top:100%;left:0;width:max(100%,220px);max-width:calc(100vw - 32px);z-index:1000;background:var(--light);color:var(--dark);border:1px solid var(--pink);border-radius:12px;padding:7px;box-shadow:0 6px 20px #0003}.custom-select-panel[hidden]{display:none!important}.custom-select-list{max-height:220px;overflow:auto;overscroll-behavior:contain}.custom-select-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent!important;color:var(--dark)!important}.custom-select-item[aria-selected=true]{background:var(--soft)!important}.custom-select-native{display:none!important}#headerWallet{max-width:145px;min-width:0}#headerWallet .custom-select-panel{left:auto;right:0}#headerWallet .custom-select-trigger{font-size:11px!important}#headerWallet[hidden]{display:none!important}#headerWallet .custom-select-panel button{white-space:normal} .header-inner{gap:8px} .header-inner h1{white-space:normal} #categoryPicker[hidden]{display:none!important}`;document.head.append(finalUpdateStyle);
+const expenseCategories=['Food','Transportation','School','Shopping','Health','Beauty','Personal Care','Clothing','Mobile Load','Internet','Utilities','Rent','Groceries','Entertainment','Gaming','Subscriptions','Gifts','Pets','Travel','Business','Debt Payment','Coffee & Drinks','Snacks','Laundry','Online Orders','K-pop Merchandise','Concerts','Donations','Family','Other'];
+const incomeCategories=['Allowance','Salary','Business','Gifts','Freelance','Bonus','Online Selling','Refund','Rewards','Scholarship','Family Support','Debt Repayment','Interest','Commission','Other'];
+const baseCategories=[...new Set([...expenseCategories,...incomeCategories,'Savings'])];
+let customCats=[];
+function categoryOptionsForType(){return [...new Set([...(currentType==='income'?incomeCategories:expenseCategories),...customCats])];}
+function optionMarkup(list){return list.map(c=>`<option value="${esc(c)}">${esc(c==='Other'?'Others':c)}</option>`).join('');}
+const originalCategoryPicker=categoryPicker;
+categoryPicker=function(){if(!categoryOptionsForType().includes(selectedCategory))selectedCategory=currentType==='income'?'Allowance':'Food';originalCategoryPicker();const el=$('compactCategory');el.innerHTML=optionMarkup(categoryOptionsForType());el.value=selectedCategory;syncCustomSelect(el);};
+const originalSetType=setType;setType=function(t){originalSetType(t);selectedCategory=t==='income'?'Allowance':'Food';categoryPicker();};
+loadCustomCategories=function(){customCats=[];if(currentUser){try{const a=JSON.parse(localStorage.getItem(categoryStorageKey())||'[]');if(Array.isArray(a))customCats=a.filter(x=>typeof x==='string'&&x.trim());}catch{}}categories.splice(0,categories.length,...new Set([...baseCategories,...customCats]));for(const c of categories)if(!Object.hasOwn(categoryPhotos,c))categoryPhotos[c]=makePinkCategory(c);categoryPicker();refreshCategoryFilters();const b=$('budgetCategory'),old=b.value;b.innerHTML=optionMarkup([...new Set([...expenseCategories,'Savings',...customCats])]);if([...b.options].some(o=>o.value===old))b.value=old;syncCustomSelect(b);syncCustomSelect($('filterCategory'));};
+customCategoryButton.onclick=async()=>{if(!currentUser)return;const raw=await cutePrompt('Enter your new category name:');const c=raw?.trim().slice(0,25);if(!c)return;if(categories.some(x=>x.toLowerCase()===c.toLowerCase()))return walletToast('This category already exists.');customCats.push(c);localStorage.setItem(categoryStorageKey(),JSON.stringify(customCats));selectedCategory=c;loadCustomCategories();};
+const customSelects=new Map();
+function syncCustomSelect(el){const w=customSelects.get(el);if(!w)return;const o=el.selectedOptions[0];w.label.textContent=o?.textContent||'Select';if(w.img){w.img.src=catPhoto(o?.value||'Other');}if(!w.panel.hidden)w.draw();}
+function makeCustomSelect(el,{photos=false,extra=null}={}){if(!el||customSelects.has(el))return;const wrap=document.createElement('div');wrap.className='custom-select-wrap';el.before(wrap);wrap.append(el);el.classList.add('custom-select-native');const trigger=document.createElement('button');trigger.type='button';trigger.className='custom-select-trigger';trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-label',el.getAttribute('aria-label')||'Choose category');const label=document.createElement('span');let img=null;if(photos){img=document.createElement('img');img.alt='';trigger.append(img);}trigger.append(label,document.createTextNode('⌄'));const panel=document.createElement('div');panel.className='custom-select-panel';panel.hidden=true;const search=document.createElement('input');search.type='search';search.placeholder='Search…';search.setAttribute('aria-label','Search options');const list=document.createElement('div');list.className='custom-select-list';list.setAttribute('role','listbox');panel.append(search,list);wrap.append(trigger,panel);function close(){panel.hidden=true;trigger.setAttribute('aria-expanded','false');}function draw(){list.replaceChildren();for(const o of el.options){if(!o.textContent.toLowerCase().includes(search.value.toLowerCase()))continue;const b=document.createElement('button');b.type='button';b.className='custom-select-item';b.setAttribute('role','option');b.setAttribute('aria-selected',String(o.value===el.value));if(photos){const i=document.createElement('img');i.alt='';i.src=catPhoto(o.value||'Other');b.append(i);}b.append(document.createTextNode(o.textContent));b.onclick=()=>{el.value=o.value;el.dispatchEvent(new Event('change',{bubbles:true}));close();syncCustomSelect(el);trigger.focus();};list.append(b);}if(!list.children.length)list.textContent='No matches';}if(extra){const b=document.createElement('button');b.type='button';b.className='secondary primary';b.textContent=extra.label;b.onclick=()=>{close();extra.action();};panel.append(b);}trigger.onclick=()=>{if(!panel.hidden)return close();for(const w of customSelects.values())w.close();search.value='';panel.hidden=false;trigger.setAttribute('aria-expanded','true');draw();};search.oninput=draw;wrap.addEventListener('keydown',e=>{if(e.key==='Escape'){close();trigger.focus();}});document.addEventListener('click',e=>{if(!wrap.contains(e.target))close();});el.addEventListener('change',()=>syncCustomSelect(el));new MutationObserver(()=>syncCustomSelect(el)).observe(el,{childList:true,subtree:true});customSelects.set(el,{label,img,panel,draw,close});syncCustomSelect(el);}
+for(const id of ['compactCategory','budgetCategory','filterCategory'])makeCustomSelect($(id),{photos:true,extra:id==='compactCategory'?{label:'+ Custom category',action:()=>customCategoryButton.click()}:null});customCategoryButton.hidden=true;
+// Move existing settings content, retaining original controls and handlers.
+const settings=$('page-settings'),logout=$('logoutButton');logout.remove();
+for(const card of [...settings.children]){if(!card.classList.contains('card')||card===studioAbout)continue;const heading=card.querySelector(':scope > h2');if(!heading)continue;const details=document.createElement('details');details.className='settings-fold'+(card===privacyCard?' privacy-fold':'');const summary=document.createElement('summary');summary.textContent=heading.textContent;heading.remove();const body=document.createElement('div');body.className='fold-body';body.append(...card.childNodes);details.append(summary,body);card.append(details);}
+settings.append(logout,studioAbout);studioAbout.setAttribute('aria-label','Marnelli Software Studio');
+// Wallet records remain in the existing Firestore collection.
+let allWalletTransactions=[],activeWalletId='';
+function applyWalletScope(){transactions=allWalletTransactions.filter(t=>(t.walletId||'')===activeWalletId);}
+const headerWallet=document.createElement('div');headerWallet.id='headerWallet';headerWallet.hidden=true;const headerInner=document.querySelector('.header-inner');headerInner.lastElementChild.replaceWith(headerWallet);headerWallet.append(walletPicker);walletPicker.setAttribute('aria-label','Switch wallet');walletPicker.classList.remove('hidden');
+async function manageFreeWallets(){if(!currentUser)return;const dlg=document.createElement('dialog');dlg.className='wallet-dialog';dlg.innerHTML='<h2>My wallets</h2><div data-wallet-items></div><button type="button" data-add class="primary">＋ Create wallet</button><button type="button" data-close class="secondary primary">Close</button>';document.body.append(dlg);const list=dlg.querySelector('[data-wallet-items]');function draw(){list.replaceChildren();for(const w of [{id:'',name:'Main wallet'},...vipList('wallet')]){const row=document.createElement('div');row.className='vip-item';const title=document.createElement('strong');title.textContent=w.name;const bal=document.createElement('p');const a=allWalletTransactions.filter(t=>(t.walletId||'')===w.id);bal.textContent=money(sumAmount(a,'income')-sumAmount(a,'expense'));row.append(title,bal);if(w.id){for(const [label,fn] of [['Rename',async()=>{const n=await cutePrompt('New wallet name:');if(n?.trim())await updateDoc(recordRef(w.id),{name:n.trim().slice(0,50)});}],['Delete',async()=>{if(allWalletTransactions.some(t=>t.walletId===w.id))return walletToast('Move or delete its transactions first.');if(await cuteConfirm('Delete this wallet?'))await deleteDoc(recordRef(w.id));}]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=async()=>{dlg.close();try{await fn();}catch(e){walletToast(e.message);}};row.append(b);}}list.append(row);}}dlg.querySelector('[data-add]').onclick=async()=>{dlg.close();const n=await cutePrompt('Name your new wallet:');if(!n?.trim()||!currentUser)return;try{await addDoc(collection(db,'users',currentUser.uid,'transactions'),{recordType:'vipTool',kind:'wallet',name:n.trim().slice(0,50),note:'',createdAt:serverTimestamp()});walletToast('Wallet created ♡');}catch(e){walletToast(e.message);}};dlg.querySelector('[data-close]').onclick=()=>dlg.close();dlg.addEventListener('close',()=>dlg.remove());draw();dlg.showModal();}
+makeCustomSelect(walletPicker,{extra:{label:'＋ Manage wallets',action:manageFreeWallets}});
+refreshWalletPicker=function(){if(activeWalletId&&!vipList('wallet').some(w=>w.id===activeWalletId)){activeWalletId='';applyWalletScope();}walletPicker.innerHTML=vipWalletOptions();walletPicker.value=activeWalletId;walletPicker.classList.remove('hidden');headerWallet.hidden=!currentUser;syncCustomSelect(walletPicker);};
+walletPicker.addEventListener('change',()=>{activeWalletId=walletPicker.value;applyWalletScope();render();renderSpendingAnalytics();});
+const walletSlot=integratedSlots.find(s=>s.key==='wallet');if(walletSlot){walletSlot.card.remove();integratedSlots.splice(integratedSlots.indexOf(walletSlot),1);}const walletTabOption=[...vipToolSelect.options].find(o=>o.value==='wallet');walletTabOption?.remove();
+const priorFinalRender=render;render=function(){priorFinalRender();refreshWalletPicker();};
+onAuthStateChanged(auth,()=>{activeWalletId='';allWalletTransactions=[];refreshWalletPicker();loadCustomCategories();});
+loadCustomCategories();refreshWalletPicker();
+
 </script>
 <style>
 /* iOS and mobile safe-area support */
@@ -2539,6 +2578,9 @@ body{min-height:100vh;min-height:100dvh;}
 </style>
 </body>
 </html>
+
+
+
 
 
 
