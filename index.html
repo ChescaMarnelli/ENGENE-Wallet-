@@ -5,7 +5,6 @@
 
 
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -358,7 +357,7 @@ function renderBudgets(){if(!$("budgetMonthSelect"))return;selectedBudgetMonth=f
 
 // Archive
 $("archiveMonth").addEventListener("change",()=>{selectedArchiveMonth=$("archiveMonth").value;renderArchive()});
-function renderArchive(){if(!$("archiveMonth"))return;selectedArchiveMonth=fillMonthSelect("archiveMonth",selectedArchiveMonth||currentMonthKey());const m=selectedArchiveMonth,items=monthTransactions(m),inc=sumAmount(items,"income"),exp=sumAmount(items,"expense"),bs=monthBudgets(m),budgetTotal=bs.reduce((s,b)=>s+budgetInfo(b).available,0),budgetSpent=bs.reduce((s,b)=>s+budgetInfo(b).spent,0);let h=`<h3 style="margin:15px 0 5px">${esc(monthLabel(m))} Summary</h3><div class="archive-summary"><div class="archive-stat"><small>Income</small><strong class="income">${money(inc)}</strong></div><div class="archive-stat"><small>Expenses</small><strong class="expense">${money(exp)}</strong></div><div class="archive-stat"><small>Net</small><strong>${money(inc-exp)}</strong></div><div class="archive-stat"><small>Transactions</small><strong>${items.length}</strong></div></div><div class="archive-summary"><div class="archive-stat"><small>Budget available</small><strong>${money(budgetTotal)}</strong></div><div class="archive-stat"><small>Budget remaining</small><strong>${money(budgetTotal-budgetSpent)}</strong></div></div><h3 style="margin:15px 0 8px">Transactions</h3>`;h+=items.length?items.map(t=>`<div class="transaction"><div class="transaction-info"><img class="category-photo" src="${catPhoto(t.category)}"><div class="transaction-details"><strong>${esc(t.title)}</strong><small>${esc(t.category)} · ${esc(t.date)}</small><strong class="${t.type==="income"?"income":"expense"}">${t.type==="income"?"+":"-"}${money(t.amount)}</strong></div></div></div>`).join(""):'<p class="empty">No transactions for this month.</p>';$("archiveSummary").innerHTML=h;refreshReportForMonth()}
+function renderArchive(){if(!$("archiveMonth"))return;selectedArchiveMonth=fillMonthSelect("archiveMonth",selectedArchiveMonth||currentMonthKey());const m=selectedArchiveMonth,items=monthTransactions(m),inc=sumAmount(items,"income"),exp=sumAmount(items,"expense"),bs=monthBudgets(m),budgetTotal=bs.reduce((s,b)=>s+budgetInfo(b).available,0),budgetSpent=bs.reduce((s,b)=>s+budgetInfo(b).spent,0);let h=`<h3 style="margin:15px 0 5px">${esc(monthLabel(m))} Summary</h3><div class="archive-summary"><div class="archive-stat"><small>Income</small><strong class="income">${money(inc)}</strong></div><div class="archive-stat"><small>Expenses</small><strong class="expense">${money(exp)}</strong></div><div class="archive-stat"><small>Net</small><strong>${money(inc-exp)}</strong></div><div class="archive-stat"><small>Transactions</small><strong>${items.length}</strong></div></div><div class="archive-summary"><div class="archive-stat"><small>Budget available</small><strong>${money(budgetTotal)}</strong></div><div class="archive-stat"><small>Budget remaining</small><strong>${money(budgetTotal-budgetSpent)}</strong></div></div><h3 style="margin:15px 0 8px">Transactions</h3>`;h+=items.length?items.map(t=>`<div class="transaction"><div class="transaction-info"><img class="category-photo" src="${catPhoto(t.category)}"><div class="transaction-details"><strong>${esc(t.title)}</strong><small>${esc(t.category)} · ${esc(writtenDate(t.date))}</small><strong class="${t.type==="income"?"income":"expense"}">${t.type==="income"?"+":"-"}${money(t.amount)}</strong></div></div></div>`).join(""):'<p class="empty">No transactions for this month.</p>';$("archiveSummary").innerHTML=h;refreshReportForMonth()}
 
 // Calendar
 $("calendarPrev").addEventListener("click",()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);renderCalendar()});
@@ -371,7 +370,7 @@ $("selectedDateTransactions").addEventListener("click",e=>{const b=e.target.clos
 function expenseForMonth(m){return monthTransactions(m).filter(t=>t.type==="expense").reduce((s,t)=>s+(Number(t.amount)||0),0)}
 function renderChart(){const now=new Date(),arr=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");arr.push({label:d.toLocaleDateString("en-US",{month:"short"}),total:expenseForMonth(k)})}const max=Math.max(...arr.map(x=>x.total),1);$("monthlyChart").innerHTML=arr.map(x=>`<div class="chart-column"><span class="chart-value">${money(x.total)}</span><div class="chart-bar" style="height:${x.total?Math.max(5,x.total/max*115):3}px"></div><span class="chart-month">${x.label}</span></div>`).join("")}
 function renderAnalytics(){const m=currentMonthKey(),list=monthTransactions(m).filter(t=>t.type==="expense"),totals={};list.forEach(t=>totals[t.category||"Other"]=(totals[t.category||"Other"]||0)+Number(t.amount||0));const sorted=Object.entries(totals).sort((a,b)=>b[1]-a[1]),max=sorted[0]?.[1]||1;$("categoryAnalytics").innerHTML=sorted.length?sorted.map(([c,v])=>`<div class="archive-category"><div class="goal-meta"><strong>${esc(c)}</strong><strong>${money(v)}</strong></div><div class="progress-track"><div class="progress-fill" style="width:${v/max*100}%"></div></div></div>`).join(""):'<p class="empty">Add expenses this month to see your category breakdown.</p>'}
-function transactionHTML(t){return `<div class="transaction"><div class="transaction-info"><img class="category-photo" src="${catPhoto(t.category)}" alt=""><div class="transaction-details"><strong>${esc(t.title||"Untitled")}</strong><small>${esc(t.category||"Other")} · ${esc(t.date||"")}</small><strong class="${t.type==="income"?"income":"expense"}">${t.type==="income"?"+":"-"}${money(t.amount)}</strong></div></div><button class="delete-btn" data-delete="${esc(t.id)}">Delete</button></div>`}
+function transactionHTML(t){return `<div class="transaction"><div class="transaction-info"><img class="category-photo" src="${catPhoto(t.category)}" alt=""><div class="transaction-details"><strong>${esc(t.title||"Untitled")}</strong><small>${esc(t.category||"Other")} · ${esc(writtenDate(t.date||""))}</small><strong class="${t.type==="income"?"income":"expense"}">${t.type==="income"?"+":"-"}${money(t.amount)}</strong></div></div><button class="delete-btn" data-delete="${esc(t.id)}">Delete</button></div>`}
 function render(){const inc=sumAmount(transactions,"income"),exp=sumAmount(transactions,"expense");$("balance").textContent=money(inc-exp);$("income").textContent=money(inc);$("expenses").textContent=money(exp);$("monthlyTotal").textContent=money(expenseForMonth(currentMonthKey()));$("monthLabel").textContent=monthLabel(currentMonthKey());$("transactionCount").textContent=transactions.length+" total";$("history").innerHTML=transactions.length?transactions.map(transactionHTML).join(""):'<p class="empty">No transactions yet. Add your first one above!</p>';renderChart();renderSpendingAnalytics();renderBudgets();renderArchive();renderCalendar()}
 
 // Monthly reports: first generated report is free. Further reports are Premium-locked until payments are implemented.
@@ -780,7 +779,7 @@ function renderFilteredTransactions() {
                 <strong>${esc(t.title || t.category)}</strong>
 
                 <small>
-                  ${esc(t.category)} · ${esc(t.date)}
+                  ${esc(t.category)} · ${esc(writtenDate(t.date))}
                 </small>
 
                 <strong class="${t.type === "income" ? "income" : "expense"}">
@@ -1418,7 +1417,8 @@ reportDownload.onclick = () => {
         .map(([c, v]) =>
           `<p>${esc(c)}: ${money(v)}</p>`
         ).join("")}
-    </body>
+    
+</body>
     </html>
   `);
 
@@ -1873,7 +1873,7 @@ async function startMembershipTrial(plan) {
 
   const previous = readWalletLocal("trialPreview");
 
-  if (previous.start) {
+  if (previous.start && !(plan === "vip" && previous.plan !== "vip" && Date.now() < walletTrialEnd())) {
     walletToast("You already started a test trial.");
     return;
   }
@@ -1885,7 +1885,7 @@ async function startMembershipTrial(plan) {
   )) return;
 
   saveWalletLocal("trialPreview", {
-    start: Date.now(),
+    start: previous.start || Date.now(),
     plan: plan,
     cancelled: false
   });
@@ -1920,7 +1920,7 @@ refreshPremium = function () {
     !currentUser || !!trial.start;
 
   $("vipTrialNew").disabled =
-    !currentUser || !!trial.start;
+    !currentUser || (!!trial.start && (trial.plan === "vip" || Date.now() >= walletTrialEnd()));
 };
 
 onAuthStateChanged(auth, () => {
@@ -2418,7 +2418,7 @@ body.photo-theme-active .wallet-dialog{background:var(--dialog-surface)!importan
 .wallet-dialog{background:var(--white);color:var(--dark);box-shadow:0 12px 50px #0003;animation:appear .2s ease}.wallet-dialog::backdrop{background:#0007}.cute-actions{display:flex;gap:8px}.cute-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.cute-keys button{margin:0;padding:14px 5px;background:var(--soft);color:var(--dark)}.cute-amount{font-size:28px;text-align:right;padding:15px;background:var(--soft);border-radius:12px;margin:10px 0;overflow-wrap:anywhere}.wallet-toast{position:fixed;top:15px;left:50%;transform:translateX(-50%);z-index:9999;width:min(90%,400px);background:var(--dialog-surface,var(--white));color:var(--dark);border:1px solid var(--pink);padding:15px;border-radius:16px;box-shadow:0 5px 20px #0002;pointer-events:none}.debt-row{padding:14px 0;border-bottom:1px solid var(--soft)}.debt-row label{display:flex;align-items:center;gap:10px}.debt-row small{display:block;color:var(--muted)}
 `;document.head.append(extraCSS);
 function walletToast(message){const el=document.createElement('div');el.className='wallet-toast';el.setAttribute('role','status');el.textContent='♡ '+message;document.body.append(el);setTimeout(()=>el.remove(),3000);}
-function cuteDialog(title,message,kind='confirm',initial=''){return new Promise(resolve=>{const d=document.createElement('dialog');d.className='wallet-dialog';d.innerHTML='<h2></h2><p class="empty"></p><div class="cute-content"></div><div class="cute-actions"><button class="secondary" type="button">Cancel</button><button type="button">'+(kind==='confirm'?'Confirm':'Done ♡')+'</button></div>';d.querySelector('h2').textContent=title;d.querySelector('p').textContent=message;const content=d.querySelector('.cute-content');let get=()=>true;let valid=()=>true;if(kind==='text'||kind==='password'){const input=document.createElement('input');input.type=kind;input.value=initial;content.append(input);get=()=>input.value;}if(kind==='amount'){let v=String(initial||'0'),a=null,op='',fresh=false;const display=document.createElement('div');display.className='cute-amount';content.append(display);const keys=document.createElement('div');keys.className='cute-keys';content.append(keys);const paint=()=>display.textContent='₱'+v;const calculate=()=>{if(a===null)return;const b=Number(v),n=op==='+'?a+b:op==='−'?a-b:op==='×'?a*b:b===0?NaN:a/b;v=Number.isFinite(n)?String(Math.round(n*100)/100):'Error';a=null;op='';fresh=true;};for(const k of ['AC','⌫','÷','×','7','8','9','−','4','5','6','+','1','2','3','=','0','00','.']){const b=document.createElement('button');b.type='button';b.textContent=k;b.onclick=()=>{if(k==='AC'){v='0';a=null;op='';fresh=false;}else if(k==='⌫'){v=v.slice(0,-1)||'0';}else if(['+','−','×','÷'].includes(k)){if(a!==null&&!fresh)calculate();a=Number(v);op=k;fresh=true;}else if(k==='='){if(!fresh)calculate();}else{if(fresh||v==='Error'){v='0';fresh=false;}if(k==='.') {if(!v.includes('.'))v+='.';}else if(v.length<15)v=v==='0'?String(Number(k)):v+k;}paint();};keys.append(b);}paint();get=()=>{if(a!==null&&!fresh)calculate();return v;};valid=()=>Number.isFinite(Number(get()))&&Number(v)>=0;}
+function cuteDialog(title,message,kind='confirm',initial=''){return new Promise(resolve=>{const d=document.createElement('dialog');d.className='wallet-dialog';d.innerHTML='<h2></h2><p class="empty"></p><div class="cute-content"></div><div class="cute-actions"><button class="secondary" type="button">Cancel</button><button type="button">'+(kind==='confirm'?'Confirm':'Done ♡')+'</button></div>';d.querySelector('h2').textContent=title;d.querySelector('p').textContent=message;const content=d.querySelector('.cute-content');let get=()=>true;let valid=()=>true;if(kind==='text'||kind==='password'){const input=document.createElement('input');input.type=kind;input.value=initial;content.append(input);get=()=>input.value;}if(kind==='amount'){d.classList.add('amount-sheet');let v=String(initial||'');const display=document.createElement('div');display.className='cute-amount';content.append(display);const keys=document.createElement('div');keys.className='cute-keys';content.append(keys);const paint=()=>display.textContent='₱ '+(v||'0');function result(){const x=v.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');if(!/^\d+(?:\.\d+)?(?:[+*/-]\d+(?:\.\d+)?)*$/.test(x))return NaN;const a=x.match(/\d+(?:\.\d+)?|[+*/-]/g);let n=Number(a[0]),sum=0,sign=1;for(let i=1;i<a.length;i+=2){const z=Number(a[i+1]);if(a[i]==='*')n*=z;else if(a[i]==='/')n/=z;else{sum+=sign*n;sign=a[i]==='+'?1:-1;n=z;}}return Math.round((sum+sign*n)*100)/100;}for(const k of ['1','2','3','+','4','5','6','−','7','8','9','×','.', '0','⌫','÷','Clear']){const b=document.createElement('button');b.type='button';b.textContent=k;b.onclick=()=>{if(k==='Clear')v='';else if(k==='⌫')v=v.slice(0,-1);else if(v.length<60)v+=k;paint();};keys.append(b);}paint();get=()=>String(result());valid=()=>Number.isFinite(result())&&result()>=0;}
 const finish=x=>{d.close();d.remove();resolve(x);};const buttons=d.querySelectorAll('.cute-actions button');buttons[0].onclick=()=>finish(kind==='confirm'?false:null);buttons[1].onclick=()=>{if(valid())finish(get());else walletToast('Enter a valid amount.');};d.addEventListener('cancel',e=>{e.preventDefault();finish(kind==='confirm'?false:null);});document.body.append(d);d.showModal();});}
 function cuteConfirm(message){return cuteDialog('Just checking ♡',message);}
 function cutePrompt(message,initial=''){return cuteDialog('ENGENE Wallet ♡',message,/password/i.test(message)?'password':/amount|price|how much|total saved/i.test(message)?'amount':'text',initial);}
@@ -2427,10 +2427,10 @@ const appearanceLabel=document.querySelector('.settings-row:nth-of-type(3) small
 const fallbackIcon=pinkIcon('<path d="M25 35H75V72H25Z"/><path d="M35 35V26H65V35" fill="none"/>');document.querySelectorAll('.nav-photo,.quick-photo').forEach(img=>{const fallback=()=>{if(img.src!==fallbackIcon)img.src=fallbackIcon;};img.addEventListener('error',fallback);if(img.complete&&!img.naturalWidth)fallback();});
 // Debt records and payment transactions share the existing user collection.
 const debtPage=document.createElement('section');debtPage.id='page-debts';debtPage.className='page hidden';debtPage.innerHTML=`<h2 class="page-title">My Debts ♡</h2><p class="page-subtitle">Keep track of what you owe and what is owed to you.</p><div class="tabs"><button id="debtOwe">I Owe</button><button id="debtReceive">Owed to Me</button></div><div class="stats"><div class="stat"><p>Unpaid debts</p><h3 id="debtUnpaid">₱0.00</h3></div><div class="stat"><p>Total paid</p><h3 id="debtPaid">₱0.00</h3></div></div><div class="card"><h2>My Debt Checklist</h2><div id="debtList"></div><p class="empty" id="debtProgress"></p><div class="progress-track"><div class="progress-fill" id="debtBar"></div></div><button class="primary" id="addDebt">＋ Add New Debt</button><form id="debtForm" class="hidden"><div class="debt-fields"><input id="debtName" placeholder="Debt name" maxlength="80" required><input id="debtPerson" placeholder="Owed to (optional)" maxlength="80"></div><input id="debtAmount" type="number" min="0.01" step="0.01" inputmode="none" placeholder="Amount (₱)" required><label>Due date (optional)</label><input id="debtDue" type="date"><button class="primary">Save Debt ♡</button><button type="button" class="secondary" id="debtCancel">Cancel</button></form></div>`;$('page-home').parentElement.append(debtPage);const debtQuick=document.createElement('button');debtQuick.className='quick-card';debtQuick.dataset.go='debts';debtQuick.innerHTML='<img class="quick-photo" src="./debt.webp" alt=""><strong>My Debts</strong><small>Track your repayments</small>';quick.append(debtQuick);
-let debtDirection='owe',debtBusy=false,debtEditing=null;const cents=n=>Math.round(Number(n)*100);function debtPayments(id){return transactions.filter(t=>t.debtId===id);}function debtPaid(d){return debtPayments(d.id).reduce((a,t)=>a+cents(t.amount),0);}function renderDebts(){const list=debts.filter(d=>d.direction===debtDirection),paid=list.reduce((a,d)=>a+debtPaid(d),0),total=list.reduce((a,d)=>a+cents(d.amount),0);$('debtPaid').textContent=money(paid/100);$('debtUnpaid').textContent=money((total-paid)/100);$('debtOwe').classList.toggle('active',debtDirection==='owe');$('debtReceive').classList.toggle('active',debtDirection==='receive');const completed=list.filter(d=>debtPaid(d)>=cents(d.amount)).length;$('debtProgress').textContent=completed+' of '+list.length+' debts paid';$('debtBar').style.width=(list.length?completed/list.length*100:0)+'%';$('debtList').innerHTML=list.map(d=>{const left=Math.max(0,cents(d.amount)-debtPaid(d));return `<div class="debt-row"><label><input type="checkbox" data-debt-full="${esc(d.id)}" ${left?'':'checked disabled'}><strong style="${left?'':'text-decoration:line-through'}">${esc(d.name)}</strong><span class="debt-person">${esc(d.person||'')}</span><span style="margin-left:auto">${money(left/100)}</span></label><button type="button" class="secondary" data-debt-edit="${esc(d.id)}">Edit</button><small>${left?(d.due?(d.due<today()?'Overdue: ':'Due: ')+esc(d.due):'No due date'):'Paid ♡'}</small><small>Paid ${money(debtPaid(d)/100)} of ${money(d.amount)}</small>${left?`<button class="secondary" data-debt-part="${esc(d.id)}">Partial payment</button>`:''}${debtPayments(d.id).map(t=>`<small>${esc(t.date)} · ${money(t.amount)}</small>`).join('')}</div>`;}).join('')||'<p class="empty">No debts yet ♡</p>';}
-function resetDebtForm(){debtEditing=null;$('debtForm').reset();$('debtForm').classList.add('hidden');$('debtPerson').placeholder=debtDirection==='owe'?'Owed to (optional)':'Owed by (optional)';}
+let debtDirection='owe',debtBusy=false,debtEditing=null;const cents=n=>Math.round(Number(n)*100);function debtPayments(id){return allWalletTransactions.filter(t=>t.debtId===id);}function debtPaid(d){return debtPayments(d.id).reduce((a,t)=>a+cents(t.amount),0);}function renderDebts(){const list=debts.filter(d=>d.direction===debtDirection),paid=list.reduce((a,d)=>a+debtPaid(d),0),total=list.reduce((a,d)=>a+cents(d.amount),0);$('debtPaid').textContent=money(paid/100);$('debtUnpaid').textContent=money((total-paid)/100);$('debtOwe').classList.toggle('active',debtDirection==='owe');$('debtReceive').classList.toggle('active',debtDirection==='receive');const completed=list.filter(d=>debtPaid(d)>=cents(d.amount)).length;$('debtProgress').textContent=completed+' of '+list.length+' debts paid';$('debtBar').style.width=(list.length?completed/list.length*100:0)+'%';$('debtList').innerHTML=list.map(d=>{const left=Math.max(0,cents(d.amount)-debtPaid(d));return `<div class="debt-row"><label><input type="checkbox" data-debt-full="${esc(d.id)}" ${left?'':'checked disabled'}><strong style="${left?'':'text-decoration:line-through'}">${esc(d.name)}</strong><span class="debt-person">${esc(d.person||'')}</span><span style="margin-left:auto">${money(left/100)}</span></label><button type="button" class="secondary" data-debt-edit="${esc(d.id)}">Edit</button><button type="button" class="secondary" data-debt-delete="${esc(d.id)}">Delete</button><small>${left?(d.due?(d.due<today()?'Overdue: ':'Due: ')+esc(d.due):'No due date'):'Paid ♡'}</small><small>Paid ${money(debtPaid(d)/100)} of ${money(d.amount)}</small>${left?`<button class="secondary" data-debt-part="${esc(d.id)}">Partial payment</button>`:''}${debtPayments(d.id).map(t=>`<small>${esc(writtenDate(t.date))} · ${money(t.amount)}</small>`).join('')}</div>`;}).join('')||'<p class="empty">No debts yet ♡</p>';}
+function resetDebtForm(){debtEditing=null;$('debtForm').querySelector('button.primary').textContent='Save Debt ♡';$('debtForm').reset();$('debtForm').classList.add('hidden');$('debtPerson').placeholder=debtDirection==='owe'?'Owed to (optional)':'Owed by (optional)';}
 $('debtOwe').onclick=()=>{debtDirection='owe';resetDebtForm();renderDebts();};$('debtReceive').onclick=()=>{debtDirection='receive';resetDebtForm();renderDebts();};$('addDebt').onclick=()=>{resetDebtForm();$('debtForm').classList.remove('hidden');};$('debtCancel').onclick=resetDebtForm;
-$('debtList').addEventListener('click',e=>{const b=e.target.closest('[data-debt-edit]');if(!b||debtBusy)return;const d=debts.find(x=>x.id===b.dataset.debtEdit);if(!d)return;debtEditing=d.id;$('debtName').value=d.name;$('debtPerson').value=d.person||'';$('debtAmount').value=d.amount;$('debtDue').value=d.due||'';$('debtForm').classList.remove('hidden');});
+$('debtList').addEventListener('click',e=>{const b=e.target.closest('[data-debt-edit]');if(!b||debtBusy)return;const d=debts.find(x=>x.id===b.dataset.debtEdit);if(!d)return;debtEditing=d.id;$('debtName').value=d.name;$('debtPerson').value=d.person||'';$('debtAmount').value=d.amount;$('debtDue').value=d.due||'';$('debtForm').classList.remove('hidden');$('debtForm').querySelector('button.primary').textContent='Save Changes ♡';$('debtForm').scrollIntoView({block:'center',behavior:'smooth'});});
 $('debtForm').onsubmit=async e=>{e.preventDefault();if(!currentUser||debtBusy)return;const name=$('debtName').value.trim(),person=$('debtPerson').value.trim(),amount=Number($('debtAmount').value),due=$('debtDue').value,uid=currentUser.uid,id=debtEditing;if(!name||!Number.isFinite(amount)||amount<=0)return;debtBusy=true;try{if(id){const ref=doc(db,'users',uid,'transactions',id);await runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists())throw Error('Debt no longer exists.');const paid=Math.max(Number(snap.data().paidCents||0),debtPayments(id).reduce((a,t)=>a+cents(t.amount),0));if(cents(amount)<paid)throw Error('Amount cannot be lower than payments already recorded.');tx.update(ref,{name,person,amount,due});});}else await addDoc(collection(db,'users',uid,'transactions'),{recordType:'debt',name,person,amount,direction:debtDirection,due,createdAt:serverTimestamp()});resetDebtForm();walletToast(id?'Debt updated ♡':'Debt added ♡');}catch(err){walletToast(err.message);}finally{debtBusy=false;}};
 $('debtList').onclick=async e=>{const b=e.target.closest('[data-debt-full],[data-debt-part]');if(!b||!currentUser||debtBusy)return;const d=debts.find(x=>x.id===(b.dataset.debtFull||b.dataset.debtPart));if(!d)return;if(b.type==='checkbox')b.checked=false;debtBusy=true;const uid=currentUser.uid;try{const left=cents(d.amount)-debtPaid(d),raw=b.dataset.debtFull?String(left/100):await cutePrompt('Payment amount (₱)');if(raw===null)return;const n=cents(raw);if(!Number.isSafeInteger(n)||n<=0||n>left)throw Error('Enter an amount within the remaining debt.');if(!await cuteConfirm('Record '+money(n/100)+' for '+d.name+'?'))return;if(currentUser?.uid!==uid)return;const ref=doc(db,'users',uid,'transactions',d.id),payment=doc(collection(db,'users',uid,'transactions'));await runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists())throw Error('Debt no longer exists.');const data=snap.data(),old=Number(data.paidCents||0);if(old+n>cents(data.amount))throw Error('Payment exceeds remaining debt.');tx.update(ref,{paidCents:old+n});tx.set(payment,{recordType:'transaction',debtId:d.id,title:d.name,amount:n/100,date:today(),type:d.direction==='owe'?'expense':'income',category:d.direction==='owe'?'Debt Repayment':'Debt Received',createdAt:serverTimestamp()});});walletToast('Payment recorded ♡');}catch(err){walletToast(err.message);}finally{debtBusy=false;renderDebts();}};
 const priorRemove=removeRecord;removeRecord=async function(id,message){const t=transactions.find(x=>x.id===id);if(!t?.debtId)return priorRemove(id,message);if(!currentUser||!await cuteConfirm('Delete payment and restore the remaining debt?'))return;try{const p=recordRef(id),d=recordRef(t.debtId);await runTransaction(db,async tx=>{const ps=await tx.get(p),ds=await tx.get(d);if(!ps.exists())return;if(!ds.exists())throw Error('Debt record missing.');tx.update(d,{paidCents:Math.max(0,Number(ds.data().paidCents||0)-cents(ps.data().amount))});tx.delete(p);});walletToast('Payment reversed ♡');}catch(err){walletToast(err.message);}};
@@ -2452,7 +2452,7 @@ function vipSummary(){const items=transactions.filter(t=>String(t.date||'').star
 function renderVIP(){refreshWalletPicker();if(!vipAccess())return;const p=$('vipPanel');if(vipTab==='annual'||vipTab==='recap'){p.innerHTML=`<h2>${vipNames[vipTab]}</h2>${vipSummary()}`;return}if(vipTab==='themes'){p.innerHTML='<h2>ENHYPEN themes</h2><button data-go="settings">Choose album theme</button>';return}const k=vipTab,d=vipDefs[k],r=vipList(k).find(x=>x.id===vipEdit)||{};const input=(id,label,value='',type='text')=>`<label>${label}<input id="${id}" type="${type}" ${type==='number'?'min="0" step="0.01"':''} value="${esc(value)}"></label>`;p.innerHTML=`<h2>${d[0]}</h2><form id="vipForm">${input('vipName',d[1],r.name)}${input('vipNote',d[2],r.note)}${k==='binder'?`${input('vipPhoto','Photo URL (optional)',r.photo)}<label><input id="vipOwned" type="checkbox" ${r.owned?'checked':''}> Owned</label>`:k==='concert'?input('vipTarget','Target (₱)',r.target,'number')+input('vipSaved','Saved (₱)',r.saved,'number'):k==='comeback'?input('vipDate','Release / task date',r.date,'date')+`<label><input id="vipOwned" type="checkbox" ${r.owned?'checked':''}> Completed</label>`:k==='merch'?input('vipTarget','Price (₱)',r.target,'number')+`<select id="vipStatus">${['Ordered','Paid','Shipped','Delivered','Cancelled'].map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select>`:''}<button class="primary">${vipEdit?'Save changes':'Add ♡'}</button>${vipEdit?'<button type="button" id="vipCancel" class="secondary">Cancel</button>':''}</form><div id="vipItems">${k==='binder'?`<p class="empty">${vipList(k).filter(x=>x.owned).length} / ${vipList(k).length} collected</p>`:k==='concert'?`<p class="empty">Total saved ${money(vipList(k).reduce((a,x)=>a+Number(x.saved||0),0))} / ${money(vipList(k).reduce((a,x)=>a+Number(x.target||0),0))}</p>`:k==='wallet'?`<p>Main wallet: ${money(sumAmount(transactions.filter(t=>!t.walletId),'income')-sumAmount(transactions.filter(t=>!t.walletId),'expense'))}</p>`:''}${vipList(k).map(x=>`<div class="vip-item">${k==='binder'&&/^https:\/\//i.test(x.photo||'')?`<img src="${esc(x.photo)}" alt="Collection item" loading="lazy">`:''}<strong>${esc(x.name)}</strong><small>${esc(x.note||'')}</small><p>${k==='binder'?(x.owned?'Owned ♡':'Wanted'):k==='concert'?`${money(x.saved)} / ${money(x.target)}<div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,100*x.saved/(x.target||1))}%"></div></div>`:k==='comeback'?`${esc(x.date||'')} · ${x.owned?'Completed':x.date?Math.ceil((new Date(x.date+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000)+' days until task':'Pending'}`:k==='merch'?`${money(x.target)} · ${esc(x.status)}`:money(sumAmount(transactions.filter(t=>t.walletId===x.id),'income')-sumAmount(transactions.filter(t=>t.walletId===x.id),'expense'))}</p><button data-vip-edit="${esc(x.id)}">Edit</button><button class="secondary" data-vip-delete="${esc(x.id)}">Delete</button></div>`).join('')||'<p class="empty">Nothing added yet.</p>'}</div>`;p.querySelectorAll('input[type=number]').forEach(i=>i.inputMode='none');}
 $('vipTabs').onclick=e=>{const b=e.target.closest('[data-vip-tab]');if(b){vipTab=b.dataset.vipTab;vipEdit=null;renderVIP()}};$('vipPanel').onchange=e=>{if(e.target.id==='vipYear'){vipYear=Number(e.target.value);renderVIP()}};
 $('vipPanel').onsubmit=async e=>{e.preventDefault();if(e.target.id!=='vipForm'||!walletVIP()||vipBusy)return;const name=$('vipName').value.trim();if(!name)return walletToast('Enter a name.');const data={recordType:'vipTool',kind:vipTab,name,note:$('vipNote').value.trim(),photo:$('vipPhoto')?.value.trim()||'',owned:!!$('vipOwned')?.checked,target:Number($('vipTarget')?.value||0),saved:Number($('vipSaved')?.value||0),date:$('vipDate')?.value||'',status:$('vipStatus')?.value||''};if(!Number.isFinite(data.target)||!Number.isFinite(data.saved)||data.target<0||data.saved<0)return;vipBusy=true;try{if(vipEdit)await updateDoc(recordRef(vipEdit),data);else await addDoc(collection(db,'users',currentUser.uid,'transactions'),{...data,createdAt:serverTimestamp()});vipEdit=null;renderVIP();walletToast('Saved ♡')}catch(err){walletToast(err.message)}finally{vipBusy=false}};
-$('vipPanel').onclick=async e=>{if(!walletVIP())return;const b=e.target.closest('button');if(!b)return;if(b.id==='vipCancel'){vipEdit=null;renderVIP()}if(b.dataset.vipEdit){vipEdit=b.dataset.vipEdit;renderVIP()}if(b.dataset.vipDelete){const id=b.dataset.vipDelete;if(transactions.some(t=>t.walletId===id))return walletToast('This wallet has transactions and cannot be deleted.');if(await cuteConfirm('Delete this item?'))try{await deleteDoc(recordRef(id));vipEdit=null;walletToast('Deleted ♡')}catch(err){walletToast(err.message)}}};
+$('vipPanel').onclick=async e=>{if(!walletVIP())return;const b=e.target.closest('button');if(!b)return;if(b.id==='vipCancel'){vipEdit=null;renderVIP()}if(b.dataset.vipEdit){vipEdit=b.dataset.vipEdit;renderVIP()}if(b.dataset.vipDelete){const id=b.dataset.vipDelete;if(transactions.some(t=>t.walletId===id))return walletToast('This wallet has transactions and cannot be deleted.');if(await cuteConfirm('Delete this item?'))try{await deleteDoc(recordRef(id));vipEdit=null;renderVIP();walletToast('Deleted ♡')}catch(err){walletToast(err.message)}}};
 const vipPreviousPage=showPage;showPage=function(p){vipPreviousPage(p);if(p==='viptools')renderVIP()};const vipPreviousRender=render;render=function(){vipPreviousRender();refreshWalletPicker();if(!vipPage.classList.contains('hidden')&&!$('vipForm')?.contains(document.activeElement))renderVIP()};const vipPreviousRefresh=refreshPremium;refreshPremium=function(){vipPreviousRefresh();vipAccess();refreshWalletPicker()};onAuthStateChanged(auth,()=>{vipRecords=[];vipEdit=null;refreshWalletPicker();vipAccess()});
 
 
@@ -2492,7 +2492,7 @@ const journeyQuick=document.createElement('button');journeyQuick.type='button';j
 const integratedPages={wallet:'home',binder:'journey',comeback:'journey',merch:'journey',concert:'journey',annual:'analytics',recap:'analytics'};
 const integratedPanel=$('vipPanel');
 let integratedActive=null;
-function closeIntegrated(){if(integratedActive){integratedActive.details.open=false;integratedActive=null;} $('vipContent').append(integratedPanel);vipEdit=null;}
+function closeIntegrated(){const old=integratedActive;integratedActive=null;if(old)old.details.open=false;if(integratedPanel.parentElement!==$('vipContent'))$('vipContent').append(integratedPanel);vipEdit=null;}
 for(const [key,page] of Object.entries(integratedPages)){
  const card=document.createElement('div');card.className='card integrated-vip';
  card.innerHTML=`<div class="integrated-heading"><h2>${esc(vipNames[key])}</h2><small>VIP</small></div><p class="empty">${esc(integratedDescriptions[key])}</p><button type="button" class="secondary integrated-unlock">Unlock VIP Features ♡</button><details class="hidden"><summary>Open ${esc(vipNames[key])}</summary><div class="integrated-host"></div></details>`;
@@ -2502,7 +2502,7 @@ for(const [key,page] of Object.entries(integratedPages)){
 }
 function syncIntegrated(){const allowed=walletVIP();if(!allowed)closeIntegrated();for(const slot of integratedSlots){slot.unlock.classList.toggle('hidden',allowed);slot.details.classList.toggle('hidden',!allowed);}}
 const integratedShow=showPage;showPage=function(page){closeIntegrated();integratedShow(page);if(page==='journey')document.querySelector('#mainNav button[data-page="home"]')?.classList.add('active');syncIntegrated();};
-const integratedRender=render;render=function(){integratedRender();syncIntegrated();if(integratedActive&&!integratedPanel.contains(document.activeElement))renderVIP();};
+const integratedRender=render;render=function(){integratedRender();syncIntegrated();if(integratedActive&&!$('vipForm')?.closest('details')?.open&&!integratedPanel.contains(document.activeElement))renderVIP();};
 const integratedRefresh=refreshPremium;refreshPremium=function(){integratedRefresh();syncIntegrated();};
 const studioMarkup='<div class="studio-wordmark">marnelli.</div><div class="studio-subtitle">SOFTWARE STUDIO</div><p class="studio-credit">Developed by Marnelli Software Studio</p><p class="studio-credit">© 2026 Marnelli Software Studio</p>';
 const studioAuth=document.createElement('div');studioAuth.className='studio-brand';studioAuth.innerHTML=studioMarkup;$('authSection').append(studioAuth);
@@ -2511,7 +2511,7 @@ const studioCSS=document.createElement('style');studioCSS.textContent=`.studio-b
 syncIntegrated();
 
 const customDateStyle=document.createElement('style');customDateStyle.textContent=`.debt-fields{display:grid;grid-template-columns:1fr 1fr;gap:7px}.debt-fields input{min-width:0}.debt-person{color:var(--muted);overflow-wrap:anywhere;min-width:0}.wallet-date-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.wallet-date-grid button{background:var(--soft);color:var(--dark);padding:4px!important;min-width:0}.wallet-date-grid button.selected{background:var(--pink)!important;color:#fff!important}.wallet-date-head{display:flex;align-items:center;gap:5px}.wallet-date-head select{min-width:0;flex:1}.wallet-date-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}input[type=date]::-webkit-calendar-picker-indicator{opacity:0}input[type=date]{cursor:pointer}`;document.head.append(customDateStyle);
-function openWalletDate(input){if(input.disabled||input.readOnly||document.getElementById('walletDateDialog'))return;const dlg=document.createElement('dialog');dlg.id='walletDateDialog';dlg.className='wallet-dialog';dlg.innerHTML=`<h2>Select date ♡</h2><div class="wallet-date-head"><button type="button" data-prev aria-label="Previous month">‹</button><select aria-label="Month" data-month></select><select aria-label="Year" data-year></select><button type="button" data-next aria-label="Next month">›</button></div><div class="wallet-date-grid"></div><p data-chosen></p><div class="wallet-date-actions"><button type="button" class="secondary" data-today>Today</button><button type="button" class="secondary" data-clear>Clear</button><button type="button" class="secondary" data-cancel>Cancel</button><button type="button" data-confirm>Confirm Date</button></div>`;document.body.append(dlg);const q=x=>dlg.querySelector(x),m=q('[data-month]'),y=q('[data-year]'),grid=q('.wallet-date-grid');let chosen=input.value||today(),[yr,mo]=chosen.split('-').map(Number);const fmt=(a,b,c)=>String(a).padStart(4,'0')+'-'+String(b).padStart(2,'0')+'-'+String(c).padStart(2,'0');m.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${new Date(2026,i,1).toLocaleString('en',{month:'short'})}</option>`).join('');function draw(){y.innerHTML=Array.from({length:201},(_,i)=>Math.min(1900,yr-100)+i).map(v=>`<option>${v}</option>`).join('');if(!Array.from(y.options).some(o=>Number(o.value)===yr))y.add(new Option(yr,yr));y.value=yr;m.value=mo;grid.innerHTML=['Su','Mo','Tu','We','Th','Fr','Sa'].map(v=>`<small>${v}</small>`).join('')+'<span></span>'.repeat(new Date(yr,mo-1,1).getDay());for(let n=1;n<=new Date(yr,mo,0).getDate();n++){const v=fmt(yr,mo,n),b=document.createElement('button');b.type='button';b.textContent=n;b.classList.toggle('selected',v===chosen);b.disabled=!!((input.min&&v<input.min)||(input.max&&v>input.max));b.onclick=()=>{chosen=v;draw();};grid.append(b);}q('[data-chosen]').textContent=chosen;q('[data-confirm]').disabled=!!((input.min&&chosen<input.min)||(input.max&&chosen>input.max));}function shift(n){const d=new Date(yr,mo-1+n,1);yr=d.getFullYear();mo=d.getMonth()+1;draw();}m.onchange=()=>{mo=Number(m.value);draw();};y.onchange=()=>{yr=Number(y.value);draw();};q('[data-prev]').onclick=()=>shift(-1);q('[data-next]').onclick=()=>shift(1);q('[data-today]').onclick=()=>{chosen=today();[yr,mo]=chosen.split('-').map(Number);draw();};function commit(v){input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));dlg.close();}q('[data-clear]').hidden=input.required;q('[data-clear]').onclick=()=>commit('');q('[data-confirm]').onclick=()=>commit(chosen);q('[data-cancel]').onclick=()=>dlg.close();dlg.addEventListener('close',()=>dlg.remove());draw();dlg.showModal();}
+function openWalletDate(input){if(input.disabled||input.readOnly||document.getElementById('walletDateDialog'))return;const dlg=document.createElement('dialog');dlg.id='walletDateDialog';dlg.className='wallet-dialog';dlg.innerHTML=`<h2>Select date ♡</h2><div class="wallet-date-head"><button type="button" data-prev aria-label="Previous month">‹</button><select aria-label="Month" data-month></select><select aria-label="Year" data-year></select><button type="button" data-next aria-label="Next month">›</button></div><div class="wallet-date-grid"></div><p data-chosen></p><div class="wallet-date-actions"><button type="button" class="secondary" data-today>Today</button><button type="button" class="secondary" data-clear>Clear</button><button type="button" class="secondary" data-cancel>Cancel</button><button type="button" data-confirm>Confirm Date</button></div>`;document.body.append(dlg);const q=x=>dlg.querySelector(x),m=q('[data-month]'),y=q('[data-year]'),grid=q('.wallet-date-grid');let chosen=input.value||today(),[yr,mo]=chosen.split('-').map(Number);const fmt=(a,b,c)=>String(a).padStart(4,'0')+'-'+String(b).padStart(2,'0')+'-'+String(c).padStart(2,'0');m.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${new Date(2026,i,1).toLocaleString('en',{month:'short'})}</option>`).join('');function draw(){y.innerHTML=Array.from({length:201},(_,i)=>Math.min(1900,yr-100)+i).map(v=>`<option>${v}</option>`).join('');if(!Array.from(y.options).some(o=>Number(o.value)===yr))y.add(new Option(yr,yr));y.value=yr;m.value=mo;grid.innerHTML=['Su','Mo','Tu','We','Th','Fr','Sa'].map(v=>`<small>${v}</small>`).join('')+'<span></span>'.repeat(new Date(yr,mo-1,1).getDay());for(let n=1;n<=new Date(yr,mo,0).getDate();n++){const v=fmt(yr,mo,n),b=document.createElement('button');b.type='button';b.textContent=n;b.classList.toggle('selected',v===chosen);b.disabled=!!((input.min&&v<input.min)||(input.max&&v>input.max));b.onclick=()=>{chosen=v;draw();};grid.append(b);}q('[data-chosen]').textContent=new Date(chosen+'T12:00:00').toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'});q('[data-confirm]').disabled=!!((input.min&&chosen<input.min)||(input.max&&chosen>input.max));}function shift(n){const d=new Date(yr,mo-1+n,1);yr=d.getFullYear();mo=d.getMonth()+1;draw();}m.onchange=()=>{mo=Number(m.value);draw();};y.onchange=()=>{yr=Number(y.value);draw();};q('[data-prev]').onclick=()=>shift(-1);q('[data-next]').onclick=()=>shift(1);q('[data-today]').onclick=()=>{chosen=today();[yr,mo]=chosen.split('-').map(Number);draw();};function commit(v){input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));dlg.close();}q('[data-clear]').hidden=input.required;q('[data-clear]').onclick=()=>commit('');q('[data-confirm]').onclick=()=>commit(chosen);q('[data-cancel]').onclick=()=>dlg.close();dlg.addEventListener('close',()=>dlg.remove());draw();dlg.showModal();}
 document.addEventListener('click',e=>{const i=e.target.closest('input[type=date]');if(i){e.preventDefault();openWalletDate(i);}},true);document.addEventListener('keydown',e=>{if(e.target.matches('input[type=date]')&&['Enter',' ','ArrowDown'].includes(e.key)){e.preventDefault();openWalletDate(e.target);}},true);
 
 
@@ -2553,643 +2553,46 @@ const priorFinalRender=render;render=function(){priorFinalRender();refreshWallet
 onAuthStateChanged(auth,()=>{activeWalletId='';allWalletTransactions=[];refreshWalletPicker();loadCustomCategories();});
 loadCustomCategories();refreshWalletPicker();
 
-// CUSTOM WISHLIST PRIORITIES
 
-const wishPriorityDefaults = [
-  "Little Wish",
-  "Really Want",
-  "Must Have"
-];
-
-const wishPriorityValues = [
-  "Low",
-  "Medium",
-  "High"
-];
-
-function wishPriorityKey() {
-  return "wish-priorities-" + (currentUser?.uid || "guest");
-}
-
-function getWishPriorityNames() {
-  try {
-    const names = JSON.parse(
-      localStorage.getItem(wishPriorityKey())
-    );
-
-    if (
-      Array.isArray(names) &&
-      names.length === 3 &&
-      names.every(n => typeof n === "string" && n.trim())
-    ) {
-      return names;
-    }
-  } catch {}
-
-  return [...wishPriorityDefaults];
-}
-
-const wishPrioritySelect = $("wishPriority");
-
-wishPrioritySelect.innerHTML = `
-  <option value="" selected>No priority</option>
-  <option value="Low">Little Wish</option>
-  <option value="Medium">Really Want</option>
-  <option value="High">Must Have</option>
-`;
-
-wishPrioritySelect.hidden = true;
-wishPrioritySelect.style.display = "none";
-
-const wishPriorityBox = document.createElement("div");
-
-wishPriorityBox.className = "wish-priority-box";
-
-wishPriorityBox.innerHTML = `
-  <div class="wish-priority-heading">
-    <span>Priority (optional)</span>
-    <button type="button" id="editWishPriority">
-      Customize
-    </button>
-  </div>
-
-  <div class="wish-priority-options">
-    <button type="button" data-priority="Low">
-      Little Wish
-    </button>
-
-    <button type="button" data-priority="Medium">
-      Really Want
-    </button>
-
-    <button type="button" data-priority="High">
-      Must Have
-    </button>
-  </div>
-`;
-
-wishPrioritySelect.after(wishPriorityBox);
-
-function refreshWishPriority() {
-  const names = getWishPriorityNames();
-
-  wishPriorityBox
-    .querySelectorAll("[data-priority]")
-    .forEach((button, index) => {
-      button.textContent = names[index];
-
-      const active =
-        button.dataset.priority === wishPrioritySelect.value;
-
-      button.classList.toggle("selected", active);
-      button.setAttribute("aria-pressed", String(active));
-    });
-}
-
-wishPriorityBox
-  .querySelectorAll("[data-priority]")
-  .forEach(button => {
-    button.onclick = () => {
-      wishPrioritySelect.value =
-        wishPrioritySelect.value === button.dataset.priority
-          ? ""
-          : button.dataset.priority;
-
-      refreshWishPriority();
-    };
+// Combined mobile, debt and analytics corrections.
+$('page-analytics').append($('archiveMonth').closest('.card'));
+$('debtList').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-debt-delete]');if(!b||!currentUser||debtBusy)return;
+ const id=b.dataset.debtDelete,uid=currentUser.uid,d=debts.find(x=>x.id===id);if(!d)return;
+ debtBusy=true;
+ try{
+  if(!await cuteConfirm('Delete '+d.name+'? Recorded payments will remain in your transaction history.'))return;
+  if(currentUser?.uid!==uid)return;
+  const ref=doc(db,'users',uid,'transactions',id),payments=debtPayments(id);
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(ref);if(!snap.exists())return;
+   const refs=payments.map(p=>doc(db,'users',uid,'transactions',p.id));
+   const records=await Promise.all(refs.map(r=>tx.get(r)));
+   const paid=records.reduce((sum,p)=>sum+(p.exists()&&p.data().debtId===id?cents(p.data().amount):0),0);
+   if(paid!==Number(snap.data().paidCents||0))throw Error('Payments changed. Refresh and try again.');
+   records.forEach((p,i)=>{if(p.exists()&&p.data().debtId===id)tx.update(refs[i],{debtId:null});});
+   tx.delete(ref);
   });
-
-$("editWishPriority").onclick = async () => {
-  const names = getWishPriorityNames();
-  const updated = [];
-
-  for (let i = 0; i < 3; i++) {
-    const name = await cutePrompt(
-      "Customize " + wishPriorityDefaults[i],
-      names[i]
-    );
-
-    if (name === null) return;
-
-    updated.push(
-      name.trim().slice(0, 24) || wishPriorityDefaults[i]
-    );
-  }
-
-  localStorage.setItem(
-    wishPriorityKey(),
-    JSON.stringify(updated)
-  );
-
-  refreshWishPriority();
-  renderWishes();
-};
-
-$("wishForm").addEventListener("reset", () => {
-  queueMicrotask(refreshWishPriority);
+  if(debtEditing===id)resetDebtForm();walletToast('Debt deleted ♡');
+ }catch(err){walletToast(err.message);}finally{debtBusy=false;}
 });
 
-wishPage.addEventListener("click", e => {
-  if (e.target.closest('[data-wish="edit"]')) {
-    queueMicrotask(refreshWishPriority);
-  }
-});
 
-const originalWishRender = renderWishes;
-
-renderWishes = function () {
-  originalWishRender();
-
-  const names = getWishPriorityNames();
-
-  document
-    .querySelectorAll("#wishList .wish-card, #wishGranted .wish-card")
-    .forEach(card => {
-      const paragraph = card.querySelector("p");
-
-      if (!paragraph) return;
-
-      const parts = paragraph.textContent.split(" · ");
-      const index = wishPriorityValues.indexOf(parts[0]);
-
-      if (index !== -1) {
-        parts[0] = names[index];
-        paragraph.textContent = parts.join(" · ");
-      } else if (!parts[0]) {
-        paragraph.textContent = parts.slice(1).join(" · ");
-      }
-    });
-
-  refreshWishPriority();
-};
-
-onAuthStateChanged(auth, () => {
-  refreshWishPriority();
-  renderWishes();
-});
-
-const wishPriorityStyle = document.createElement("style");
-
-wishPriorityStyle.textContent = `
-  .wish-priority-box {
-    margin: 8px 0 14px;
-  }
-
-  .wish-priority-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 9px;
-    color: var(--muted);
-    font-size: 12px;
-  }
-
-  #editWishPriority {
-    background: transparent !important;
-    color: var(--pink) !important;
-    padding: 5px 0;
-    font-size: 11px;
-    box-shadow: none !important;
-  }
-
-  .wish-priority-options {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .wish-priority-options button {
-    background: var(--white) !important;
-    color: var(--dark) !important;
-    border: 1px solid var(--soft);
-    border-radius: 25px;
-    padding: 10px 4px;
-    font-size: 11px;
-    font-weight: 500;
-    overflow-wrap: anywhere;
-    box-shadow: none !important;
-    transition: background .2s, color .2s;
-  }
-
-  .wish-priority-options button.selected {
-    background: var(--pink) !important;
-    color: #fff !important;
-    border-color: var(--pink);
-  }
-`;
-
-document.head.appendChild(wishPriorityStyle);
-
-refreshWishPriority();
-
-// END CUSTOM WISHLIST PRIORITIES
-
-// ==========================================
-// WISHLIST SAVINGS SYNCHRONIZATION
-// ==========================================
-
-const wishSavingsSummary = document.createElement("div");
-
-wishSavingsSummary.className = "card";
-wishSavingsSummary.id = "wishSavingsSummary";
-
-wishSavingsSummary.innerHTML = `
-  <p class="savings-summary-label">Total Savings</p>
-  <h2 id="combinedSavingsTotal">₱0.00</h2>
-
-  <div class="savings-summary-grid">
-    <div class="savings-summary-item">
-      <small>Personal Savings</small>
-      <strong id="personalSavingsTotal">₱0.00</strong>
-    </div>
-
-    <div class="savings-summary-item">
-      <small>Wishlist Savings</small>
-      <strong id="wishlistSavingsTotal">₱0.00</strong>
-    </div>
-  </div>
-`;
-
-const wishSavingsCard = document.createElement("div");
-
-wishSavingsCard.className = "card";
-wishSavingsCard.id = "wishSavingsCard";
-
-wishSavingsCard.innerHTML = `
-  <div class="wish-savings-heading">
-    <h2>Wishlist Savings ♡</h2>
-    <span class="wish-view-only">View only</span>
-  </div>
-
-  <p class="empty">
-    A little progress toward your wishes.
-  </p>
-
-  <div id="wishSavingsOverview"></div>
-
-  <div class="wish-savings-total">
-    <span>Total Wishlist Savings</span>
-    <strong id="wishSavingsSubtotal">₱0.00</strong>
-  </div>
-
-  <p class="wish-savings-note">
-    Manage your wishlist savings directly
-    from My Wishlist.
-  </p>
-
-  <button
-    type="button"
-    class="secondary"
-    id="openWishlistSavings"
-  >
-    Go to Wishlist →
-  </button>
-`;
-
-const savingsPageElement = $("page-savings");
-
-savingsPageElement
-  .querySelector(".page-subtitle")
-  .after(wishSavingsSummary);
-
-savingsPageElement.appendChild(wishSavingsCard);
-
-$("openWishlistSavings").onclick = () => {
-  showPage("wishlist");
-};
-
-function validSavingsAmount(value) {
-  const amount = Number(value);
-
-  return Number.isFinite(amount)
-    ? Math.max(0, amount)
-    : 0;
-}
-
-function renderWishlistSavingsOverview() {
-
-  const savedWishes = wishRecords.filter(w =>
-    !w.granted &&
-    validSavingsAmount(w.saved) > 0
-  );
-
-  const personalTotal = goals.reduce(
-    (sum, goal) =>
-      sum + validSavingsAmount(goal.saved),
-    0
-  );
-
-  const challengeTotal = challenges.reduce(
-    (sum, challenge) =>
-      sum + validSavingsAmount(challenge.saved),
-    0
-  );
-
-  const wishlistTotal = savedWishes.reduce(
-    (sum, wish) =>
-      sum + validSavingsAmount(wish.saved),
-    0
-  );
-
-  const personalSavings =
-    personalTotal + challengeTotal;
-
-  $("personalSavingsTotal").textContent =
-    money(personalSavings);
-
-  $("wishlistSavingsTotal").textContent =
-    money(wishlistTotal);
-
-  $("combinedSavingsTotal").textContent =
-    money(personalSavings + wishlistTotal);
-
-  $("wishSavingsSubtotal").textContent =
-    money(wishlistTotal);
-
-  $("wishSavingsOverview").innerHTML =
-    savedWishes.length
-
-    ? savedWishes.map(w => {
-
-      const saved = validSavingsAmount(w.saved);
-      const target = validSavingsAmount(w.price);
-
-      const progress = target > 0
-        ? Math.min(100, saved / target * 100)
-        : 0;
-
-      return `
-        <div class="wish-saving-item">
-
-          <div class="wish-saving-top">
-
-            ${
-              safeWishURL(w.photo)
-              ? `
-                <img
-                  class="wish-saving-photo"
-                  src="${esc(safeWishURL(w.photo))}"
-                  alt=""
-                  referrerpolicy="no-referrer"
-                >
-              `
-              : `
-                <div class="wish-saving-placeholder">
-                  ♡
-                </div>
-              `
-            }
-
-            <div class="wish-saving-details">
-              <strong>${esc(w.name)}</strong>
-
-              <small>
-                ${money(saved)} / ${money(target)}
-              </small>
-            </div>
-
-            <span class="wish-saving-percent">
-              ${Math.round(progress)}%
-            </span>
-
-          </div>
-
-          <div class="progress-track">
-            <div
-              class="progress-fill"
-              style="width:${progress}%"
-            ></div>
-          </div>
-
-          <p class="wish-saving-remaining">
-            ${
-              progress >= 100
-              ? "Ready to Buy ♡"
-              : money(Math.max(0, target - saved))
-                + " left to save"
-            }
-          </p>
-
-        </div>
-      `;
-
-    }).join("")
-
-    : `
-      <div class="wish-savings-empty">
-        <span>♡</span>
-        <p>No wishlist savings yet.</p>
-        <small>
-          Your saved wishes will automatically
-          appear here.
-        </small>
-      </div>
-    `;
-}
-
-// Refresh whenever existing financial data changes.
-
-const renderBeforeWishSavings = render;
-
-render = function () {
-  renderBeforeWishSavings();
-  renderWishlistSavingsOverview();
-};
-
-// Refresh whenever the Savings page opens.
-
-const showPageBeforeWishSavings = showPage;
-
-showPage = function (page) {
-  showPageBeforeWishSavings(page);
-
-  if (page === "savings") {
-    renderWishlistSavingsOverview();
-  }
-};
-
-// Theme-aware styling
-
-const wishSavingsCSS = document.createElement("style");
-
-wishSavingsCSS.textContent = `
-
-  #wishSavingsSummary {
-    background: var(--soft);
-    padding: 18px;
-  }
-
-  .savings-summary-label {
-    color: var(--muted);
-    font-size: 12px;
-    margin-bottom: 5px;
-  }
-
-  #combinedSavingsTotal {
-    color: var(--dark);
-    font-size: 28px;
-    margin-bottom: 15px;
-  }
-
-  .savings-summary-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .savings-summary-item {
-    background: var(--white);
-    border-radius: 12px;
-    padding: 12px;
-    min-width: 0;
-  }
-
-  .savings-summary-item small {
-    display: block;
-    color: var(--muted);
-    font-size: 11px;
-    margin-bottom: 5px;
-  }
-
-  .savings-summary-item strong {
-    color: var(--dark);
-    font-size: 15px;
-    overflow-wrap: anywhere;
-  }
-
-  .wish-savings-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .wish-view-only {
-    background: var(--soft);
-    color: var(--dark);
-    padding: 5px 9px;
-    border-radius: 20px;
-    font-size: 10px;
-    white-space: nowrap;
-  }
-
-  .wish-saving-item {
-    padding: 13px;
-    background: var(--light);
-    border-radius: 13px;
-    margin-top: 10px;
-  }
-
-  .wish-saving-top {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-
-  .wish-saving-photo,
-  .wish-saving-placeholder {
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
-    border-radius: 10px;
-    object-fit: cover;
-  }
-
-  .wish-saving-placeholder {
-    display: grid;
-    place-items: center;
-    background: var(--soft);
-    color: var(--pink);
-    font-size: 23px;
-  }
-
-  .wish-saving-details {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .wish-saving-details strong {
-    display: block;
-    color: var(--dark);
-    font-size: 13px;
-    overflow-wrap: anywhere;
-  }
-
-  .wish-saving-details small {
-    display: block;
-    color: var(--muted);
-    font-size: 11px;
-    margin-top: 4px;
-  }
-
-  .wish-saving-percent {
-    font-size: 12px;
-    font-weight: bold;
-    color: var(--dark);
-  }
-
-  .wish-saving-remaining {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 7px;
-  }
-
-  .wish-savings-total {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    border-top: 1px solid var(--soft);
-    margin-top: 15px;
-    padding-top: 14px;
-    font-size: 13px;
-    color: var(--dark);
-  }
-
-  .wish-savings-note {
-    text-align: center;
-    color: var(--muted);
-    font-size: 11px;
-    margin: 13px 0;
-  }
-
-  #openWishlistSavings {
-    width: 100%;
-    font-size: 12px;
-  }
-
-  .wish-savings-empty {
-    padding: 22px 10px;
-    text-align: center;
-    color: var(--muted);
-  }
-
-  .wish-savings-empty span {
-    font-size: 30px;
-    color: var(--pink);
-  }
-
-  .wish-savings-empty p {
-    font-size: 13px;
-    margin: 6px 0;
-  }
-
-  .wish-savings-empty small {
-    font-size: 11px;
-  }
-
-`;
-
-document.head.appendChild(wishSavingsCSS);
-
-renderWishlistSavingsOverview();
-
-// ==========================================
-// END WISHLIST SAVINGS SYNCHRONIZATION
-// ==========================================
-
+function writtenDate(v){return /^\d{4}-\d{2}-\d{2}$/.test(v||'')?new Date(v+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):v||'';}
+const homeV2=$('page-home'), entryV2=$('transactionForm').closest('.card'), historyV2=$('history').closest('.card'), quickV2=quick.closest('.card');
+const txShell=document.createElement('div');txShell.className='card v2-transactions';txShell.innerHTML='<h2>My Transactions ♡</h2><div class="tabs v2-tabs"><button type="button" data-v2tx="add">Add Transaction</button><button type="button" data-v2tx="history">History</button></div>';quickV2.before(txShell);txShell.append(entryV2,historyV2);entryV2.classList.add('v2-inner');historyV2.classList.add('v2-inner');entryV2.querySelector('h2').hidden=true;
+function txView(v){entryV2.classList.toggle('hidden',v!=='add');historyV2.classList.toggle('hidden',v!=='history');txShell.querySelectorAll('[data-v2tx]').forEach(b=>b.classList.toggle('active',b.dataset.v2tx===v));}txShell.querySelectorAll('[data-v2tx]').forEach(b=>b.onclick=()=>txView(b.dataset.v2tx));txView('add');
+const quickItems=[...quick.children];quick.replaceChildren();quick.classList.add('v2-quick');const groups=[['My Money',['budget','savings','debts','subscriptions']],['My Little World',['wishlist','journey']],['My Financial Records',['analytics','calendar','receipts']]];for(const [i,[title,keys]] of groups.entries()){const d=document.createElement('details');d.open=i<2;const h=document.createElement('summary');h.textContent=title;const grid=document.createElement('div');grid.className='v2-quick-grid';for(const key of keys){const b=quickItems.find(x=>x.dataset.go===key);if(b)grid.append(b);}d.append(h,grid);quick.append(d);}const remaining=quickItems.filter(b=>!b.isConnected);if(remaining.length){const d=document.createElement('details');d.innerHTML='<summary>More</summary>';const g=document.createElement('div');g.className='v2-quick-grid';g.append(...remaining);d.append(g);quick.append(d);}
+// Keep original custom searchable category selector and add compact illustrated choices.
+const gridV2=$('categoryPicker');gridV2.hidden=false;const compactV2=$('compactCategory');function drawV2Categories(){gridV2.innerHTML=categoryOptionsForType().map(c=>`<button type="button" class="category-choice ${selectedCategory===c?'selected':''}" data-category="${esc(c)}"><img src="${esc(catPhoto(c))}" alt=""><span>${esc(c==='Other'?'Others':c)}</span></button>`).join('');}const oldPickerV2=categoryPicker;categoryPicker=function(){oldPickerV2();drawV2Categories();};categoryPicker();
+// Written dates overlay the original date inputs without changing their stored values.
+function syncWrittenDates(){document.querySelectorAll('input[type=date]').forEach(el=>{if(!el.parentElement.classList.contains('v2-date-wrap')){const w=document.createElement('span');w.className='v2-date-wrap';el.before(w);w.append(el);const label=document.createElement('span');label.className='v2-date-text';w.append(label);}el.parentElement.querySelector('.v2-date-text').textContent=writtenDate(el.value)||'Select date';});}document.addEventListener('input',syncWrittenDates);document.addEventListener('change',syncWrittenDates);document.addEventListener('reset',()=>setTimeout(syncWrittenDates,0));const oldRenderV2=render;render=function(){oldRenderV2();syncWrittenDates();};syncWrittenDates();
+// Read-only wishlist savings use existing wish records, never duplicate transactions.
+const wishSavingsV2=document.createElement('div');wishSavingsV2.className='card';wishSavingsV2.innerHTML='<h2>Wishlist Savings ♡</h2><div id="v2WishSavings"></div><button type="button" class="secondary" data-go="wishlist">Open Wishlist</button>';$('page-savings').append(wishSavingsV2);function drawWishSavingsV2(){$('v2WishSavings').innerHTML=wishRecords.filter(w=>!w.granted).map(w=>`<p>${esc(w.name)} · ${money(w.saved||0)} / ${money(w.price)}</p>`).join('')||'<p class="empty">No active wishes yet.</p>';}const oldWishV2=renderWishes;renderWishes=function(){oldWishV2();drawWishSavingsV2();};drawWishSavingsV2();
+function v2Tabs(page,groups){const bar=document.createElement('div');bar.className='tabs v2-tabs';const all=groups.flatMap(g=>g[1]).filter(Boolean);if(!all.length)return;all[0].before(bar);function select(i){groups.forEach((g,j)=>g[1].filter(Boolean).forEach(n=>n.classList.toggle('v2-tab-hidden',i!==j)));[...bar.children].forEach((b,j)=>b.classList.toggle('active',i===j));}groups.forEach(([name],i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>select(i);bar.append(b);});select(0);}
+const savingsCards=[...$('page-savings').querySelectorAll(':scope > .card')];function withNotice(c){return c?[...(c.previousElementSibling?.classList.contains('premium-notice')?[c.previousElementSibling]:[]),c]:[];}v2Tabs($('page-savings'),[['My Goals',[...withNotice(savingsCards[0]),...withNotice(savingsCards[1])]],['Challenges',withNotice(savingsCards[2])],['Wishlist',[wishSavingsV2]]]);
+const journeySlots=integratedSlots.filter(x=>x.page==='journey');v2Tabs(journeyPage,journeySlots.map(x=>[vipNames[x.key],[x.card]]));
+const archiveV2=$('archiveMonth').closest('.card'), reportV2=$('generateReportButton').closest('.card');const reportNotice=reportV2.previousElementSibling; if(reportNotice?.classList.contains('premium-notice'))$('page-analytics').append(reportNotice);$('page-analytics').append(reportV2);const analyticsSlots=integratedSlots.filter(x=>x.page==='analytics');const analyticsOverview=[...$('page-analytics').querySelectorAll(':scope > .card')].filter(c=>c!==archiveV2&&c!==reportV2&&!analyticsSlots.some(x=>x.card===c));v2Tabs($('page-analytics'),[['Overview',analyticsOverview],['Archive',[archiveV2]],['Reports',[...(reportNotice?.classList.contains('premium-notice')?[reportNotice]:[]),reportV2,...analyticsSlots.map(x=>x.card)]]]);
 </script>
 <style>
 /* iOS and mobile safe-area support */
@@ -3213,7 +2616,22 @@ body{min-height:100vh;min-height:100dvh;}
 }
 @media(max-width:360px){.wallet-dialog{padding:14px!important}.wallet-date-grid{gap:2px!important}.wallet-date-grid button{padding:4px!important}.quick-grid{gap:7px!important}}
 </style>
-</body>
+<style>
+/* Final responsive overrides */
+.wallet-toast{top:calc(12px + env(safe-area-inset-top,0px))!important;bottom:auto!important;height:auto!important;min-height:0!important;max-height:25vh!important;width:max-content!important;max-width:90vw!important;overflow:auto!important;text-align:center;}
+.wallet-dialog{height:auto!important;min-height:0!important;}
+#walletDateDialog .wallet-date-head{display:grid!important;grid-template-columns:36px minmax(0,1.4fr) minmax(0,1fr) 36px!important;gap:5px!important;align-items:center;}
+#walletDateDialog .wallet-date-head>*{width:100%!important;min-width:0!important;margin:0!important;padding:8px 4px!important;min-height:40px!important;}
+#walletDateDialog .wallet-date-head select{padding:6px 2px!important;}
+#walletDateDialog .wallet-date-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;}
+#walletDateDialog .wallet-date-actions button{width:100%!important;margin:0!important;padding:10px 3px!important;min-width:0!important;}
+#walletDateDialog [data-confirm]{grid-column:1/-1;}
+#walletDateDialog [data-clear][hidden]{display:none!important;}
+#walletDateDialog [data-chosen]{text-align:center;margin:8px 0;}
+#walletDateDialog .wallet-date-grid button{margin:0!important;min-height:36px!important;}
+</style><style>
+.v2-inner{box-shadow:none!important;margin:0!important;padding:8px 0!important;background:transparent!important}.v2-tabs{display:flex;gap:6px;overflow-x:auto}.v2-tabs button{flex:1 0 auto;white-space:nowrap}.v2-tab-hidden{display:none!important}.v2-quick{display:block!important}.v2-quick details{margin:10px 0}.v2-quick summary{cursor:pointer;padding:10px 4px;font-weight:bold;color:var(--dark)}.v2-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v2-date-wrap{position:relative;display:block;min-width:0}.v2-date-wrap input{color:transparent!important;width:100%}.v2-date-text{position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;pointer-events:none;color:var(--dark);font-size:12px}.amount-sheet{position:fixed!important;inset:auto 0 0!important;margin:0 auto!important;border-radius:20px 20px 0 0!important;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))!important}.amount-sheet .cute-amount{overflow-wrap:anywhere}.amount-sheet .cute-keys button:last-child{grid-column:1/-1}.wallet-toast{bottom:auto!important;top:12px!important}#categoryPicker{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));max-height:210px;overflow:auto;gap:5px}#categoryPicker .category-choice{min-width:0;padding:5px!important}#categoryPicker img{width:30px!important;height:30px!important}#categoryPicker span{font-size:10px;overflow-wrap:anywhere}
+</style></body>
 </html>
 
 
