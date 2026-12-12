@@ -222,7 +222,7 @@ function pinkIcon(content) {
 }
 
 
-const categoryPhotos = {
+const categoryPhotos = Object.assign(Object.create(null), {
   Food: pinkIcon(`<path d="M28 22V40Q28 49 36 49V78 M36 22V40 M44 22V40Q44 49 36 49" fill="none"/><ellipse cx="65" cy="36" rx="12" ry="17"/><path d="M65 53V78"/>`),
   Transportation: pinkIcon(`<rect x="17" y="25" width="66" height="48" rx="13"/><rect x="25" y="32" width="50" height="21" rx="4" fill="white"/><circle cx="30" cy="74" r="7"/><circle cx="70" cy="74" r="7"/>`),
   School: pinkIcon(`<path d="M18 25Q35 18 50 30Q65 18 82 25V75Q65 68 50 80Q35 68 18 75Z"/><path d="M50 30V80"/>`),
@@ -232,7 +232,7 @@ const categoryPhotos = {
   Business: pinkIcon(`<rect x="17" y="32" width="66" height="46" rx="8"/><path d="M37 32V20H63V32M17 49H83" fill="none"/><rect x="43" y="44" width="14" height="12" rx="2"/>`),
   Savings: pinkIcon(`<ellipse cx="48" cy="55" rx="30" ry="22"/><path d="M62 35L72 24V42M25 71V80M61 74V80M18 49Q7 40 13 34" fill="none"/><rect x="72" y="48" width="13" height="15" rx="5"/><circle cx="65" cy="48" r="2"/><path d="M38 35H52"/>`),
   Other: pinkIcon(`<circle cx="50" cy="50" r="30"/><circle cx="35" cy="50" r="3"/><circle cx="50" cy="50" r="3"/><circle cx="65" cy="50" r="3"/>`)
-};
+});
 
 const photoAlternatives={
 Food:["https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=300&h=220&fit=crop","https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=300&h=220&fit=crop"],
@@ -257,7 +257,7 @@ function monthBudgets(m){return budgets.filter(b=>b.month===m)}
 function monthKeys(){const s=new Set([currentMonthKey()]);[...transactions,...budgets].forEach(x=>{const m=x.date?.slice(0,7)||x.month;if(m&&/^\d{4}-\d{2}$/.test(m))s.add(m)});return [...s].sort((a,b)=>b.localeCompare(a))}
 function fillMonthSelect(id,chosen){const el=$(id),keys=monthKeys();el.innerHTML=keys.map(k=>`<option value="${k}">${esc(monthLabel(k))}</option>`).join("");el.value=keys.includes(chosen)?chosen:currentMonthKey();return el.value}
 function catPhoto(c){
-  return categoryPhotos[c] || categoryPhotos.Other;
+  return Object.hasOwn(categoryPhotos,c) ? categoryPhotos[c] : makePinkCategory(c);
 }
 function categoryPicker() {
   if ($("compactCategory")) { $("compactCategory").innerHTML=categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join(""); $("compactCategory").value=selectedCategory; }
@@ -265,7 +265,7 @@ function categoryPicker() {
     <button type="button"
       class="category-choice ${selectedCategory === c ? "selected" : ""}"
       data-category="${esc(c)}">
-      <img src="${categoryPhotos[c] || categoryPhotos.Other}"
+      <img src="${catPhoto(c)}"
         alt="${esc(c)}">
       <span>${c === "Other" ? "Others" : c}</span>
     </button>
@@ -641,28 +641,55 @@ const categorySymbols = {
   Other: "✿"
 };
 
+const extraCategoryArt = {
+ Beauty: '<rect x="38" y="46" width="24" height="34" rx="4"/><path d="M42 46V29L58 18V46Z"/>',
+ 'Personal Care': '<rect x="30" y="35" width="40" height="47" rx="9"/><path d="M42 35V20H65M50 20V35"/><path d="M42 57H58"/>',
+ Clothing: '<path d="M35 22L15 35L25 52L35 46V80H65V46L75 52L85 35L65 22Q50 40 35 22Z"/>',
+ 'Mobile Load': '<rect x="29" y="13" width="42" height="74" rx="8"/><path d="M36 25H64V69H36Z" fill="white"/><circle cx="50" cy="78" r="2"/>',
+ Internet: '<path d="M15 35Q50 5 85 35M25 48Q50 25 75 48M37 61Q50 48 63 61" fill="none"/><circle cx="50" cy="74" r="5"/>',
+ Utilities: '<path d="M40 78H60M42 68H58M35 48A20 20 0 1 1 65 48L58 64H42Z"/>',
+ Rent: '<path d="M15 45L50 15L85 45H75V82H25V45Z"/><path d="M43 82V58H57V82" fill="white"/>',
+ Groceries: '<path d="M18 42H82L72 78H28Z"/><path d="M30 42L44 20M70 42L56 20M40 50V68M60 50V68" fill="none"/>',
+ Entertainment: '<rect x="17" y="25" width="66" height="50" rx="6"/><path d="M43 38L64 50L43 62Z" fill="white"/>',
+ Gaming: '<path d="M30 32H70Q82 32 87 64Q87 82 70 70L60 60H40L30 70Q13 82 13 64Q18 32 30 32Z"/><path d="M26 46H42M34 38V54"/><circle cx="66" cy="45" r="3"/><circle cx="75" cy="54" r="3"/>',
+ Subscriptions: '<rect x="20" y="24" width="60" height="56" rx="6"/><path d="M20 40H80M35 17V31M65 17V31M36 57H64M57 50L64 57L57 64" fill="none"/>',
+ Gifts: '<rect x="22" y="43" width="56" height="37"/><rect x="17" y="32" width="66" height="14"/><path d="M50 32V80M50 32Q15 30 30 17Q43 10 50 32Q57 10 70 17Q85 30 50 32Z"/>',
+ Pets: '<ellipse cx="50" cy="65" rx="22" ry="17"/><ellipse cx="24" cy="42" rx="9" ry="12"/><ellipse cx="43" cy="28" rx="9" ry="12"/><ellipse cx="62" cy="28" rx="9" ry="12"/><ellipse cx="79" cy="43" rx="9" ry="12"/>',
+ Travel: '<rect x="24" y="30" width="52" height="53" rx="7"/><path d="M39 30V17H61V30M37 39V72M63 39V72" fill="none"/>',
+ 'Debt Payment': '<rect x="25" y="17" width="50" height="66" rx="5"/><path d="M35 35H65M35 47H65M37 64L46 73L64 55" fill="none"/>',
+ 'Coffee & Drinks': '<path d="M22 34H65V63Q65 78 44 78Q22 78 22 63Z"/><path d="M65 40Q87 35 83 54Q80 64 65 60M35 26V16M50 26V16" fill="none"/>',
+ Snacks: '<path d="M25 18H75L69 32L75 82H25L31 32Z"/><circle cx="50" cy="52" r="13" fill="white"/>',
+ Laundry: '<rect x="20" y="15" width="60" height="70" rx="6"/><circle cx="50" cy="55" r="20" fill="white"/><path d="M20 31H80M30 23H36M43 23H49"/>',
+ 'Online Orders': '<path d="M18 34L50 17L82 34V70L50 85L18 70Z"/><path d="M18 34L50 50L82 34M50 50V85M34 25L66 42" fill="none"/>',
+ 'K-pop Merchandise': '<rect x="22" y="18" width="56" height="64" rx="5"/><circle cx="50" cy="47" r="19"/><circle cx="50" cy="47" r="5" fill="white"/><path d="M34 73H66"/>',
+ Concerts: '<ellipse cx="50" cy="31" rx="17" ry="20"/><path d="M42 49H58V83H42Z"/><path d="M37 27H63M38 36H62"/>',
+ Donations: '<path d="M50 73L20 43Q8 20 30 18Q43 18 50 32Q57 18 70 18Q92 20 80 43Z"/>',
+ Family: '<circle cx="32" cy="29" r="12"/><circle cx="68" cy="29" r="12"/><path d="M12 77V59Q32 37 52 59V77ZM48 77V59Q68 37 88 59V77Z"/><circle cx="50" cy="53" r="9"/>',
+ Salary: '<rect x="17" y="25" width="66" height="50" rx="6"/><circle cx="50" cy="50" r="15" fill="white"/><path d="M45 42H55M45 50H55M50 42V61"/>',
+ Freelance: '<rect x="23" y="20" width="54" height="44" rx="4"/><path d="M23 64L13 78H87L77 64Z"/>',
+ Bonus: '<path d="M50 14L61 37L86 41L68 59L72 85L50 72L28 85L32 59L14 41L39 37Z"/>',
+ 'Online Selling': '<path d="M20 20H30L40 64H76L84 35H34" fill="none"/><circle cx="43" cy="77" r="6"/><circle cx="72" cy="77" r="6"/>',
+ Refund: '<path d="M32 30H64Q83 30 83 50Q83 70 64 70H34M32 30L45 17M32 30L45 43" fill="none"/>',
+ Rewards: '<circle cx="50" cy="39" r="23"/><path d="M35 58L28 85L50 73L72 85L65 58"/>',
+ Scholarship: '<path d="M10 35L50 15L90 35L50 55Z"/><path d="M25 43V67Q50 85 75 67V43M85 38V70" fill="none"/>',
+ 'Family Support': '<path d="M50 60L28 39Q17 18 35 18Q45 18 50 29Q55 18 65 18Q83 18 72 39Z"/><path d="M15 68L34 58L50 68L80 55L86 65L50 83Z"/>',
+ 'Debt Repayment': '<rect x="20" y="28" width="60" height="45" rx="5"/><path d="M32 50L45 62L68 39" fill="none"/>',
+ Interest: '<circle cx="32" cy="32" r="10"/><circle cx="68" cy="68" r="10"/><path d="M25 75L75 25"/>',
+ Commission: '<path d="M20 78V58H35V78ZM43 78V42H58V78ZM66 78V23H81V78Z"/>',
+};
 function makePinkCategory(name) {
-  const symbol = categorySymbols[name] || "✿";
-
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 100 100">
-      <rect width="100" height="100"
-        rx="22" fill="#fce4ec"/>
-      <text x="50" y="66"
-        font-size="48"
-        text-anchor="middle"
-        fill="#a85c7b">${symbol}</text>
-    </svg>
-  `;
-
-  return "data:image/svg+xml," +
-    encodeURIComponent(svg);
+ const n=String(name).trim().toLowerCase();
+ const exact=Object.keys(categoryPhotos).find(k=>k.toLowerCase()===n);
+ if(exact)return categoryPhotos[exact];
+ const key=Object.keys(extraCategoryArt).find(k=>k.toLowerCase()===n);
+ if(key)return pinkIcon(extraCategoryArt[key]);
+ const aliases=[[/coffee|drink|tea|milk/,'Coffee & Drinks'],[/food|meal|lunch|dinner|breakfast/,'Food'],[/bus|fare|jeep|fuel|car|taxi/,'Transportation'],[/book|tuition|class|study/,'School'],[/makeup|cosmetic|skin/,'Beauty'],[/phone|data|load/,'Mobile Load'],[/wifi|internet/,'Internet'],[/album|photocard|merch|kpop|k-pop/,'K-pop Merchandise'],[/concert|ticket/,'Concerts'],[/dog|cat|pet/,'Pets'],[/gift|present/,'Gifts'],[/rent|house|home/,'Rent'],[/salary|payroll/,'Salary'],[/saving/,'Savings'],[/shop|order/,'Shopping'],[/medical|medicine|doctor/,'Health']];
+ const match=aliases.find(([r])=>r.test(n));
+ if(match)return categoryPhotos[match[1]]||pinkIcon(extraCategoryArt[match[1]]);
+ return pinkIcon('<path d="M20 25H60L82 47L48 81L20 53Z"/><circle cx="35" cy="39" r="6" fill="white"/>');
 }
 
-Object.keys(categoryPhotos).forEach(name => {
-  categoryPhotos[name] = makePinkCategory(name);
-});
+Object.entries(extraCategoryArt).forEach(([name,art])=>{if(!Object.hasOwn(categoryPhotos,name))categoryPhotos[name]=pinkIcon(art);});
 
 categoryPicker();
 
@@ -2580,8 +2607,10 @@ $('debtList').addEventListener('click',async e=>{
 
 function writtenDate(v){return /^\d{4}-\d{2}-\d{2}$/.test(v||'')?new Date(v+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):v||'';}
 const homeV2=$('page-home'), entryV2=$('transactionForm').closest('.card'), historyV2=$('history').closest('.card'), quickV2=quick.closest('.card');
-const txShell=document.createElement('div');txShell.className='card v2-transactions';txShell.innerHTML='<h2>My Transactions ♡</h2><div class="tabs v2-tabs"><button type="button" data-v2tx="add">Add Transaction</button><button type="button" data-v2tx="history">History</button></div>';quickV2.before(txShell);txShell.append(entryV2,historyV2);entryV2.classList.add('v2-inner');historyV2.classList.add('v2-inner');entryV2.querySelector('h2').hidden=true;
-function txView(v){entryV2.classList.toggle('hidden',v!=='add');historyV2.classList.toggle('hidden',v!=='history');txShell.querySelectorAll('[data-v2tx]').forEach(b=>b.classList.toggle('active',b.dataset.v2tx===v));}txShell.querySelectorAll('[data-v2tx]').forEach(b=>b.onclick=()=>txView(b.dataset.v2tx));txView('add');
+const txShell=document.createElement('div');txShell.className='card v2-transactions';txShell.innerHTML='<h2>My Transactions ♡</h2>';quickV2.before(txShell);txShell.append(entryV2);entryV2.classList.add('v2-inner');entryV2.querySelector('h2').hidden=true;txShell.after(historyV2);historyV2.classList.remove('hidden');
+const compactField=$('compactCategory').closest('.compact-entry > div');compactField.classList.add('v2-unused-category');
+const formV2=$('transactionForm'), totalV2=$('calculatedTotal').parentElement;totalV2.className='v2-minimal-total';const dateV2=$('date'),dateLabelV2=formV2.querySelector('label[for=date]');const categoryLabelV2=document.createElement('label');categoryLabelV2.textContent='Category';categoryLabelV2.id='v2CategoryLabel';$('categoryPicker').before(categoryLabelV2);$('categoryPicker').setAttribute('aria-labelledby','v2CategoryLabel');customCategoryButton.hidden=false;customCategoryButton.classList.add('v2-custom-category');formV2.insertBefore(dateLabelV2,formV2.querySelector('button[type=submit]'));formV2.insertBefore(dateV2,formV2.querySelector('button[type=submit]'));formV2.insertBefore(totalV2,formV2.querySelector('button[type=submit]'));
+
 const quickItems=[...quick.children];quick.replaceChildren();quick.classList.add('v2-quick');const groups=[['My Money',['budget','savings','debts','subscriptions']],['My Little World',['wishlist','journey']],['My Financial Records',['analytics','calendar','receipts']]];for(const [i,[title,keys]] of groups.entries()){const d=document.createElement('details');d.open=i<2;const h=document.createElement('summary');h.textContent=title;const grid=document.createElement('div');grid.className='v2-quick-grid';for(const key of keys){const b=quickItems.find(x=>x.dataset.go===key);if(b)grid.append(b);}d.append(h,grid);quick.append(d);}const remaining=quickItems.filter(b=>!b.isConnected);if(remaining.length){const d=document.createElement('details');d.innerHTML='<summary>More</summary>';const g=document.createElement('div');g.className='v2-quick-grid';g.append(...remaining);d.append(g);quick.append(d);}
 // Keep original custom searchable category selector and add compact illustrated choices.
 const gridV2=$('categoryPicker');gridV2.hidden=false;const compactV2=$('compactCategory');function drawV2Categories(){gridV2.innerHTML=categoryOptionsForType().map(c=>`<button type="button" class="category-choice ${selectedCategory===c?'selected':''}" data-category="${esc(c)}"><img src="${esc(catPhoto(c))}" alt=""><span>${esc(c==='Other'?'Others':c)}</span></button>`).join('');}const oldPickerV2=categoryPicker;categoryPicker=function(){oldPickerV2();drawV2Categories();};categoryPicker();
@@ -2631,8 +2660,11 @@ body{min-height:100vh;min-height:100dvh;}
 #walletDateDialog .wallet-date-grid button{margin:0!important;min-height:36px!important;}
 </style><style>
 .v2-inner{box-shadow:none!important;margin:0!important;padding:8px 0!important;background:transparent!important}.v2-tabs{display:flex;gap:6px;overflow-x:auto}.v2-tabs button{flex:1 0 auto;white-space:nowrap}.v2-tab-hidden{display:none!important}.v2-quick{display:block!important}.v2-quick details{margin:10px 0}.v2-quick summary{cursor:pointer;padding:10px 4px;font-weight:bold;color:var(--dark)}.v2-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v2-date-wrap{position:relative;display:block;min-width:0}.v2-date-wrap input{color:transparent!important;width:100%}.v2-date-text{position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;pointer-events:none;color:var(--dark);font-size:12px}.amount-sheet{position:fixed!important;inset:auto 0 0!important;margin:0 auto!important;border-radius:20px 20px 0 0!important;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))!important}.amount-sheet .cute-amount{overflow-wrap:anywhere}.amount-sheet .cute-keys button:last-child{grid-column:1/-1}.wallet-toast{bottom:auto!important;top:12px!important}#categoryPicker{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));max-height:210px;overflow:auto;gap:5px}#categoryPicker .category-choice{min-width:0;padding:5px!important}#categoryPicker img{width:30px!important;height:30px!important}#categoryPicker span{font-size:10px;overflow-wrap:anywhere}
+
+.v2-unused-category{display:none!important}.v2-minimal-total{display:flex!important;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;color:var(--dark)!important;font-size:14px;background:none!important;border:0!important;padding:0!important}.v2-minimal-total label,.v2-minimal-total #calculatedTotal{color:var(--dark)!important;font-size:14px!important;font-weight:600!important;background:none!important;border:0!important;padding:0!important;margin:0!important;width:auto!important;box-shadow:none!important}.v2-custom-category{font-size:11px!important;padding:6px 10px!important;margin:5px 0 10px!important;width:auto!important}.v2-transactions #categoryPicker{max-height:260px;overflow-y:auto;overflow-x:hidden}.v2-transactions .compact-entry{max-width:none}.v2-transactions #categoryPicker .category-choice{min-height:65px;white-space:normal}
 </style></body>
 </html>
+
 
 
 
